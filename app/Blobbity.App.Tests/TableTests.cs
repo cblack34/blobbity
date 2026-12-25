@@ -645,7 +645,7 @@ public class TableTests
     }
 
     [Test]
-    public void ATileWithTwoRotateCells_TakesEachUsesOwnQuarterTurns()
+    public void ATileWithTwoRotateCells_AppliesEachRotateWithItsOwnQuarterTurns()
     {
         var table = new Table(new LocalSession(), Humans(2), Setup(2, StartTile(), TwoRotateTile(), Cards.Solid("blue", Cards.Blue)));
         table.Start();
