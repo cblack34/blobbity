@@ -44,6 +44,12 @@ public class CaptureTour : TableSessionFixture
     private IEnumerator Open(int seed, bool instant, GameSetup setup = null)
     {
         _rng = new System.Random(seed);
+        yield return Frame(instant);
+        _table.Begin(FourHumans(), setup ?? Deal(seed));
+    }
+
+    private IEnumerator Frame(bool instant)
+    {
         UseScreen();
         _table = NewTable();
         _view = _root.GetComponent<TableView>();
@@ -63,14 +69,6 @@ public class CaptureTour : TableSessionFixture
         var size = ((RectTransform)canvas.transform).rect.size;
         Assert.That(size.x, Is.EqualTo(1080f).Within(0.5f));
         Assert.That(size.y, Is.EqualTo(1080f * H / W).Within(1f), "canvas follows the render texture");
-        if (setup != null)
-        {
-            _table.Begin(FourHumans(), setup);
-        }
-        else
-        {
-            _table.Begin(FourHumans(), Deal(seed));
-        }
     }
 
     private void Shoot(string name)
@@ -211,6 +209,27 @@ public class CaptureTour : TableSessionFixture
 
     private static string Seat(TableSnapshot s) => s.View.CurrentSeat.Value;
 
+    // Seat 1's first placement makes a claim.
+    private static GameSetup ClaimSetup()
+    {
+        var purple = Cell.Color(OrdinaryCatalog.Purple);
+        var seats = FourHumans().SeatsInTurnOrder();
+        BlobbityCard Card(string id, BlobbityPattern p, ColorId c) => new BlobbityCard(new BlobbityId(id), p, c);
+        var cards = new[]
+        {
+            Card("a1", BlobbityPattern.Row, OrdinaryCatalog.Purple), Card("a2", BlobbityPattern.Square, OrdinaryCatalog.Purple),
+            Card("b1", BlobbityPattern.Row, OrdinaryCatalog.Red), Card("b2", BlobbityPattern.Square, OrdinaryCatalog.Blue),
+            Card("c1", BlobbityPattern.L, OrdinaryCatalog.Green), Card("c2", BlobbityPattern.Row, OrdinaryCatalog.Blue),
+            Card("d1", BlobbityPattern.Square, OrdinaryCatalog.Green), Card("d2", BlobbityPattern.L, OrdinaryCatalog.Red),
+            Card("r1", BlobbityPattern.Row, OrdinaryCatalog.Green), Card("r2", BlobbityPattern.Square, OrdinaryCatalog.Red),
+            Card("r3", BlobbityPattern.L, OrdinaryCatalog.Blue), Card("r4", BlobbityPattern.Row, OrdinaryCatalog.Red),
+        };
+        var tile = new Func<string, Tile>(id => new Tile(new TileId(id), purple, purple, purple, purple));
+        var setup = new GameSetup(seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, 4, cards,
+            new[] { tile("start"), tile("next"), Pad("pad1"), Pad("pad2"), Pad("pad3") });
+        return setup;
+    }
+
     private void TapFirstTarget() => LiveButtons("Target").First().onClick.Invoke();
 
     [UnityTest] public IEnumerator Board()
@@ -303,27 +322,11 @@ public class CaptureTour : TableSessionFixture
 
     [UnityTest] public IEnumerator RecapClaim()
     {
-        var purple = Cell.Color(OrdinaryCatalog.Purple);
-        var seats = FourHumans().SeatsInTurnOrder();
-        BlobbityCard Card(string id, BlobbityPattern p, ColorId c) => new BlobbityCard(new BlobbityId(id), p, c);
-        var cards = new[]
-        {
-            Card("a1", BlobbityPattern.Row, OrdinaryCatalog.Purple), Card("a2", BlobbityPattern.Square, OrdinaryCatalog.Purple),
-            Card("b1", BlobbityPattern.Row, OrdinaryCatalog.Red), Card("b2", BlobbityPattern.Square, OrdinaryCatalog.Blue),
-            Card("c1", BlobbityPattern.L, OrdinaryCatalog.Green), Card("c2", BlobbityPattern.Row, OrdinaryCatalog.Blue),
-            Card("d1", BlobbityPattern.Square, OrdinaryCatalog.Green), Card("d2", BlobbityPattern.L, OrdinaryCatalog.Red),
-            Card("r1", BlobbityPattern.Row, OrdinaryCatalog.Green), Card("r2", BlobbityPattern.Square, OrdinaryCatalog.Red),
-            Card("r3", BlobbityPattern.L, OrdinaryCatalog.Blue), Card("r4", BlobbityPattern.Row, OrdinaryCatalog.Red),
-        };
-        var tile = new Func<string, Tile>(id => new Tile(new TileId(id), purple, purple, purple, purple));
-        var setup = new GameSetup(seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, 4, cards,
-            new[] { tile("start"), tile("next"), Pad("pad1"), Pad("pad2"), Pad("pad3") });
-        yield return Open(18, false, setup);
+        yield return Open(18, false, ClaimSetup());
         _table.ConfirmIncomingSeat();
         _table.Place(1, 0);
-        Debug.Log("CLAIM after place playing=" + _view.Recap.IsPlaying + " caption=" + _view.Recap.Caption + " conceal=" + _table.Snapshot.ConcealVisible);
         var guard = 0;
-        while (_view.Recap.IsPlaying && _view.Recap.Caption != "Seat 1 claims!" && guard++ < 10) { _view.Recap.Skip(); Debug.Log("CLAIM skip -> " + _view.Recap.Caption); }
+        while (_view.Recap.IsPlaying && _view.Recap.Caption != "Seat 1 claims!" && guard++ < 10) { _view.Recap.Skip(); }
         Assert.That(_view.Recap.Caption, Is.EqualTo("Seat 1 claims!"));
         _view.Recap.Tick(0.5f);
         Shoot("recap-claim");
@@ -355,28 +358,19 @@ public class CaptureTour : TableSessionFixture
 
     [UnityTest] public IEnumerator SeatClaims()
     {
-        var purple = Cell.Color(OrdinaryCatalog.Purple);
-        var seats = FourHumans().SeatsInTurnOrder();
-        BlobbityCard Card(string id, BlobbityPattern p, ColorId c) => new BlobbityCard(new BlobbityId(id), p, c);
-        var cards = new[]
-        {
-            Card("a1", BlobbityPattern.Row, OrdinaryCatalog.Purple), Card("a2", BlobbityPattern.Square, OrdinaryCatalog.Purple),
-            Card("b1", BlobbityPattern.Row, OrdinaryCatalog.Red), Card("b2", BlobbityPattern.Square, OrdinaryCatalog.Blue),
-            Card("c1", BlobbityPattern.L, OrdinaryCatalog.Green), Card("c2", BlobbityPattern.Row, OrdinaryCatalog.Blue),
-            Card("d1", BlobbityPattern.Square, OrdinaryCatalog.Green), Card("d2", BlobbityPattern.L, OrdinaryCatalog.Red),
-            Card("r1", BlobbityPattern.Row, OrdinaryCatalog.Green), Card("r2", BlobbityPattern.Square, OrdinaryCatalog.Red),
-            Card("r3", BlobbityPattern.L, OrdinaryCatalog.Blue), Card("r4", BlobbityPattern.Row, OrdinaryCatalog.Red),
-        };
-        var tile = new Func<string, Tile>(id => new Tile(new TileId(id), purple, purple, purple, purple));
-        var setup = new GameSetup(seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, 4, cards,
-            new[] { tile("start"), tile("next"), Pad("pad1"), Pad("pad2"), Pad("pad3") });
-        yield return Open(22, false, setup);
+        yield return Open(22, false, ClaimSetup());
         _table.ConfirmIncomingSeat();
         _table.Place(1, 0);
         SkipTheWholeRecap();
         Assert.That(_table.Snapshot.ConcealVisible, Is.True);
         LiveButton("Seat1").onClick.Invoke();
         Shoot("seat-claims");
+    }
+
+    [UnityTest] public IEnumerator Setup()
+    {
+        yield return Frame(true);
+        Shoot("setup");
     }
 
     [UnityTest] public IEnumerator Secrets()
