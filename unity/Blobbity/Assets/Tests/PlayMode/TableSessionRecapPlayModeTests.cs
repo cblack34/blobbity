@@ -420,7 +420,7 @@ public class TableSessionRecapPlayModeTests : TableSessionFixture
             new RecapPlaced(seat, new TileId("one"), tileX, tileY, 0, cells, false),
             new RecapBounced(seat, -tileX, -tileY, cells, cells),
         };
-        var snapshot = new TableSnapshot(now.View, false, false, true, now.LegalPlacements, now.LegalTargets, 0, now.Status, null, now.Notice, seat, items);
+        var snapshot = new TableSnapshot(now.View, false, false, true, now.LegalPlacements, now.LegalTargets, 0, now.Status, now.Notice, seat, items);
         var view = Ui.Rect("View", _root.transform);
         view.anchorMin = view.anchorMax = new Vector2(0.5f, 0.5f);
         view.sizeDelta = new Vector2(600f, 600f);

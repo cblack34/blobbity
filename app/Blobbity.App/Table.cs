@@ -18,7 +18,6 @@ public sealed class Table
     private readonly RecapFeed _recap;
     private TableSnapshot? _snapshot;
     private int _quarterTurns;
-    private SymbolId? _selectedPower;
     private bool _conceal;
     private SeatId? _holder;
     private SeatId? _winner;
@@ -57,7 +56,6 @@ public sealed class Table
         }
 
         _quarterTurns = 0;
-        _selectedPower = null;
         _winner = null;
         _stop = null;
         _holder = null;
@@ -97,24 +95,6 @@ public sealed class Table
     // The current human seat's tile, turned as SetQuarterTurns chose.
     public SessionResult Place(int tileX, int tileY) => Submit(new Place(tileX, tileY, _quarterTurns));
 
-    // The selected power used on a tapped target; rotate turns by the SetQuarterTurns amount, and Rules refuses zero.
-    public SessionResult UseAt(int tileX, int tileY)
-    {
-        if (_selectedPower is not { } power)
-        {
-            return NotTakingAnAction();
-        }
-
-        if (power.Equals(OrdinaryCatalog.Bounce))
-        {
-            return Submit(new UseBounce(tileX, tileY));
-        }
-
-        return power.Equals(OrdinaryCatalog.Rotate)
-            ? Submit(new UseRotate(tileX, tileY, _quarterTurns))
-            : NotTakingAnAction();
-    }
-
     // The incoming human seat holds the device, so its hand may be drawn.
     public void Confirm()
     {
@@ -150,23 +130,6 @@ public sealed class Table
         }
 
         _quarterTurns = quarterTurns;
-        Refresh();
-    }
-
-    // Choosing a power only makes sense for a use the seat still has; anything else leaves the choice as it was.
-    public void SelectPower(SymbolId? power)
-    {
-        if (!IsStarted)
-        {
-            return;
-        }
-
-        if (power is { } chosen && !(CanAct() && HasUseRemaining(Snapshot.View, chosen)))
-        {
-            return;
-        }
-
-        _selectedPower = power;
         Refresh();
     }
 
@@ -243,11 +206,6 @@ public sealed class Table
         if (action is Place)
         {
             _quarterTurns = 0;
-        }
-
-        if (action is Place)
-        {
-            _selectedPower = null;
         }
 
         foreach (var won in result.Events.OfType<GameWon>())
@@ -342,22 +300,15 @@ public sealed class Table
             canAct = _stop is null;
         }
 
-        // Whatever ended the window (a stop, a hand-over, the last use spent) lands here, so the selection never outlives its power.
-        if (_selectedPower is { } selected && !(canAct && HasUseRemaining(view, selected)))
-        {
-            _selectedPower = null;
-        }
-
         _snapshot = new TableSnapshot(
             view,
             secretsVisible: canAct,
             concealVisible: _conceal,
             canAct,
-            canAct && _selectedPower is null ? _session.LegalPlacements(seat, _quarterTurns) : [],
+            canAct ? _session.LegalPlacements(seat, _quarterTurns) : [],
             canAct ? TargetsFor(seat, view) : [],
             _quarterTurns,
             StatusFor(seat, view),
-            _selectedPower,
             _notice,
             _holder,
             _recap.PendingFor(_holder));
@@ -398,19 +349,6 @@ public sealed class Table
         for (var i = 0; i < view.RemainingUses.Count; i++)
         {
             if (_session.LegalTargets(seat, view.RemainingUses[i].Power).Count > 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool HasUseRemaining(SeatView view, SymbolId power)
-    {
-        for (var i = 0; i < view.RemainingUses.Count; i++)
-        {
-            if (view.RemainingUses[i].Power.Equals(power) && view.RemainingUses[i].Remaining > 0)
             {
                 return true;
             }

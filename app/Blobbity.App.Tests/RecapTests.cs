@@ -179,9 +179,7 @@ public class RecapTests
         table.Submit(new Place(1, 0, 0));
         var sideCells = table.Snapshot.View.Board.CellsOf(1, 0);
         table.Confirm();
-        table.SelectPower(OrdinaryCatalog.Bounce);
-
-        table.UseAt(1, 0);
+        table.Submit(new UseBounce(1, 0));
 
         Assert.That(table.Snapshot.Recap.Select(item => item.GetType()), Is.EqualTo(new[] { typeof(RecapPlaced), typeof(RecapBounced) }));
         var bounced = (RecapBounced)table.Snapshot.Recap[1];
@@ -206,9 +204,7 @@ public class RecapTests
         table.Submit(new Place(0, 0, 0));
         var lidCells = table.Snapshot.View.Board.CellsOf(0, 0);
         table.Confirm();
-        table.SelectPower(OrdinaryCatalog.Bounce);
-
-        table.UseAt(0, 0);
+        table.Submit(new UseBounce(0, 0));
 
         var bounced = table.Snapshot.Recap.OfType<RecapBounced>().Single();
         Assert.That(bounced.RemovedCells, Is.EquivalentTo(lidCells));
@@ -226,10 +222,7 @@ public class RecapTests
             Cards.Solid("spare", Cards.Blue));
         var before = table.Snapshot.View.Board.CellsOf(0, 0);
         table.Confirm();
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        table.SetQuarterTurns(3);
-
-        table.UseAt(0, 0);
+        table.Submit(new UseRotate(0, 0, 3));
 
         var rotated = (RecapRotated)table.Snapshot.Recap.Single();
         Assert.That(rotated, Has.Property("Seat").EqualTo(First).And.Property("TileX").EqualTo(0).And.Property("TileY").EqualTo(0).And.Property("QuarterTurnsClockwise").EqualTo(3));
@@ -376,10 +369,7 @@ public class RecapTests
         table.Confirm();
         table.Submit(new Place(0, 1, 0));
         table.Confirm();
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        table.SetQuarterTurns(1);
-
-        table.UseAt(1, 0);
+        table.Submit(new UseRotate(1, 0, 1));
 
         var recap = table.Snapshot.Recap;
         Assert.That(recap.TakeLast(2).Select(item => item.GetType()), Is.EqualTo(new[] { typeof(RecapRotated), typeof(RecapClaimed) }));
