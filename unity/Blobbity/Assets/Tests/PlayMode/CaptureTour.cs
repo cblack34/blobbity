@@ -340,12 +340,12 @@ public class CaptureTour : TableSessionFixture
         Shoot("recap-placement");
     }
 
-    [UnityTest] public IEnumerator ReshuffleNotice()
+    [UnityTest] public IEnumerator RecapRound()
     {
         yield return Open(PlainSeed(4), false);
         Steps(3);
         Ready();
-        Shoot("reshuffle-notice");
+        Shoot("recap-round");
     }
 
     [UnityTest] public IEnumerator RotatePreview()
