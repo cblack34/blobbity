@@ -402,7 +402,7 @@ public class TableTests
         var view = session.View(First);
         var targets = new List<BoardPosition> { new(0, 0) };
         var powers = new List<PowerTargets> { new(OrdinaryCatalog.Bounce, targets) };
-        var snapshot = new TableSnapshot(view, false, false, false, [], powers, 0, TableStatus.ToAct(First), null, TableNotice.None, null, []);
+        var snapshot = new TableSnapshot(view, false, false, false, [], powers, 0, TableStatus.ToAct(First), TableNotice.None, null, []);
 
         targets.Add(new BoardPosition(5, 5));
         powers.Add(new PowerTargets(OrdinaryCatalog.Rotate, []));
@@ -417,7 +417,7 @@ public class TableTests
         var session = new LocalSession();
         session.Start(Setup(2, Cards.BlankTile("start"), Cards.BlankTile("drawn")));
 
-        var snapshot = new TableSnapshot(session.View(First), false, false, false, [], [], 0, TableStatus.ToAct(First), null, TableNotice.None);
+        var snapshot = new TableSnapshot(session.View(First), false, false, false, [], [], 0, TableStatus.ToAct(First), TableNotice.None);
 
         Assert.That(snapshot.RecapSeat, Is.Null);
         Assert.That(snapshot.Recap, Is.Empty);
@@ -535,22 +535,16 @@ public class TableTests
     }
 
     [Test]
-    public void SelectingBounce_ListsItsTargetsAndEmptiesPlacements_AndUseAtBouncesTheTarget()
+    public void ABounce_ListsItsTargetsBesidePlacements_AndRemovesTheTarget()
     {
         var table = BounceTableAtTheSecondSeat();
         var before = table.Snapshot;
-        Assert.That(before.SelectedPower, Is.Null);
+        Assert.That(before.CanAct, Is.True);
         Assert.That(before.LegalPlacements, Is.Not.Empty);
-
-        table.SelectPower(OrdinaryCatalog.Bounce);
-
-        var selected = table.Snapshot;
-        Assert.That(selected.SelectedPower, Is.EqualTo(OrdinaryCatalog.Bounce));
-        Assert.That(selected.LegalPlacements, Is.Empty);
-        var targets = selected.LegalTargets.Single(entry => entry.Power.Equals(OrdinaryCatalog.Bounce)).Targets;
+        var targets = before.LegalTargets.Single(entry => entry.Power.Equals(OrdinaryCatalog.Bounce)).Targets;
         Assert.That(targets, Does.Contain(new BoardPosition(1, 0)));
 
-        var bounced = table.UseAt(1, 0);
+        var bounced = table.Submit(new UseBounce(1, 0));
 
         Assert.That(bounced.IsAccepted, Is.True, bounced.Rejection?.Message);
         Assert.That(bounced.Events.OfType<TileBounced>().Single().Removed.Value, Is.EqualTo("side"));
@@ -558,29 +552,24 @@ public class TableTests
         Assert.That(after.View.Board.Tiles, Has.Count.EqualTo(before.View.Board.Tiles.Count - 1));
         Assert.That(after.View.CurrentSeat, Is.EqualTo(Second));
         Assert.That(after.ConcealVisible, Is.False);
-        Assert.That(after.SelectedPower, Is.Null, "the last use is spent");
         Assert.That(after.LegalPlacements, Is.Not.Empty);
     }
 
     [Test]
-    public void SelectingRotate_AndUseAt_TurnsTheTargetByTheQuarterTurnsChosen()
+    public void ARotate_TurnsTheTargetByItsOwnQuarterTurns()
     {
         var table = RotateTable();
         var before = CellsOf(table.Snapshot.View);
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        table.SetQuarterTurns(2);
-        Assert.That(table.Snapshot.LegalPlacements, Is.Empty);
         Assert.That(
             table.Snapshot.LegalTargets.Single(entry => entry.Power.Equals(OrdinaryCatalog.Rotate)).Targets,
             Is.EqualTo(new[] { new BoardPosition(0, 0) }));
 
-        var rotated = table.UseAt(0, 0);
+        var rotated = table.Submit(new UseRotate(0, 0, 2));
 
         Assert.That(rotated.IsAccepted, Is.True, rotated.Rejection?.Message);
         Assert.That(rotated.Events, Is.EqualTo(new GameEvent[] { new TileRotated(First, 0, 0, 2) }));
         Assert.That(CellsOf(table.Snapshot.View), Is.Not.EqualTo(before));
         Assert.That(table.Snapshot.View.CurrentSeat, Is.EqualTo(First));
-        Assert.That(table.Snapshot.SelectedPower, Is.Null);
         Assert.That(table.Snapshot.LegalPlacements, Is.Not.Empty);
     }
 
@@ -603,170 +592,80 @@ public class TableTests
     }
 
     [Test]
-    public void TheSnapshot_ReportsTheSelectedPowersTargets_AndWhetherTheSeatCanAct()
-    {
-        var table = BounceTableAtTheSecondSeat();
-        Assert.That(table.Snapshot.CanAct, Is.True);
-        Assert.That(table.Snapshot.SelectedTargets, Is.Empty);
-
-        table.SelectPower(OrdinaryCatalog.Bounce);
-
-        Assert.That(
-            table.Snapshot.SelectedTargets,
-            Is.EqualTo(table.Snapshot.LegalTargets.Single(entry => entry.Power.Equals(OrdinaryCatalog.Bounce)).Targets));
-        Assert.That(table.Snapshot.SelectedTargets, Is.Not.Empty);
-    }
-
-    [Test]
-    public void UseAtWithRotateAndNoQuarterTurns_IsRefusedByRules_AndLeavesTheGameAndTheSelection()
+    public void ARotateOfNoQuarterTurns_IsRefusedByRules_AndLeavesTheGame()
     {
         var table = RotateTable();
         var before = CellsOf(table.Snapshot.View);
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        Assert.That(table.Snapshot.QuarterTurns, Is.EqualTo(0));
 
-        var refused = table.UseAt(0, 0);
+        var refused = table.Submit(new UseRotate(0, 0, 0));
 
         Assert.That(refused.IsAccepted, Is.False);
         Assert.That(refused.Rejection?.RulesRejection?.Reason, Is.EqualTo(RejectionReason.InvalidRotateQuarterTurns));
         Assert.That(CellsOf(table.Snapshot.View), Is.EqualTo(before));
         Assert.That(table.Snapshot.View.RemainingUses.Single(charge => charge.Power.Equals(OrdinaryCatalog.Rotate)).Remaining, Is.EqualTo(1));
-        Assert.That(table.Snapshot.SelectedPower, Is.EqualTo(OrdinaryCatalog.Rotate));
     }
 
     [Test]
-    public void SelectPower_IsIgnoredForAPowerWithNoUsesRemaining_AndWhileConcealed()
-    {
-        var table = RotateTable();
-        table.SelectPower(OrdinaryCatalog.Bounce);
-        Assert.That(table.Snapshot.SelectedPower, Is.Null, "the drawn tile has no bounce cell");
-        Assert.That(table.Snapshot.LegalPlacements, Is.Not.Empty);
-
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        table.SelectPower(OrdinaryCatalog.Bounce);
-        Assert.That(table.Snapshot.SelectedPower, Is.EqualTo(OrdinaryCatalog.Rotate), "an unusable choice leaves the selection as it was");
-        table.SelectPower(null);
-        Assert.That(table.Snapshot.SelectedPower, Is.Null);
-        Assert.That(table.Snapshot.LegalPlacements, Is.Not.Empty);
-
-        var concealed = new Table(new LocalSession(), Humans(2), SpinnerSetup());
-        concealed.Start();
-        concealed.SelectPower(OrdinaryCatalog.Rotate);
-        concealed.Confirm();
-        Assert.That(concealed.Snapshot.SelectedPower, Is.Null);
-    }
-
-    [Test]
-    public void AnAcceptedPlace_ClearsTheSelection_EvenWhenTheSameHumanDrawsAnotherPowerTile()
-    {
-        var table = new Table(
-            new LocalSession(),
-            TableStart.HumanThenAi(),
-            Setup(2, StartTile(), Spinner("first"), Cards.Solid("ai", Cards.Blue), Spinner("second"), Cards.Solid("spare", Cards.Green)));
-        table.Start();
-        table.Confirm();
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        Assert.That(table.Snapshot.SelectedPower, Is.EqualTo(OrdinaryCatalog.Rotate));
-
-        var placed = table.Place(1, 0);
-
-        Assert.That(placed.IsAccepted, Is.True, placed.Rejection?.Message);
-        Assert.That(table.Snapshot.View.CurrentSeat, Is.EqualTo(First));
-        Assert.That(table.Snapshot.View.RemainingUses.Single(charge => charge.Power.Equals(OrdinaryCatalog.Rotate)).Remaining, Is.EqualTo(1));
-        Assert.That(table.Snapshot.SelectedPower, Is.Null);
-        Assert.That(table.Snapshot.LegalPlacements, Is.Not.Empty);
-    }
-
-    [Test]
-    public void AStop_ClearsTheSelection()
+    public void AnOpenRulingOnAPowerUse_StopsTheTable()
     {
         var table = new Table(new RulingOnSubmitSession(new LocalSession()), Humans(2), SpinnerSetup());
         table.Start();
         table.Confirm();
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        table.SetQuarterTurns(1);
 
-        var result = table.UseAt(0, 0);
+        var result = table.Submit(new UseRotate(0, 0, 1));
 
         Assert.That(result.IsAccepted, Is.False);
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
-        Assert.That(table.Snapshot.SelectedPower, Is.Null);
     }
 
     [Test]
-    public void UseAtWithNothingSelected_IsRefusedLikeAnyTapWhileNobodyMayAct()
-    {
-        var table = RotateTable();
-
-        var refused = table.UseAt(0, 0);
-
-        Assert.That(refused.IsAccepted, Is.False);
-        Assert.That(refused.Rejection?.Message, Is.EqualTo("The table is not taking an action."));
-        Assert.That(refused.Rejection?.RulesRejection, Is.Null);
-        Assert.That(table.Snapshot.View.RemainingUses.Single(charge => charge.Power.Equals(OrdinaryCatalog.Rotate)).Remaining, Is.EqualTo(1));
-    }
-
-    [Test]
-    public void ATileWithTwoBounceCells_KeepsTheSelectionAndRefreshesTheTargets_UntilTheLastUse()
+    public void ATileWithTwoBounceCells_RefreshesTheTargets_UntilTheLastUse()
     {
         var table = BounceTableAtTheSecondSeat(TwoBounceTile());
-        table.SelectPower(OrdinaryCatalog.Bounce);
-        var targets = table.Snapshot.SelectedTargets;
+        var targets = table.Snapshot.LegalTargets.Single(entry => entry.Power.Equals(OrdinaryCatalog.Bounce)).Targets;
         Assert.That(targets, Does.Contain(new BoardPosition(1, 0)));
         Assert.That(targets, Does.Contain(new BoardPosition(0, 0)));
 
-        var first = table.UseAt(1, 0);
+        var first = table.Submit(new UseBounce(1, 0));
 
         Assert.That(first.IsAccepted, Is.True, first.Rejection?.Message);
         var between = table.Snapshot;
-        Assert.That(between.SelectedPower, Is.EqualTo(OrdinaryCatalog.Bounce), "a use remains, so the selection stays");
         Assert.That(between.View.CurrentSeat, Is.EqualTo(Second));
         Assert.That(between.View.RemainingUses.Single(charge => charge.Power.Equals(OrdinaryCatalog.Bounce)).Remaining, Is.EqualTo(1));
-        Assert.That(between.SelectedTargets, Does.Not.Contain(new BoardPosition(1, 0)));
-        Assert.That(between.SelectedTargets, Is.EqualTo(new[] { new BoardPosition(0, 0) }));
-        Assert.That(between.LegalPlacements, Is.Empty, "a selected power shows targets, not placements");
+        Assert.That(
+            between.LegalTargets.Single(entry => entry.Power.Equals(OrdinaryCatalog.Bounce)).Targets,
+            Is.EqualTo(new[] { new BoardPosition(0, 0) }));
 
-        var second = table.UseAt(0, 0);
+        var second = table.Submit(new UseBounce(0, 0));
 
         Assert.That(second.IsAccepted, Is.True, second.Rejection?.Message);
         var after = table.Snapshot;
         Assert.That(after.View.Board.Tiles, Is.Empty);
-        Assert.That(after.SelectedPower, Is.Null, "the last use is spent");
         Assert.That(after.LegalPlacements, Is.Not.Empty);
     }
 
     [Test]
-    public void ATileWithTwoRotateCells_KeepsTheSelection_AndEachUseTakesItsOwnQuarterTurns()
+    public void ATileWithTwoRotateCells_TakesEachUsesOwnQuarterTurns()
     {
         var table = new Table(new LocalSession(), Humans(2), Setup(2, StartTile(), TwoRotateTile(), Cards.Solid("blue", Cards.Blue)));
         table.Start();
         table.Confirm();
         var original = CellsOf(table.Snapshot.View);
-        table.SelectPower(OrdinaryCatalog.Rotate);
-        table.SetQuarterTurns(1);
 
-        var first = table.UseAt(0, 0);
+        var first = table.Submit(new UseRotate(0, 0, 1));
 
         Assert.That(first.IsAccepted, Is.True, first.Rejection?.Message);
         Assert.That(first.Events, Is.EqualTo(new GameEvent[] { new TileRotated(First, 0, 0, 1) }));
         var between = table.Snapshot;
-        var turnedOnce = CellsOf(between.View);
-        Assert.That(turnedOnce, Is.Not.EqualTo(original));
-        Assert.That(between.SelectedPower, Is.EqualTo(OrdinaryCatalog.Rotate), "a use remains, so the selection stays");
-        Assert.That(between.QuarterTurns, Is.EqualTo(1), "a rotate does not spend the amount; only a placement does");
+        Assert.That(CellsOf(between.View), Is.Not.EqualTo(original));
         Assert.That(between.View.RemainingUses.Single(charge => charge.Power.Equals(OrdinaryCatalog.Rotate)).Remaining, Is.EqualTo(1));
-        Assert.That(between.LegalPlacements, Is.Empty);
 
-        table.SetQuarterTurns(3);
-        var second = table.UseAt(0, 0);
+        var second = table.Submit(new UseRotate(0, 0, 3));
 
         Assert.That(second.IsAccepted, Is.True, second.Rejection?.Message);
         Assert.That(second.Events, Is.EqualTo(new GameEvent[] { new TileRotated(First, 0, 0, 3) }));
-        var after = table.Snapshot;
-        Assert.That(CellsOf(after.View), Is.EqualTo(original), "one and three quarter-turns make a full turn");
-        Assert.That(after.SelectedPower, Is.Null, "the last use is spent");
-        Assert.That(after.QuarterTurns, Is.EqualTo(3));
-        Assert.That(after.LegalPlacements, Is.Not.Empty);
+        Assert.That(CellsOf(table.Snapshot.View), Is.EqualTo(original), "one and three quarter-turns make a full turn");
+        Assert.That(table.Snapshot.LegalPlacements, Is.Not.Empty);
     }
 
     private static string[] HandOf(SeatView view) => view.UnclaimedBlobbities.Select(blobbity => blobbity.Id.Value).ToArray();
