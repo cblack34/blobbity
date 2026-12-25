@@ -14,7 +14,8 @@ public sealed class SeatView
         Tile? pendingMatchTile,
         IReadOnlyList<PowerCharge> remainingUses,
         bool awaitsReshuffle,
-        IReadOnlyList<TileId> tilesToReshuffle)
+        IReadOnlyList<TileId> tilesToReshuffle,
+        int claimsRequiredToWin)
     {
         Seat = seat;
         UnclaimedBlobbities = Copied.Items(unclaimedBlobbities, nameof(unclaimedBlobbities));
@@ -26,6 +27,7 @@ public sealed class SeatView
         RemainingUses = Copied.List(remainingUses, nameof(remainingUses));
         AwaitsReshuffle = awaitsReshuffle;
         TilesToReshuffle = Copied.List(tilesToReshuffle, nameof(tilesToReshuffle));
+        ClaimsRequiredToWin = claimsRequiredToWin;
     }
 
     public SeatId Seat { get; }
@@ -50,6 +52,9 @@ public sealed class SeatView
 
     // Every board tile, buried ones included, a reshuffle order must hold once; empty unless awaiting.
     public IReadOnlyList<TileId> TilesToReshuffle { get; }
+
+    // The claims a seat needs to win, as the game was set up.
+    public int ClaimsRequiredToWin { get; }
 }
 
 public sealed class SeatClaims

@@ -33,8 +33,8 @@ internal sealed class SeatBar
         _bar = bar;
     }
 
-    // Raised with the seat's position in turn order and its claims when its entry is tapped.
-    public event Action<int, SeatClaims> SeatTapped;
+    // Raised with the seat's position in turn order, its claims, and the claims needed to win when its entry is tapped.
+    public event Action<int, SeatClaims, int> SeatTapped;
 
     // highlighted is null when no seat is, as when the game ended without a winner.
     public void Paint(SeatView view, SeatId? highlighted)
@@ -47,7 +47,7 @@ internal sealed class SeatBar
         var entryWidth = Math.Min(MaxEntryUnits, share - (2f * EntryInsetUnits));
         for (var i = 0; i < seats; i++)
         {
-            PaintEntry(i, seats, entryWidth, view.Claims[i], view.Claims[i].Seat.Equals(highlighted));
+            PaintEntry(i, seats, entryWidth, view.Claims[i], view.ClaimsRequiredToWin, view.Claims[i].Seat.Equals(highlighted));
         }
     }
 
@@ -68,13 +68,13 @@ internal sealed class SeatBar
         return null;
     }
 
-    private void PaintEntry(int index, int seats, float entryWidth, SeatClaims claims, bool isCurrent)
+    private void PaintEntry(int index, int seats, float entryWidth, SeatClaims claims, int claimsToWin, bool isCurrent)
     {
         var box = Ui.Outlined("Seat" + claims.Seat.Value, _bar, isCurrent ? SplatPalette.Ink : Color.clear, isCurrent ? SplatPalette.Paper : Color.clear, OutlineUnits);
         var button = Ui.Tappable(box);
         var centre = (index + 0.5f) / seats;
         Ui.Anchored(box.rectTransform, new Vector2(centre, 0f), new Vector2(centre, 1f), new Vector2(-entryWidth / 2f, EntryInsetUnits), new Vector2(entryWidth / 2f, -EntryInsetUnits));
-        button.onClick.AddListener(() => SeatTapped?.Invoke(index, claims));
+        button.onClick.AddListener(() => SeatTapped?.Invoke(index, claims, claimsToWin));
 
         var critter = Ui.Rect("Critter", box.transform);
         critter.anchorMin = new Vector2(0f, 0.5f);
@@ -87,9 +87,9 @@ internal sealed class SeatBar
         Ui.Anchored(name.rectTransform, new Vector2(0f, 0.45f), new Vector2(1f, 1f), new Vector2(TextLeftUnits, 0f), Vector2.zero);
         name.text = Seats.NameOf(claims.Seat);
 
-        // A win needs Seats.ClaimsToWin claims; a placement that crosses it can leave more, so the row grows to hold them.
+        // A win needs claimsToWin claims; a placement that crosses it can leave more, so the row grows to hold them.
         // The pips share what is left of the entry, so a longer row shrinks them instead of spilling out of the entry.
-        var pips = Math.Max(Seats.ClaimsToWin, claims.Blobbities.Count);
+        var pips = Math.Max(claimsToWin, claims.Blobbities.Count);
         var step = Math.Min(PipStepUnits, Math.Max(1f, (entryWidth - TextLeftUnits - CritterMarginUnits) / pips));
         var filled = new List<(BlobbityId, RectTransform)>();
         _pips[claims.Seat] = filled;

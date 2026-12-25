@@ -6,6 +6,16 @@ using Blobbity.Rules;
 public class SeatViewTests
 {
     [Test]
+    public void View_CarriesTheWinCountTheGameWasSetUpWith()
+    {
+        var setup = RepresentativeDeck.Setup(["a", "b"], "a", [Cards.Row("m1"), Cards.Row("m2"), Cards.Row("m3"), Cards.Row("m4")], [Cards.BlankTile("start")], claimsRequiredToWin: 2);
+        var session = new LocalSession();
+        session.Start(setup);
+
+        Assert.That(session.View(new SeatId("a")).ClaimsRequiredToWin, Is.EqualTo(2));
+    }
+
+    [Test]
     public void View_ShowsThatSeatsUnclaimedBlobbities_AndEverySeatsClaims()
     {
         Assert.That(RepresentativeDeck.Label, Is.EqualTo("representative"));

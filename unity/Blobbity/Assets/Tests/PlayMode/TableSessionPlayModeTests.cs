@@ -276,6 +276,30 @@ public class TableSessionPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void TheSeatBarAndWinLine_FollowTheWinCountTheGameWasSetUpWith()
+    {
+        var purple = Cell.Color(OrdinaryCatalog.Purple);
+        var seats = TableStart.PassAndPlayDraft().SeatsInTurnOrder();
+        var blobbities = new[] { "a1", "a2", "b1", "b2", "r1", "r2", "r3", "r4" }
+            .Select(id => new BlobbityCard(new BlobbityId(id), BlobbityPattern.Row, OrdinaryCatalog.Purple))
+            .ToArray();
+        var setup = new GameSetup(
+            seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, 2, blobbities,
+            new[] { new Tile(new TileId("start"), purple, purple, purple, purple), new Tile(new TileId("next"), purple, purple, purple, purple), BlankTile("pad") });
+        var table = BeginHumanTable(setup);
+
+        AssertPips("Seat1", filled: 0, empty: 2);
+        AssertPips("Seat2", filled: 0, empty: 2);
+
+        // The purple row claims both of the seat's blobbities, which is the two this game needs.
+        table.Place(1, 0);
+
+        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won));
+        AssertPips("Seat1", filled: 2, empty: 0);
+        Assert.That(FindText("Status").text, Is.EqualTo("2 claims wins the game."));
+    }
+
+    [Test]
     public void SecretAndClaimedBlobbities_RenderAsPortraitCardsWithFourSplats()
     {
         var purple = Cell.Color(OrdinaryCatalog.Purple);
