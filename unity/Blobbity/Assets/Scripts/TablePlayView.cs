@@ -291,7 +291,8 @@ internal sealed class TablePlayView
             case TableStatusKind.ToAct:
                 return ActInstruction(snapshot, preview);
             case TableStatusKind.Won:
-                return snapshot.View.ClaimsRequiredToWin + (snapshot.View.ClaimsRequiredToWin == 1 ? " claim wins the game." : " claims wins the game.");
+                var toWin = snapshot.View.ClaimsRequiredToWin;
+                return toWin + (toWin == 1 ? " claim wins the game." : " claims wins the game.");
             case TableStatusKind.Ended:
                 return "The game has ended.";
             default:

@@ -19,7 +19,7 @@ internal sealed class SeatBar
     private const float EntryInsetUnits = 8f;
     private const float OutlineUnits = 7f;
 
-    // The widest an entry gets: a critter, a name, and a row of four pips. More seats share the bar, so their entries are narrower.
+    // The widest an entry gets: a critter, a name, and a row of the usual four pips. More seats share the bar, so their entries are narrower.
     private const float MaxEntryUnits = 280f;
 
     // Where the name and pips start: past the critter and a gap.
