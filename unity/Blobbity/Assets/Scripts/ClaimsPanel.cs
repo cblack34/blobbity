@@ -75,7 +75,8 @@ internal sealed class ClaimsPanel
     private static (Vector2 Min, Vector2 Max) CardAnchors(int index, int slots)
     {
         const float margin = 0.04f;
-        const float gap = 0.02f;
+        // A tenth of a slot at most, so a large win count still leaves every card a positive width.
+        var gap = Math.Min(0.02f, (1f - (2f * margin)) / slots / 10f);
         var width = (1f - (2f * margin) - ((slots - 1) * gap)) / slots;
         var left = margin + (index * (width + gap));
         return (new Vector2(left, 0.02f), new Vector2(left + width, 0.98f));
