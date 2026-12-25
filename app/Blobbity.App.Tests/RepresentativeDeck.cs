@@ -8,7 +8,7 @@ internal static class RepresentativeDeck
 {
     public const string Label = "representative";
 
-    public static GameSetup Setup(string[] seatNames, string firstSeat, BlobbityCard[] blobbities, Tile[] tiles)
+    public static GameSetup Setup(string[] seatNames, string firstSeat, BlobbityCard[] blobbities, Tile[] tiles, int claimsRequiredToWin = OrdinaryCatalog.ClaimsRequiredToWin)
     {
         return new GameSetup(
             seatNames.Select(name => new SeatId(name)).ToArray(),
@@ -16,7 +16,7 @@ internal static class RepresentativeDeck
             OrdinaryCatalog.Colors,
             OrdinaryCatalog.NonScoringSymbols,
             OrdinaryCatalog.Patterns,
-            OrdinaryCatalog.ClaimsRequiredToWin,
+            claimsRequiredToWin,
             blobbities,
             tiles);
     }

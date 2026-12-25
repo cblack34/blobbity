@@ -23,7 +23,7 @@ internal sealed class ClaimsPanel
         _root.gameObject.SetActive(false);
     }
 
-    public void Show(int seatIndex, SeatClaims claims)
+    public void Show(int seatIndex, SeatClaims claims, int claimsToWin)
     {
         Ui.Clear(_root);
         // Shown first: the cards measure their slots, and a slot under an inactive parent has no size to measure.
@@ -55,7 +55,7 @@ internal sealed class ClaimsPanel
         for (var claimIndex = 0; claimIndex < claims.Blobbities.Count; claimIndex++)
         {
             var slot = Ui.Rect("Claim" + claimIndex, cards);
-            var (min, max) = CardAnchors(claimIndex, claims.Blobbities.Count);
+            var (min, max) = CardAnchors(claimIndex, Math.Max(claimsToWin, claims.Blobbities.Count));
             Ui.Anchored(slot, min, max, Vector2.zero, Vector2.zero);
             BlobbityCardPainter.Paint(slot, claims.Blobbities[claimIndex]);
         }
@@ -72,11 +72,11 @@ internal sealed class ClaimsPanel
     }
 
     // A row holds the claims needed to win. One placement can claim both held blobbities, so a row one short of the win count can end one over it and must stay inside the panel.
-    private static (Vector2 Min, Vector2 Max) CardAnchors(int index, int blobbityCount)
+    private static (Vector2 Min, Vector2 Max) CardAnchors(int index, int slots)
     {
-        var slots = Math.Max(Seats.ClaimsToWin, blobbityCount);
         const float margin = 0.04f;
-        const float gap = 0.02f;
+        // A tenth of a slot at most, so a large win count still leaves every card a positive width.
+        var gap = Math.Min(0.02f, (1f - (2f * margin)) / slots / 10f);
         var width = (1f - (2f * margin) - ((slots - 1) * gap)) / slots;
         var left = margin + (index * (width + gap));
         return (new Vector2(left, 0.02f), new Vector2(left + width, 0.98f));

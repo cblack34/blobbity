@@ -44,7 +44,8 @@ public sealed class LocalSession : ISession
             game.PendingMatchTile,
             RemainingUses(game),
             game.AwaitsReshuffle,
-            game.TilesToReshuffle);
+            game.TilesToReshuffle,
+            game.ClaimsRequiredToWin);
     }
 
     public SessionResult Submit(SeatId seat, GameAction action)
