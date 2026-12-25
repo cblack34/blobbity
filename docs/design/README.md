@@ -8,7 +8,7 @@ What it fixes as direction:
 - The current player's critter sits in a highlighted box, and a heading names whose turn it is, with one plain line saying what to do.
 - The board takes the middle of the screen. The turn tray at the bottom holds the drawn tile, one Spin button, and the secret blobbities. The drawn tile's power badges grey out as their uses are spent; a power is used by tapping a ringed board tile.
 - There is no claims row; tapping a player opens their claimed blobbities.
-- Look: big faint splats and drips in the background, toy-like tiles with thick outlines and hard shadows, dashed "+" squares for legal placements, and a chunky, friendly typeface. The mock-up uses fonts installed on the maintainer's Mac; the shipped player bundles freely licensed fonts in the same spirit.
+- Look: big faint splats and drips in the background, toy-like tiles with thick outlines and hard shadows, dashed "+" squares for legal placements, and a chunky, friendly typeface. The mock-up uses fonts installed on the maintainer's Mac. The shipped player bundles only Baloo 2, which is under the SIL Open Font License 1.1, so it can ship inside the app. The license sits next to the font files in `art/fonts/OFL.txt` and `unity/Blobbity/Assets/Art/Resources/Fonts/OFL.txt`.
 
 The critters are original artwork built from the project's own splat, not characters from the physical game.
 
