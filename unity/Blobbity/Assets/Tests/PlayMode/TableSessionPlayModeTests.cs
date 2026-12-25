@@ -275,8 +275,9 @@ public class TableSessionPlayModeTests : TableSessionFixture
         Assert.That(LiveButtons("Highlight"), Is.Not.Empty);
     }
 
-    [Test]
-    public void TheSeatBarAndWinLine_FollowTheWinCountTheGameWasSetUpWith()
+    [TestCase(1, "1 claim wins the game.")]
+    [TestCase(2, "2 claims wins the game.")]
+    public void TheSeatBarWinLineAndClaimsPanel_FollowTheWinCountTheGameWasSetUpWith(int claimsToWin, string winLine)
     {
         var purple = Cell.Color(OrdinaryCatalog.Purple);
         var seats = TableStart.PassAndPlayDraft().SeatsInTurnOrder();
@@ -284,19 +285,27 @@ public class TableSessionPlayModeTests : TableSessionFixture
             .Select(id => new BlobbityCard(new BlobbityId(id), BlobbityPattern.Row, OrdinaryCatalog.Purple))
             .ToArray();
         var setup = new GameSetup(
-            seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, 2, blobbities,
+            seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, claimsToWin, blobbities,
             new[] { new Tile(new TileId("start"), purple, purple, purple, purple), new Tile(new TileId("next"), purple, purple, purple, purple), BlankTile("pad") });
         var table = BeginHumanTable(setup);
 
-        AssertPips("Seat1", filled: 0, empty: 2);
-        AssertPips("Seat2", filled: 0, empty: 2);
+        AssertPips("Seat1", filled: 0, empty: claimsToWin);
+        AssertPips("Seat2", filled: 0, empty: claimsToWin);
 
-        // The purple row claims both of the seat's blobbities, which is the two this game needs.
+        // The purple row claims both of the seat's blobbities, which meets or passes the count this game needs.
         table.Place(1, 0);
 
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won));
         AssertPips("Seat1", filled: 2, empty: 0);
-        Assert.That(FindText("Status").text, Is.EqualTo("2 claims wins the game."));
+        Assert.That(FindText("Status").text, Is.EqualTo(winLine));
+
+        // Two claims held: the cards share two slots (0.45 wide each), where a four-slot panel would give 0.215.
+        LiveButton("Seat1").onClick.Invoke();
+        foreach (var name in new[] { "Claim0", "Claim1" })
+        {
+            var slot = FindRect(name);
+            Assert.That(slot.anchorMax.x - slot.anchorMin.x, Is.EqualTo(0.45f).Within(0.001f), name);
+        }
     }
 
     [Test]
