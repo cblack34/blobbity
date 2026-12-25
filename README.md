@@ -14,9 +14,10 @@ Then switch the platform to iOS in **File → Build Profiles** and build to `uni
 
 ## Retaking the captures
 
-After a visible change, retake every capture in `unity/Blobbity/Assets/Captures/` with the Unity Editor closed:
+After a visible change, retake every capture in `unity/Blobbity/Assets/Captures/` with the Unity Editor closed. The Release build copies the current Rules and App DLLs into the Unity package, which needs them:
 
 ```bash
+dotnet build app/Blobbity.App.sln --configuration Release
 unity test unity/Blobbity --mode PlayMode --filter CaptureTour
 ```
 
