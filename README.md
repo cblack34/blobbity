@@ -5,3 +5,9 @@ Place tiles. Claim the shape.
 The active strategic pack starts at [`docs/build-brief.md`](docs/build-brief.md). Agent instructions are in [`AGENTS.md`](AGENTS.md).
 
 Source photographs of the physical game are not stored in this repository. Schematic stand-ins live in [`docs/diagrams/`](docs/diagrams/).
+
+## Building for iPhone
+
+The repo leaves the Apple signing team blank, so each machine sets its own. In Unity, open **Settings → External Tools → Xcode Default Settings**, turn on **Automatically Sign**, and enter your **Signing Team ID**. Your Team ID is on the Membership page at <https://developer.apple.com/account>.
+
+Then switch the platform to iOS in **File → Build Profiles** and build to `unity/Blobbity/Build Profiles/iOS/Build`. The generated Xcode project signs automatically.
