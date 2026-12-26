@@ -238,7 +238,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void AHumanTurnWithAMixedPowerTile_ShowsTheRulesMessage_AndOffersNothingToTap()
+    public void AHumanTurnWithAMixedPowerTile_SaysPlayStoppedOnAnOpenRuling_AndOffersNothingToTap()
     {
         var table = NewTable();
         table.Begin(TableStart.PassAndPlayDraft(), MixedSetup());
@@ -247,7 +247,8 @@ public class TableSessionPlayModeTests : TableSessionFixture
         var snapshot = table.Snapshot;
         Assert.That(snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(snapshot.Status.Message, Does.Contain("open ruling"));
-        Assert.That(FindText("Status").text, Is.EqualTo(snapshot.Status.Message));
+        Assert.That(snapshot.Status.Reason, Is.EqualTo(StopReason.OpenRuling));
+        Assert.That(FindText("Status").text, Is.EqualTo("The game has not settled what happens here yet, so play stopped."));
         var lattice = FindRect("Lattice");
         Assert.That(lattice, Is.Not.Null);
         Assert.That(lattice.GetComponentsInChildren<Button>(true).Any(button => button.name.StartsWith("Highlight")), Is.False);

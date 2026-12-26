@@ -208,6 +208,7 @@ public class TableTests
         var status = table.Snapshot.Status;
         Assert.That(status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(status.Message, Does.Contain("open ruling"));
+        Assert.That(status.Reason, Is.EqualTo(StopReason.OpenRuling));
         Assert.That(result.Rejection?.Message, Is.EqualTo(status.Message));
         Assert.That(table.Snapshot.ConcealVisible, Is.False);
         Assert.That(table.Snapshot.LegalPlacements, Is.Empty);
@@ -228,6 +229,7 @@ public class TableTests
         var snapshot = table.Snapshot;
         Assert.That(snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(snapshot.Status.Message, Does.StartWith("The drawn tile shows more than one power."));
+        Assert.That(snapshot.Status.Reason, Is.EqualTo(StopReason.OpenRuling));
         Assert.That(snapshot.Status.Message, Does.Contain("open ruling"));
         Assert.That(snapshot.SecretsVisible, Is.False);
         Assert.That(snapshot.ConcealVisible, Is.False);
@@ -251,6 +253,7 @@ public class TableTests
         Assert.That(placed.IsAccepted, Is.True, placed.Rejection?.Message);
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(table.Snapshot.Status.Message, Does.StartWith("The drawn tile shows more than one power."));
+        Assert.That(table.Snapshot.Status.Reason, Is.EqualTo(StopReason.OpenRuling));
         Assert.That(table.Snapshot.View.Board.Tiles, Has.Count.EqualTo(2), "the AI placed nothing");
     }
 
@@ -389,6 +392,7 @@ public class TableTests
         var status = table.Snapshot.Status;
         Assert.That(status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(status.Message, Does.StartWith("The draw deck and the board hold one tile between them"));
+        Assert.That(status.Reason, Is.EqualTo(StopReason.OutOfTiles));
         Assert.That(table.Snapshot.Notice, Is.EqualTo(TableNotice.None));
         Assert.That(table.Snapshot.CanAct, Is.False);
         Assert.That(table.Snapshot.LegalPlacements, Is.Empty);
@@ -424,6 +428,21 @@ public class TableTests
     }
 
     [Test]
+    public void ARefusedAiMove_StopsTheTableAsRefused_KeepingTheSessionsMessage()
+    {
+        var table = new Table(
+            new RefusingSession(new LocalSession()),
+            new TableStart(2, [true, true], 0, false),
+            Setup(2, Cards.BlankTile("start"), Cards.BlankTile("a"), Cards.BlankTile("b")));
+
+        table.Start();
+
+        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
+        Assert.That(table.Snapshot.Status.Reason, Is.EqualTo(StopReason.Refused));
+        Assert.That(table.Snapshot.Status.Message, Is.EqualTo("The session refused this command."));
+    }
+
+    [Test]
     public void AutomatedSeatsThatNeverEndTheGame_StopAtTheGuard()
     {
         var tiles = new List<Tile> { Cards.BlankTile("start") };
@@ -441,6 +460,7 @@ public class TableTests
 
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(table.Snapshot.Status.Message, Is.EqualTo("AI play did not return to a human seat."));
+        Assert.That(table.Snapshot.Status.Reason, Is.EqualTo(StopReason.AiStuck));
         Assert.That(table.Snapshot.View.Board.Tiles, Has.Count.EqualTo(65));
     }
 
@@ -800,6 +820,26 @@ public class TableTests
 
             return result;
         }
+
+        public IReadOnlyList<LegalPlacement> LegalPlacements(SeatId seat, int quarterTurnsClockwise) =>
+            inner.LegalPlacements(seat, quarterTurnsClockwise);
+
+        public IReadOnlyList<BoardPosition> LegalTargets(SeatId seat, SymbolId power) => inner.LegalTargets(seat, power);
+
+        public ActionPreview Preview(SeatId seat, GameAction action) => inner.Preview(seat, action);
+    }
+
+    // The session as LocalSession answers it, except that it refuses every command.
+    private sealed class RefusingSession(ISession inner) : ISession
+    {
+        public SeatId CurrentSeat => inner.CurrentSeat;
+
+        public SessionResult Start(GameSetup setup) => inner.Start(setup);
+
+        public SeatView View(SeatId seat) => inner.View(seat);
+
+        public SessionResult Submit(SeatId seat, GameAction action) =>
+            SessionResult.Reject(new SessionRejection("The session refused this command.", null));
 
         public IReadOnlyList<LegalPlacement> LegalPlacements(SeatId seat, int quarterTurnsClockwise) =>
             inner.LegalPlacements(seat, quarterTurnsClockwise);

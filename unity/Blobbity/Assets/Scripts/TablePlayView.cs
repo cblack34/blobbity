@@ -295,7 +295,7 @@ internal sealed class TablePlayView
             case TableStatusKind.Ended:
                 return Lang.Get("instruction.ended");
             default:
-                return status.Message;
+                return Lang.Get("stop." + status.Reason);
         }
     }
 

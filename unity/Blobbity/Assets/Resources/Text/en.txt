@@ -26,6 +26,11 @@ instruction.place.powers = Place your tile, or tap a ringed tile to use a power.
 
 notice.reshuffled = The draw deck ran out; the board was reshuffled.
 
+stop.OpenRuling = The game has not settled what happens here yet, so play stopped.
+stop.OutOfTiles = The draw deck and the board hold one tile between them, so play cannot continue.
+stop.AiStuck = The AI players got stuck, so play stopped.
+stop.Refused = The game refused its own move, so play stopped.
+
 cover.message = {seat}, confirm to see your blobbities.
 cover.confirm = Confirm
 spin = Spin
