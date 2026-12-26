@@ -777,8 +777,6 @@ public class TableTests
 
         public SeatId CurrentSeat => inner.CurrentSeat;
 
-        public IReadOnlyList<SymbolId> PowersInPlay => inner.PowersInPlay;
-
         public SessionResult Start(GameSetup setup) => inner.Start(setup);
 
         public SeatView View(SeatId seat)
@@ -815,8 +813,6 @@ public class TableTests
     private sealed class RulingOnSubmitSession(ISession inner) : ISession
     {
         public SeatId CurrentSeat => inner.CurrentSeat;
-
-        public IReadOnlyList<SymbolId> PowersInPlay => inner.PowersInPlay;
 
         public SessionResult Start(GameSetup setup) => inner.Start(setup);
 
