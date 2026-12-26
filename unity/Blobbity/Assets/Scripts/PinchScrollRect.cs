@@ -146,7 +146,7 @@ internal sealed class PinchScrollRect : ScrollRect
             }
         }
 
-        if (down == 0 && _allUpLastFrame)
+        if (_allUpLastFrame)
         {
             TapsHeld = false;
         }
