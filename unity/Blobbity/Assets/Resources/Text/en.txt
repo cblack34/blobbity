@@ -3,7 +3,6 @@
 
 seat.name = Seat {seat}
 
-setup.title = Blobbity
 setup.seats = Seats
 setup.human = Human
 setup.ai = AI

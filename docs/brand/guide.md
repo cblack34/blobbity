@@ -79,7 +79,7 @@ Colours were checked with the Machado (2009) simulation at full severity for deu
 
 | Role | Font | Weight | Sizes (units) | Used for |
 | --- | --- | --- | --- | --- |
-| Display | Baloo 2 | ExtraBold | 76 heading, 64–80 titles, 36 buttons | Headings ("Seat 2’s turn!"), the winner, button captions, the wordmark stand-in |
+| Display | Baloo 2 | ExtraBold | 76 heading, 64–80 titles, 36 buttons | Headings ("Seat 2’s turn!"), the winner, button captions |
 | Names | Baloo 2 | SemiBold | 36–40 | Seat names, setup labels |
 | Text | Atkinson Hyperlegible Next | Regular | 34 instruction, 28–30 notices and small text | Instructions, notices, labels, small text |
 
@@ -145,7 +145,21 @@ Every badge is a disc with an Ink rim. Each power icon shows one action done to 
 
 ## Logo and app icon
 
-The wordmark and logo lockups are #81. Until they exist, the name is set in Baloo 2 ExtraBold.
+The wordmark is "Blobbity" in Baloo 2 ExtraBold, drawn as outlines, with the first "o" replaced by the Blobbity blob, eyes and all. It was chosen on 2026-12-26.
+
+| Version | Use | Master | PNG |
+| --- | --- | --- | --- |
+| Full colour | Light grounds: Page, Paper, Sunny | `art/wordmark.svg` | `docs/brand/logo/blobbity-wordmark.png` and `.svg` |
+| Reversed | Dark grounds: white letters, teal blob | `art/wordmark-reversed.svg` | `docs/brand/logo/blobbity-wordmark-reversed.png` and `.svg` |
+| One colour | One-ink print, stamps, embroidery: all Ink, the blob's eyes cut out | `art/wordmark-mono.svg` | `docs/brand/logo/blobbity-wordmark-mono.png` and `.svg` |
+
+The logo package in `docs/brand/logo/` is what to hand out: each version as SVG, plus a 1600 px PNG with a transparent ground. `export.sh` copies the SVGs there from `art/`. The setup screen's title is the full-colour version.
+
+- **Clear space:** keep a gap of at least half the wordmark's height on every side, free of other type, art and edges.
+- **Minimum size:** 120 px wide on screen, or 30 mm in print. Below that the blob's eyes merge, so use the app icon instead.
+- **Don't:** stretch it, recolour the blob, set the name in another font, add an outline or shadow, or put the full-colour version on a dark ground.
+
+To change the wordmark, edit `art/wordmark.py`, then run it and `art/export.sh`.
 
 The app icon is the Blobbity blob in Seat 3 teal (`#2ec4b6`), close up, on Sunny. It was chosen on 2026-12-26. Teal is rare among casual and board game icons, which lean yellow and orange. It is gender-neutral, and it stays apart from Seat 1 and Seat 2 for colour-blind players.
 

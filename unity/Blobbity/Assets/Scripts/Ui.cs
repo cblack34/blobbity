@@ -64,6 +64,9 @@ internal static class Ui
     // The thickness of the ring's line in canvas units, which is its art's, because the sprite is nine-sliced at 1 pixel to 1 unit.
     public const float RingUnits = 8f;
 
+    // The Blobbity wordmark, the setup screen's title: ink letters and the teal blob baked in.
+    public static Sprite Wordmark { get; } = LoadSprite("Wordmark");
+
     // The power icons, drawn untinted on a badge's face: ink and paper are baked into the art.
     public static Sprite PowerRotate { get; } = LoadSprite("PowerRotate");
 
