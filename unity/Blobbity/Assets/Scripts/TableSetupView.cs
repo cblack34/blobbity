@@ -51,7 +51,7 @@ internal sealed class TableSetupView
         var top = PaddingUnits;
         var title = Ui.Label("Title", face, 80, SplatPalette.Ink, TextAnchor.MiddleCenter, FontWeight.ExtraBold);
         Band(title.rectTransform, 0.05f, 0.95f, top, TitleUnits);
-        title.text = "Blobbity";
+        title.text = Lang.Get("setup.title");
         top += TitleUnits + SectionGapUnits;
         PaintSeatCount(face, top);
         top += ChoiceRowUnits + SectionGapUnits;
@@ -69,7 +69,7 @@ internal sealed class TableSetupView
     {
         var seats = Ui.Label("Seats", face, 40, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.SemiBold);
         Band(seats.rectTransform, 0.08f, 0.40f, top, ChoiceRowUnits);
-        seats.text = "Seats";
+        seats.text = Lang.Get("setup.seats");
         for (var count = 2; count <= 4; count++)
         {
             var chosen = count;
@@ -88,20 +88,20 @@ internal sealed class TableSetupView
         var label = Ui.Label("Seat" + i, face, 36, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.SemiBold);
         Band(label.rectTransform, 0.125f, 0.29f, top, SeatRowUnits);
         label.text = Seats.NameOf(_draft.SeatAt(i));
-        var human = Ui.Button("Human" + i, face, "Human", _draft.IsAi(i) ? Unchosen : Chosen);
+        var human = Ui.Button("Human" + i, face, Lang.Get("setup.human"), _draft.IsAi(i) ? Unchosen : Chosen);
         Band(human.GetComponent<RectTransform>(), 0.31f, 0.51f, top, SeatRowUnits);
         human.onClick.AddListener(() => SetAi(i, false));
-        var ai = Ui.Button("Ai" + i, face, "AI", _draft.IsAi(i) ? Chosen : Unchosen);
+        var ai = Ui.Button("Ai" + i, face, Lang.Get("setup.ai"), _draft.IsAi(i) ? Chosen : Unchosen);
         Band(ai.GetComponent<RectTransform>(), 0.52f, 0.72f, top, SeatRowUnits);
         ai.onClick.AddListener(() => SetAi(i, true));
-        var first = Ui.Button("First" + i, face, "First", _draft.FirstSeatIndex == i ? Chosen : Unchosen);
+        var first = Ui.Button("First" + i, face, Lang.Get("setup.first"), _draft.FirstSeatIndex == i ? Chosen : Unchosen);
         Band(first.GetComponent<RectTransform>(), 0.74f, 0.92f, top, SeatRowUnits);
         first.onClick.AddListener(() => ReplaceDraft(_draft.SeatCount, CopyFlags(_draft), i));
     }
 
     private void PaintFooter(Transform face, float top)
     {
-        var start = Ui.Button("Start", face, "Start", SplatPalette.Go);
+        var start = Ui.Button("Start", face, Lang.Get("setup.start"), SplatPalette.Go);
         Band(start.GetComponent<RectTransform>(), 0.08f, 0.92f, top, FooterUnits);
         start.onClick.AddListener(() => Started?.Invoke(_draft));
     }

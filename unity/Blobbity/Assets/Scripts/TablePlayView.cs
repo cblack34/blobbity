@@ -274,10 +274,10 @@ internal sealed class TablePlayView
         var status = snapshot.Status;
         return status.Kind switch
         {
-            TableStatusKind.ToConfirm or TableStatusKind.ToAct => Seats.NameOf(status.Seat.Value) + "\u2019s turn!",
-            TableStatusKind.Won => Seats.NameOf(status.Seat.Value) + " wins!",
-            TableStatusKind.Ended => "Game over",
-            _ => "Play has stopped",
+            TableStatusKind.ToConfirm or TableStatusKind.ToAct => Lang.Get("heading.turn", ("seat", Seats.NameOf(status.Seat.Value))),
+            TableStatusKind.Won => Lang.Get("heading.won", ("seat", Seats.NameOf(status.Seat.Value))),
+            TableStatusKind.Ended => Lang.Get("heading.ended"),
+            _ => Lang.Get("heading.stopped"),
         };
     }
 
@@ -287,14 +287,13 @@ internal sealed class TablePlayView
         switch (status.Kind)
         {
             case TableStatusKind.ToConfirm:
-                return "Hand the device to " + Seats.NameOf(status.Seat.Value) + ", then confirm.";
+                return Lang.Get("instruction.handoff", ("seat", Seats.NameOf(status.Seat.Value)));
             case TableStatusKind.ToAct:
                 return ActInstruction(snapshot, preview);
             case TableStatusKind.Won:
-                var toWin = snapshot.View.ClaimsRequiredToWin;
-                return toWin + (toWin == 1 ? " claim wins the game." : " claims wins the game.");
+                return Lang.Count("instruction.won", snapshot.View.ClaimsRequiredToWin);
             case TableStatusKind.Ended:
-                return "The game has ended.";
+                return Lang.Get("instruction.ended");
             default:
                 return status.Message;
         }
@@ -305,20 +304,20 @@ internal sealed class TablePlayView
         switch (preview?.Kind)
         {
             case PreviewKind.Rotate:
-                return "Turn the tile, then confirm.";
+                return Lang.Get("instruction.rotate");
             case PreviewKind.Bounce:
-                return "Bounce this tile?";
+                return Lang.Get("instruction.bounce");
             case null:
             case PreviewKind.Placement:
                 return TilePreview.PowerTargets(snapshot).Any()
-                    ? "Place your tile, or tap a ringed tile to use a power."
-                    : "Place your tile.";
+                    ? Lang.Get("instruction.place.powers")
+                    : Lang.Get("instruction.place");
             default:
                 throw new ArgumentOutOfRangeException(nameof(preview), preview.Kind, "Unknown kind of preview.");
         }
     }
 
     private static string NoticeText(TableNotice notice) =>
-        notice == TableNotice.DeckReshuffled ? "The draw deck ran out; the board was reshuffled." : string.Empty;
+        notice == TableNotice.DeckReshuffled ? Lang.Get("notice.reshuffled") : string.Empty;
 }
 }

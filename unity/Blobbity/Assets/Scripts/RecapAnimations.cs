@@ -46,8 +46,8 @@ internal sealed class RecapAnimations
             RecapRotated rotated => Rotated(rotated, snapshot),
             RecapBounced bounced => Bounced(bounced),
             RecapClaimed claimed => Claimed(claimed),
-            RecapWon won => Banner(Seats.NameOf(won.Seat) + " wins!", BeatSeconds),
-            RecapReshuffled => Banner("Board reshuffled", QuickSeconds),
+            RecapWon won => Banner(RecapSummary.Caption(won), BeatSeconds),
+            RecapReshuffled => Banner(Lang.Get("recap.reshuffled"), QuickSeconds),
             _ => throw new ArgumentException("Unknown recap item " + item.GetType().Name + ".", nameof(snapshot)),
         };
     }

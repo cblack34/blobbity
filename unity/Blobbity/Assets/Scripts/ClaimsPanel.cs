@@ -41,7 +41,7 @@ internal sealed class ClaimsPanel
         CritterPainter.PaintFitted(critterSlot, seatIndex);
         var title = Ui.Label("Title", face, 52, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.ExtraBold);
         Ui.Anchored(title.rectTransform, new Vector2(0.18f, 0.76f), new Vector2(0.95f, 0.96f), Vector2.zero, Vector2.zero);
-        title.text = Seats.NameOf(claims.Seat) + "\u2019s claims";
+        title.text = Lang.Get("claims.title", ("seat", Seats.NameOf(claims.Seat)));
 
         var cards = Ui.Rect("Cards", face);
         Ui.Anchored(cards, new Vector2(0f, 0.04f), new Vector2(1f, 0.72f), Vector2.zero, Vector2.zero);
@@ -49,7 +49,7 @@ internal sealed class ClaimsPanel
         {
             var none = Ui.Label("None", cards, 44, SplatPalette.Muted, TextAnchor.MiddleCenter);
             Ui.Stretch(none.rectTransform);
-            none.text = "No claims yet.";
+            none.text = Lang.Get("claims.none");
         }
 
         for (var claimIndex = 0; claimIndex < claims.Blobbities.Count; claimIndex++)

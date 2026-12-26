@@ -55,24 +55,24 @@ internal sealed class PreviewStrip
         {
             case PreviewKind.Placement:
                 AddCancel(PlaceCancelRight);
-                AddButton("Place", "Place", SplatPalette.Go, PlaceLeft, 1f, 60, () => Placed?.Invoke());
+                AddButton("Place", Lang.Get("preview.place"), SplatPalette.Go, PlaceLeft, 1f, 60, () => Placed?.Invoke());
                 break;
             case PreviewKind.Rotate:
                 AddCancel(RotateCancelRight);
                 var turn = AddButton("Turn", string.Empty, SplatPalette.Sunny, TurnLeft, TurnRight, 0, () => Turned?.Invoke());
                 PowerBadge.PaintMark(Ui.ToyFace(turn), OrdinaryCatalog.Rotate);
-                Ui.SetEnabled(AddButton("RotateConfirm", "Confirm", SplatPalette.Go, RotateConfirmLeft, 1f, 52, () => PowerConfirmed?.Invoke()), preview.CanConfirm);
+                Ui.SetEnabled(AddButton("RotateConfirm", Lang.Get("preview.confirm"), SplatPalette.Go, RotateConfirmLeft, 1f, 52, () => PowerConfirmed?.Invoke()), preview.CanConfirm);
                 break;
             case PreviewKind.Bounce:
                 AddCancel(PlaceCancelRight);
-                AddButton("Bounce", "Bounce", SplatPalette.BounceBadge, PlaceLeft, 1f, 60, () => PowerConfirmed?.Invoke());
+                AddButton("Bounce", Lang.Get("preview.bounce"), SplatPalette.BounceBadge, PlaceLeft, 1f, 60, () => PowerConfirmed?.Invoke());
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(preview), preview.Kind, "Unknown kind of preview.");
         }
     }
 
-    private void AddCancel(float right) => AddButton("Cancel", "Cancel", SplatPalette.Paper, 0f, right, 44, () => Cancelled?.Invoke());
+    private void AddCancel(float right) => AddButton("Cancel", Lang.Get("preview.cancel"), SplatPalette.Paper, 0f, right, 44, () => Cancelled?.Invoke());
 
     // A button across the strip from left to right (fractions of its width).
     private Button AddButton(string name, string caption, Color fill, float left, float right, int fontSize, Action pressed)

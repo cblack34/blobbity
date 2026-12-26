@@ -11,12 +11,12 @@ internal static class RecapSummary
     // What an item shows, for the heading while it plays.
     public static string Caption(RecapItem item) => item switch
     {
-        RecapPlaced => Seats.NameOf(item.Seat) + " places a tile",
-        RecapRotated => Seats.NameOf(item.Seat) + " rotates a tile",
-        RecapBounced => Seats.NameOf(item.Seat) + " bounces a tile",
-        RecapClaimed => Seats.NameOf(item.Seat) + " claims!",
-        RecapWon => Seats.NameOf(item.Seat) + " wins!",
-        RecapReshuffled => "Board reshuffled",
+        RecapPlaced => Lang.Get("recap.placed", ("seat", Seats.NameOf(item.Seat))),
+        RecapRotated => Lang.Get("recap.rotated", ("seat", Seats.NameOf(item.Seat))),
+        RecapBounced => Lang.Get("recap.bounced", ("seat", Seats.NameOf(item.Seat))),
+        RecapClaimed => Lang.Get("recap.claimed", ("seat", Seats.NameOf(item.Seat))),
+        RecapWon => Lang.Get("recap.won", ("seat", Seats.NameOf(item.Seat))),
+        RecapReshuffled => Lang.Get("recap.reshuffled"),
         _ => throw new System.ArgumentException("Unknown recap item " + item.GetType().Name + ".", nameof(item)),
     };
 
@@ -45,7 +45,7 @@ internal static class RecapSummary
         return string.Join(" ", sentences);
     }
 
-    private static string Sentence(List<RecapItem> run) => Seats.NameOf(run[0].Seat) + " " + Joined(DeedsOf(run)) + ".";
+    private static string Sentence(List<RecapItem> run) => Lang.Get("summary.sentence", ("seat", Seats.NameOf(run[0].Seat)), ("deeds", Joined(DeedsOf(run))));
 
     // A run of claims reads as one deed: "claimed a row and an L".
     private static List<string> DeedsOf(List<RecapItem> run)
@@ -72,7 +72,7 @@ internal static class RecapSummary
     {
         if (shapes.Count > 0)
         {
-            deeds.Add("claimed " + Joined(shapes));
+            deeds.Add(Lang.Get("summary.claimed", ("shapes", Joined(shapes))));
             shapes.Clear();
         }
     }
@@ -80,19 +80,19 @@ internal static class RecapSummary
     // Claims are folded into their run, so only the other kinds come here.
     private static string Deed(RecapItem item) => item switch
     {
-        RecapPlaced => "placed a tile",
-        RecapRotated => "rotated a tile",
-        RecapBounced => "bounced a tile",
-        RecapWon => "won the game",
-        RecapReshuffled => "reshuffled the board",
+        RecapPlaced => Lang.Get("summary.placed"),
+        RecapRotated => Lang.Get("summary.rotated"),
+        RecapBounced => Lang.Get("summary.bounced"),
+        RecapWon => Lang.Get("summary.won"),
+        RecapReshuffled => Lang.Get("summary.reshuffled"),
         _ => throw new System.ArgumentException("Unknown recap item " + item.GetType().Name + ".", nameof(item)),
     };
 
     private static string Shape(BlobbityPattern pattern) => pattern switch
     {
-        BlobbityPattern.Row => "a row",
-        BlobbityPattern.Square => "a square",
-        BlobbityPattern.L => "an L",
+        BlobbityPattern.Row => Lang.Get("shape.row"),
+        BlobbityPattern.Square => Lang.Get("shape.square"),
+        BlobbityPattern.L => Lang.Get("shape.l"),
         _ => throw new System.ArgumentOutOfRangeException(nameof(pattern), pattern, "Unknown blobbity pattern."),
     };
 
@@ -105,7 +105,8 @@ internal static class RecapSummary
         }
 
         var last = parts[parts.Count - 1];
-        var glue = parts.Exists(part => part.Contains(" and ")) ? ", " : " and ";
+        var and = " " + Lang.Get("summary.and") + " ";
+        var glue = parts.Exists(part => part.Contains(and)) ? ", " : and;
         return string.Join(", ", parts.GetRange(0, parts.Count - 1)) + glue + last;
     }
 }

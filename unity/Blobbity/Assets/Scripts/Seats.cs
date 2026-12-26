@@ -8,7 +8,7 @@ using Blobbity.Rules;
 // What the player calls a seat, and where it sits, in one place.
 internal static class Seats
 {
-    public static string NameOf(SeatId seat) => "Seat " + seat.Value;
+    public static string NameOf(SeatId seat) => Lang.Get("seat.name", ("seat", seat.Value));
 
     // A seat's position in turn order, which also picks its critter colour. view.Claims lists every seat once, in fixed seat order.
     public static int IndexOf(SeatView view, SeatId seat)
