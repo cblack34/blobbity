@@ -617,9 +617,10 @@ public class TableSessionPlayModeTests : TableSessionFixture
         var scroll = _root.GetComponentInChildren<ScrollRect>(true);
         var view = scroll.viewport;
         var before = table.Snapshot.View.Board.Tiles.Count;
-        var middle = (Vector2)camera.WorldToScreenPoint(view.TransformPoint(view.rect.center));
+        var middle = (Vector2)camera.WorldToScreenPoint(view.TransformPoint(view.rect.center)) + new Vector2(200f, 250f);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(view, middle, camera, out var pinchPoint);
         var widthBefore = TileWidthInView("Tilestart", view);
-        var offsetBefore = TileCentreInView("Tilestart", view) - view.rect.center;
+        var offsetBefore = TileCentreInView("Tilestart", view) - pinchPoint;
 
         yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Began, middle - new Vector2(100f, 0f), middle + new Vector2(100f, 0f));
         for (var step = 1; step <= 8; step++)
@@ -632,7 +633,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
 
         Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before), "a pinch does not place");
         Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(2f * widthBefore).Within(1f), "spreading the fingers twice as far apart zooms in twice");
-        var offsetAfter = TileCentreInView("Tilestart", view) - view.rect.center;
+        var offsetAfter = TileCentreInView("Tilestart", view) - pinchPoint;
         Assert.That(offsetAfter.x, Is.EqualTo(2f * offsetBefore.x).Within(1f), "about their midpoint");
         Assert.That(offsetAfter.y, Is.EqualTo(2f * offsetBefore.y).Within(1f), "about their midpoint");
 

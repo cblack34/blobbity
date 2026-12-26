@@ -18,8 +18,10 @@ internal sealed class PinchScrollRect : ScrollRect
     // The pointer the drag follows: a pinch ends the drag, and a drag by another finger starts a new one.
     private int? _dragger;
 
-    // The fingers down that came down on the board.
+    // The fingers down that came down on the board, the ones already judged, and the ones down this frame.
     private readonly HashSet<int> _onBoard = new HashSet<int>();
+    private readonly HashSet<int> _seen = new HashSet<int>();
+    private readonly HashSet<int> _pressed = new HashSet<int>();
     private readonly List<RaycastResult> _hits = new List<RaycastResult>();
 
     // From a pinch until the frame after its fingers have all lifted: a finger that held still through the pinch lifts without a tap.
@@ -38,6 +40,7 @@ internal sealed class PinchScrollRect : ScrollRect
         _spread = null;
         _dragger = null;
         _onBoard.Clear();
+        _seen.Clear();
         TapsHeld = false;
         base.OnDisable();
     }
@@ -119,17 +122,19 @@ internal sealed class PinchScrollRect : ScrollRect
         Vector2? second = null;
         var down = 0;
         var allOnBoard = true;
+        _pressed.Clear();
         foreach (var touch in screen.touches)
         {
-            var id = touch.touchId.ReadValue();
             if (!touch.press.isPressed)
             {
-                _onBoard.Remove(id);
                 continue;
             }
 
+            // A slot a new finger reuses in the same update never reports a press edge, so each id is judged the first time it is seen down.
+            var id = touch.touchId.ReadValue();
+            _pressed.Add(id);
             var position = touch.position.ReadValue();
-            if (touch.press.wasPressedThisFrame && LandsOnBoard(touch.startPosition.ReadValue()))
+            if (_seen.Add(id) && LandsOnBoard(touch.startPosition.ReadValue()))
             {
                 _onBoard.Add(id);
             }
@@ -146,6 +151,8 @@ internal sealed class PinchScrollRect : ScrollRect
             }
         }
 
+        _seen.IntersectWith(_pressed);
+        _onBoard.IntersectWith(_pressed);
         if (_allUpLastFrame)
         {
             TapsHeld = false;

@@ -22,9 +22,16 @@ public abstract class TableSessionFixture
     // Most tests tap and assert straight away, so a recap is over the moment it starts; the recap fixture plays them for real.
     protected virtual bool RecapsPlayInstantly => true;
 
+    private RenderTexture _target;
+    private Camera _camera;
+    private InputSettings _originalSettings;
+    private InputSettings _temporarySettings;
+    private InputDevice _device;
+
     [TearDown]
     public void TearDown()
     {
+        ReleaseLiveInput();
         if (_root != null)
         {
             Object.DestroyImmediate(_root);
@@ -78,16 +85,11 @@ public abstract class TableSessionFixture
     protected IEnumerator WithLiveInput<TDevice>(TableSession table, System.Func<Camera, TDevice, IEnumerator> body)
         where TDevice : InputDevice
     {
-        RenderTexture target = null;
-        Camera camera = null;
-        InputSettings original = null;
-        InputSettings temporary = null;
-        TDevice device = null;
         try
         {
-            target = new RenderTexture(1080, 2340, 24);
-            camera = new GameObject("Camera").AddComponent<Camera>();
-            camera.targetTexture = target;
+            _target = new RenderTexture(1080, 2340, 24);
+            var camera = _camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.targetTexture = _target;
             camera.orthographic = true;
             var canvas = _root.GetComponentInChildren<Canvas>(true);
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -96,12 +98,13 @@ public abstract class TableSessionFixture
             canvas.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             canvas.GetComponent<CanvasScaler>().scaleFactor = 1f;
 
-            original = InputSystem.settings;
-            temporary = ScriptableObject.CreateInstance<InputSettings>();
-            temporary.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            temporary.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            InputSystem.settings = temporary;
-            device = InputSystem.AddDevice<TDevice>();
+            _originalSettings = InputSystem.settings;
+            _temporarySettings = ScriptableObject.CreateInstance<InputSettings>();
+            _temporarySettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            _temporarySettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings = _temporarySettings;
+            var device = InputSystem.AddDevice<TDevice>();
+            _device = device;
 
             // Render once to lay the table out on the new canvas, let a frame pass so layout settles, then render again to draw on the settled sizes.
             table.SetQuarterTurns(0);
@@ -113,30 +116,41 @@ public abstract class TableSessionFixture
         }
         finally
         {
-            if (device != null)
-            {
-                InputSystem.RemoveDevice(device);
-            }
+            ReleaseLiveInput();
+        }
+    }
 
-            if (original != null)
-            {
-                InputSystem.settings = original;
-            }
+    // Also run from TearDown: a failed assertion in a nested body ends the test without disposing the iterator that holds the finally.
+    private void ReleaseLiveInput()
+    {
+        if (_device != null)
+        {
+            InputSystem.RemoveDevice(_device);
+            _device = null;
+        }
 
-            if (temporary != null)
-            {
-                Object.DestroyImmediate(temporary);
-            }
+        if (_originalSettings != null)
+        {
+            InputSystem.settings = _originalSettings;
+            _originalSettings = null;
+        }
 
-            if (camera != null)
-            {
-                Object.DestroyImmediate(camera.gameObject);
-            }
+        if (_temporarySettings != null)
+        {
+            Object.DestroyImmediate(_temporarySettings);
+            _temporarySettings = null;
+        }
 
-            if (target != null)
-            {
-                target.Release();
-            }
+        if (_camera != null)
+        {
+            Object.DestroyImmediate(_camera.gameObject);
+            _camera = null;
+        }
+
+        if (_target != null)
+        {
+            Object.DestroyImmediate(_target);
+            _target = null;
         }
     }
 
