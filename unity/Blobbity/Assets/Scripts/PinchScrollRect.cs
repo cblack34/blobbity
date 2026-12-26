@@ -134,9 +134,14 @@ internal sealed class PinchScrollRect : ScrollRect
             var id = touch.touchId.ReadValue();
             _pressed.Add(id);
             var position = touch.position.ReadValue();
-            if (_seen.Add(id) && LandsOnBoard(touch.startPosition.ReadValue()))
+            // A new finger makes a new pair, which measures its spread afresh.
+            if (_seen.Add(id))
             {
-                _onBoard.Add(id);
+                _spread = null;
+                if (LandsOnBoard(touch.startPosition.ReadValue()))
+                {
+                    _onBoard.Add(id);
+                }
             }
 
             allOnBoard &= _onBoard.Contains(id);
