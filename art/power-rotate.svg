@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 84" width="84" height="84">
+  <!-- The rotate power: a 2x2 tile turned 20 degrees inside a clockwise arrow. Ink and Paper are baked in; the viewBox is the badge face, so the player stretches it over the coloured disc. -->
+  <g transform="translate(50 50) scale(0.86) translate(-50 -50)"><g transform="rotate(20 50 50)"><rect x="35.0" y="35.0" width="30" height="30" rx="6.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="7"/><path d="M50 38.5V61.5M38.5 50H61.5" stroke="#1d1d1b" stroke-width="3.8500000000000005"/></g><path d="M23.2 65.5A31 31 0 1 1 80.5 44.6" fill="none" stroke="#1d1d1b" stroke-width="7" stroke-linecap="round"/><polygon points="83.1,59.4 71.0,38.7 87.5,35.8" fill="#1d1d1b" stroke="#1d1d1b" stroke-width="3" stroke-linejoin="round"/></g>
+</svg>

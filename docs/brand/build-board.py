@@ -60,8 +60,8 @@ def swatch(name):
             f'<b>{name}</b><span>{job}</span></div>')
 
 
-def badge(name, glyph):
-    return f'<div class="badge" style="background:{COL[name][0]}">{glyph}</div>'
+def badge(name, power):
+    return f'<div class="badge" style="background:{COL[name][0]}"><img src="../../art/power-{power}.svg"></div>'
 
 
 wild = splat(None, "sparkle", None, 96)
@@ -85,7 +85,7 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
 .bcard{{width:118px;height:165px;background:{PAPER};border:5px solid {INK};border-radius:16px;box-shadow:6px 6px 0 {INK};display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;transform:rotate(-4deg)}}
 .btn{{font:800 30px B;border:4px solid {INK};border-radius:999px;box-shadow:4px 4px 0 {INK};padding:10px 30px;display:inline-block}}
 .spot{{width:110px;height:110px;border:4px dashed {INK};border-radius:20px;display:grid;place-items:center;font:300 54px A;color:{COL["Gray"][0]}}}
-.badge{{width:54px;height:54px;border-radius:50%;border:4px solid {INK};display:grid;place-items:center;font:800 28px B}}
+.badge{{width:54px;height:54px;border-radius:50%;border:4px solid {INK};overflow:hidden}} .badge img{{width:100%;height:100%;display:block}}
 .phone{{width:330px;border:10px solid {INK};border-radius:46px;overflow:hidden;box-shadow:10px 10px 0 {INK};background:{PAPER}}}
 .phone img{{width:100%;display:block}} ul{{margin:6px 0 0 18px;padding:0;font-size:16px;line-height:1.45}}
 </style></head><body>
@@ -122,7 +122,7 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
     <div style="text-align:center;font-size:13px"><div class="spot">+</div><br>Legal spot</div></div>
    <div class="row" style="align-items:center;gap:18px;margin-top:22px">
     <div class="btn" style="background:{PAPER}">Spin</div><div class="btn" style="background:{COL["Go"][0]}">Place</div>
-    {badge("Sunny", "↻")}{badge("Stack badge", "+")}{badge("Bounce badge", "−")}</div>
+    {badge("Sunny", "rotate")}{badge("Stack badge", "stack")}{badge("Bounce badge", "bounce")}</div>
    <div style="font-size:14px;color:{MUTED};margin-top:12px">White face, thick ink edge, hard offset shadow, chunky corners.</div></div>
  </div>
  <div class="grid" style="grid-template-columns:1fr 1fr">

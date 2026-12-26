@@ -64,8 +64,12 @@ internal static class Ui
     // The thickness of the ring's line in canvas units, which is its art's, because the sprite is nine-sliced at 1 pixel to 1 unit.
     public const float RingUnits = 8f;
 
-    // The white rotate arrow, tinted by the caller: a power's mark on a badge, and the turn hint under Spin.
-    public static Sprite RotateArrow { get; } = LoadSprite("RotateArrow");
+    // The power icons, drawn untinted on a badge's face: ink and paper are baked into the art.
+    public static Sprite PowerRotate { get; } = LoadSprite("PowerRotate");
+
+    public static Sprite PowerStack { get; } = LoadSprite("PowerStack");
+
+    public static Sprite PowerBounce { get; } = LoadSprite("PowerBounce");
 
     // The tray's wavy top edge, white below an ink line, to stretch across the screen.
     public static Sprite TrayWave { get; } = LoadSprite("TrayWave");

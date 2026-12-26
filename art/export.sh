@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rasterize the SVG sources in art/ into the PNG sprites the Unity player loads: white ones it tints, and legal-spot and tray-wave with their colours baked in.
+# Rasterize the SVG sources in art/ into the PNG sprites the Unity player loads: white ones it tints, and legal-spot, tray-wave and the power icons with their colours baked in.
 # Needs rsvg-convert (brew install librsvg). Re-run after editing an SVG and commit both.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -13,8 +13,11 @@ rsvg-convert -w 256 -h 256 -o "$out/TileCard.png" "$here/tile-card.svg"
 rsvg-convert -w 400 -h 560 -o "$out/BlobbityCard.png" "$here/blobbity-card.svg"
 rsvg-convert -w 256 -h 256 -o "$out/LegalSpot.png" "$here/legal-spot.svg"
 rsvg-convert -w 104 -h 104 -o "$out/TileRing.png" "$here/tile-ring.svg"
-rsvg-convert -w 256 -h 256 -o "$out/RotateArrow.png" "$here/rotate-arrow.svg"
 rsvg-convert -w 1560 -h 144 -o "$out/TrayWave.png" "$here/tray-wave.svg"
+# The power icons drawn on a badge's coloured face, ink and paper baked in.
+rsvg-convert -w 256 -h 256 -o "$out/PowerRotate.png" "$here/power-rotate.svg"
+rsvg-convert -w 256 -h 256 -o "$out/PowerStack.png" "$here/power-stack.svg"
+rsvg-convert -w 256 -h 256 -o "$out/PowerBounce.png" "$here/power-bounce.svg"
 # The colour marks drawn upright on a splat: white, so the player tints them; 128 px covers their 64-unit box.
 rsvg-convert -w 128 -h 128 -o "$out/MarkHeart.png" "$here/mark-heart.svg"
 rsvg-convert -w 128 -h 128 -o "$out/MarkTriangle.png" "$here/mark-triangle.svg"
