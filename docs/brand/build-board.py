@@ -19,7 +19,7 @@ def rows(section):
 
 
 def hexes(cell):
-    return re.findall(r"`(#[0-9a-f]{6})`", cell)
+    return [h.lower() for h in re.findall(r"`(#[0-9a-fA-F]{6})`", cell)]
 
 
 COL = {r[0]: (hexes(r[1])[0], r[-1]) for r in rows("Neutrals") + rows("Action and power colours")}
