@@ -21,8 +21,6 @@ public sealed class LocalSession : ISession
 
     public SeatId CurrentSeat => StartedGame().CurrentSeat;
 
-    public IReadOnlyList<SymbolId> PowersInPlay => StartedGame().PowersInPlay;
-
     public SeatView View(SeatId seat)
     {
         var game = StartedGame();

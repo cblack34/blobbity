@@ -144,7 +144,6 @@ public class LocalSessionCommandTests
         var seat = new SeatId("a");
 
         Assert.That(() => session.CurrentSeat, Throws.InvalidOperationException);
-        Assert.That(() => session.PowersInPlay, Throws.InvalidOperationException);
         var submitted = session.Submit(seat, new Place(0, 0, 0));
         Assert.That(submitted.IsAccepted, Is.False);
         Assert.That(submitted.Rejection?.Message, Is.EqualTo("The session has not started."));
@@ -154,13 +153,13 @@ public class LocalSessionCommandTests
     }
 
     [Test]
-    public void TheSession_NamesTheCurrentSeat_AndThePowersTheSetupLists()
+    public void TheSession_NamesTheCurrentSeat_AndItsViewListsThePowersTheSetupLists()
     {
         var session = ClaimingTable.Open(3).Session;
 
         Assert.That(session.CurrentSeat, Is.EqualTo(new SeatId("a")));
         Assert.That(
-            session.PowersInPlay,
+            session.View(new SeatId("a")).PowersInPlay,
             Is.EqualTo(new[] { OrdinaryCatalog.Rotate, OrdinaryCatalog.Stack, OrdinaryCatalog.Bounce }));
         session.Submit(new SeatId("a"), new Place(1, 0, 0));
         Assert.That(session.CurrentSeat, Is.EqualTo(new SeatId("b")));
