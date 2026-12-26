@@ -1,5 +1,7 @@
 # Design reference
 
+The brand guide, [`docs/brand/guide.md`](../brand/guide.md), is the source of truth for colours, type and shapes. This page records the table screen's direction.
+
 `splat-party.png` (source `splat-party.svg`) is the target look for the table screen on a portrait phone, chosen by the maintainer on 2026-10-12 from several directions. It is a reference, not a pixel spec: the redesign slices under #44 build toward it and may adjust details found on the device.
 
 What it fixes as direction:

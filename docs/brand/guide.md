@@ -1,0 +1,165 @@
+# Blobbity brand guide
+
+This guide is the source of truth for how Blobbity looks and sounds. The [board](board.html) ([PDF](board.pdf)) shows it applied. `unity/Blobbity/Assets/Scripts/SplatPalette.cs` holds the same colours for the player. When this guide changes, the board and `SplatPalette.cs` must change with it. `python3 docs/brand/check.py` fails when they do not match.
+
+## Audience and promise
+
+- **Audience:** 2–4 people around one phone, children included. A child must be able to follow their own secret card.
+- **Promise:** splat the board and claim your secret blobbities. You learn it in one turn and play it in ten minutes.
+
+## Principles
+
+1. **Toy, not app.** Pieces look like chunky plastic toys: white faces, thick ink edges, hard shadows.
+2. **One colour, one job.** A colour tells the player one thing. Two jobs for one colour need a named exception in this guide.
+3. **Never colour alone.** Every game colour also carries a mark. Every power badge also carries a symbol.
+4. **One plain sentence.** Each instruction is one short sentence.
+5. **Our own.** Nothing comes from the physical game that inspired the rules. See [Originality](#originality).
+
+## Colour
+
+Each colour has one job. The **Code name** column is the `SplatPalette` field.
+
+### Neutrals
+
+| Name | Hex | Code name | Job |
+| --- | --- | --- | --- |
+| Ink | `#1d1d1b` | `Ink`, `CardEdge` | Every outline, hard shadow and line of text; a chosen setup option's fill |
+| Paper | `#ffffff` | `Paper`, `CardFace` | Faces of cards, tiles, panels and plain buttons (Spin, Cancel, New setup) |
+| Page | `#f2f7ff` | `Background` | The table behind everything |
+| Muted | `#4a5b6b` | `Muted` | Secondary text: notices, claim counts, empty states |
+| Gray | `#adb5bd` | `Gray` | Spent or disabled: a used power badge, a button that cannot be pressed |
+
+The dim behind a modal is near-black at 78% opacity (`Overlay`, RGB 0.11, 0.11, 0.11).
+
+### Game colours
+
+A game colour is a splat on a tile and on a blobbity card. Each splat carries its mark, upright, in the colour's deep shade.
+
+| Name | Hex | Deep shade | Code names | Mark |
+| --- | --- | --- | --- | --- |
+| Red | `#e03131` | `#9a0110` | `Red`, `DeepRed` | Heart, outline |
+| Blue | `#1c7ed6` | `#04508e` | `Blue`, `DeepBlue` | Triangle, outline |
+| Green | `#2f9e44` | `#006a21` | `Green`, `DeepGreen` | Square, outline |
+| Purple | `#9c36b5` | `#66007b` | `Purple`, `DeepPurple` | Star, outline |
+| Wild | the four colours, one per quarter | each quarter's deep shade | — | Sparkle, filled |
+
+The deep shade is the colour's OKLCH lightness minus 0.16, with chroma kept, so it reads as colour, not black.
+
+### Seat colours
+
+Each player is a critter in their seat's colour. The seat colour also fills that seat's score pips and rings the tile a recap shows them placing. A seat colour is never a game colour.
+
+| Seat | Hex |
+| --- | --- |
+| Seat 1 | `#ffb703` |
+| Seat 2 | `#fb8500` |
+| Seat 3 | `#2ec4b6` |
+| Seat 4 | `#ff70a6` |
+
+Known limit: Seat 1 and Seat 2 nearly merge for red-green colour blindness (deuteranopia, protanopia). The seat name and position tell them apart.
+
+### Action and power colours
+
+| Name | Hex | Code name | Job |
+| --- | --- | --- | --- |
+| Go | `#8fe3a0` | `Go` | The way forward: Place, Start, Play again, Confirm a power; the lifted preview's ring |
+| Sunny | `#ffd166` | `Sunny`, `RotateBadge` | The rotate power: its badge and the Turn button |
+| Stack badge | `#8ecae6` | `StackBadge` | The stack power's badge |
+| Stack ring | `#2f9bd8` | `StackRing` | A tile the drawn tile can cover |
+| Bounce badge | `#d0bfff` | `BounceBadge` | The bounce power: its badge and the Bounce button |
+| Target ring | `#4c3ccf` | `TargetRing` | A board tile a power can act on |
+
+**Exceptions to one colour, one job,** chosen on 2026-12-25: Sunny also fills the hand-off cover's Confirm button and the recap banner.
+
+### Colour-blind check
+
+Colours were checked with the Machado (2009) simulation at full severity for deuteranopia, protanopia and tritanopia, using CIE76 ΔE. Below about ΔE 10, two colours start to merge. A new colour must stay above ΔE 10 from every colour in this section in all four views, or differ by a symbol as well.
+
+## Type
+
+| Role | Font | Weight | Sizes (units) | Used for |
+| --- | --- | --- | --- | --- |
+| Display | Baloo 2 | ExtraBold | 76 heading, 64–80 titles, 36 buttons | Headings ("Seat 2’s turn!"), the winner, button captions, the wordmark stand-in |
+| Names | Baloo 2 | SemiBold | 36–40 | Seat names, setup labels |
+| Text | Atkinson Hyperlegible Next | Regular | 34 instruction, 28–30 notices and small text | Instructions, notices, labels, small text |
+
+Both fonts are under the SIL Open Font License 1.1:
+
+- Baloo 2: `art/fonts/Baloo2[wght].ttf`, licence `art/fonts/OFL.txt`.
+- Atkinson Hyperlegible Next: `art/fonts/AtkinsonHyperlegibleNext[wght].ttf`, licence `art/fonts/AtkinsonHyperlegibleNext-OFL.txt`.
+
+The player ships only Baloo 2 so far, so its text role is still set in Baloo 2 Regular.
+
+## Shape
+
+| Piece | Rule |
+| --- | --- |
+| Toy box (buttons, badges, cards) | 5-unit Ink outline, 8-unit hard Ink shadow down and right, no blur |
+| Panel (setup, claims) | 8-unit Ink outline, 14-unit hard shadow; the seat bar's current-seat box uses a 7-unit outline |
+| Corners | Rounded and chunky; round buttons for single actions (Spin) |
+| Tile card | White face, Ink edge, hard shadow; a tile's tap target covers its whole 2 × 2 block |
+| Legal spot | Dashed Ink square with a "+" |
+| Ring | 8 units thick, just outside a tile's card; a ring highlights a tile, a tint never does |
+| Tap size | At least 120 units on the 1080-unit reference width, about 44 pt on a phone |
+
+Units are canvas units on a 1080-unit-wide portrait reference.
+
+## Mascots
+
+- The players are the Blobbity blobs: the project's splat with two googly eyes.
+- A critter takes its seat colour, never a game colour, and never carries a mark.
+- The app icon is a critter's face.
+- Critters are original art built from `art/splat.svg`.
+
+## Iconography
+
+| Icon | Shape | Fill |
+| --- | --- | --- |
+| Rotate badge | Curved arrow | Sunny |
+| Stack badge | Plus | Stack badge |
+| Bounce badge | Minus | Bounce badge |
+| Spent badge | Same symbol | Gray |
+| Unknown power | The power's initial | Gray |
+| Colour marks | Heart, triangle, square, star, sparkle | See [Game colours](#game-colours) |
+
+Every badge is a disc with an Ink rim and an Ink symbol.
+
+## Do and don't
+
+| Do | Don't |
+| --- | --- |
+| Draw every outline and shadow in Ink. | Use soft, blurred shadows or gradients. |
+| Keep a mark on every game-colour splat. | Colour a critter with a game colour, or give it a mark. |
+| Give each colour one job. | Tint a tile to highlight it; ring it instead. |
+| Use one plain sentence per instruction. | Use anything from the physical game: name, art, characters. |
+
+## Logo and app icon
+
+The wordmark, logo lockups and app icons are #81. Until they exist, the name is set in Baloo 2 ExtraBold.
+
+## Voice
+
+- Name the seat, then say what to do: "Hand the device to Seat 2, then confirm."
+- Use one sentence per instruction, and keep it short.
+- Use an exclamation mark only for a turn, a claim or a win: "Seat 2’s turn!", "Seat 1 wins!"
+- Call the secret cards blobbities, and the game Blobbity.
+- Every sentence the player reads lives in `unity/Blobbity/Assets/Resources/Text/en.txt`.
+
+## Originality
+
+Non-negotiable 4 in `AGENTS.md`: nothing from the physical game that inspired the rules ships in the repo or the player. That covers:
+
+- its name, logo and wordmark;
+- its farm characters, or anything that resembles them;
+- photographs or scans of its cards, tiles or box;
+- its card layouts, colour scheme and trade dress.
+
+All art is drawn for this project in `art/`.
+
+## Art pipeline
+
+1. Draw or edit the SVG in `art/`.
+2. Run `art/export.sh` (needs `rsvg-convert`) to write the PNG sprites into `unity/Blobbity/Assets/Art/Resources/`.
+3. Commit the SVG and the PNGs together.
+4. `art/fonts/instance.py` cuts the fixed Baloo 2 weights the player loads: Regular, SemiBold and ExtraBold. For another Baloo 2 weight, add it to the script's weight list, then run it. A different font, such as Atkinson Hyperlegible Next, needs its own step in the script before the player can load it.
+5. After a colour change, update this guide, `SplatPalette.cs` and the board, then run `python3 docs/brand/build-board.py` and `python3 docs/brand/check.py`.

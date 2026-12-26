@@ -13,7 +13,7 @@ public static class SplatPalette
     public static readonly Color Muted = Hex("4a5b6b");
 
     // The white of paper, panels, cards and plain buttons.
-    public static readonly Color Paper = Color.white;
+    public static readonly Color Paper = Hex("ffffff");
     public static readonly Color CardFace = Paper;
     public static readonly Color CardEdge = Ink;
     public static readonly Color Red = Hex("e03131");
