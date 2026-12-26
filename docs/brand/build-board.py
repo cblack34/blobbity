@@ -1,11 +1,14 @@
-# Builds docs/brand/board.html from the guide's colour tables, art/ and art/fonts, then prints board.pdf with headless Chrome.
+# Builds docs/brand/board.html from the guide's colour tables, art/ and art/fonts, then prints board.pdf with headless Chrome
+# (found on PATH, at the macOS app path, or in $CHROME).
 # Run from anywhere: python3 docs/brand/build-board.py
-import os, re, subprocess
+import os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(HERE))
 GUIDE = open(os.path.join(HERE, "guide.md")).read()
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME") or next((c for c in ("google-chrome", "chromium", "chromium-browser", "chrome") if shutil.which(c)),
+                                          MAC_CHROME if os.path.exists(MAC_CHROME) else None)
 
 
 def rows(section):
@@ -20,7 +23,7 @@ def hexes(cell):
 
 
 COL = {r[0]: (hexes(r[1])[0], r[-1]) for r in rows("Neutrals") + rows("Action and power colours")}
-INK, PAGE, MUTED = COL["Ink"][0], COL["Page"][0], COL["Muted"][0]
+INK, PAPER, PAGE, MUTED = COL["Ink"][0], COL["Paper"][0], COL["Page"][0], COL["Muted"][0]
 GAME = [(r[0], hexes(r[1])[0], hexes(r[2])[0], r[4].split(",")[0].lower()) for r in rows("Game colours") if hexes(r[1])]
 SEATS = [(r[0], hexes(r[1])[0]) for r in rows("Seat colours")]
 SPLAT = re.search(r' d="([^"]+)"', open(f"{R}/art/splat.svg").read()).group(1)
@@ -45,7 +48,7 @@ def splat(fill, mark, deep, size, turn=0):
 
 
 def critter(colour, size):
-    eyes = "".join(f'<circle cx="{x}" cy="60" r="19" fill="{INK}"/><circle cx="{x}" cy="60" r="14" fill="#fff"/>'
+    eyes = "".join(f'<circle cx="{x}" cy="60" r="19" fill="{INK}"/><circle cx="{x}" cy="60" r="14" fill="{PAPER}"/>'
                    f'<circle cx="{x + 4}" cy="65" r="7" fill="{INK}"/>' for x in (56, 92))
     return f'<svg viewBox="-4 -4 156 149" width="{size}" height="{size * 149 / 156:.0f}"><path d="{SPLAT}" fill="{colour}"/>{eyes}</svg>'
 
@@ -53,7 +56,7 @@ def critter(colour, size):
 def swatch(name):
     hexv, job = COL[name]
     dark = name in ("Ink", "Muted", "Target ring")
-    return (f'<div class="sw"><div class="chip" style="background:{hexv};color:{"#fff" if dark else INK}">{hexv}</div>'
+    return (f'<div class="sw"><div class="chip" style="background:{hexv};color:{PAPER if dark else INK}">{hexv}</div>'
             f'<b>{name}</b><span>{job}</span></div>')
 
 
@@ -72,18 +75,18 @@ html = f'''<!doctype html><html><head><meta charset="utf-8"><title>Blobbity bran
 @page{{size:1780px 2180px;margin:0}}
 *{{box-sizing:border-box}} body{{margin:0;width:1780px;background:{PAGE};color:{INK};font-family:A;padding:40px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{font:600 15px A;color:{MUTED};letter-spacing:.12em;text-transform:uppercase}}
-.toy{{background:#fff;border:5px solid {INK};border-radius:26px;box-shadow:8px 8px 0 {INK};padding:22px}}
+.toy{{background:{PAPER};border:5px solid {INK};border-radius:26px;box-shadow:8px 8px 0 {INK};padding:22px}}
 .grid{{display:grid;gap:30px}} .row{{display:flex;gap:16px;flex-wrap:wrap}}
 .sw{{display:flex;flex-direction:column;gap:3px;font-size:14px;width:150px}}
 .sw .chip{{height:64px;border-radius:14px;border:3px solid {INK};display:flex;align-items:end;padding:6px 9px;font:700 13px A}}
 .sw span{{color:{MUTED};font-size:13px;line-height:1.25}}
-.note{{background:#fff;border:3px dashed {INK};border-radius:14px;padding:8px 12px;font-size:14px}}
-.tile{{display:grid;grid-template-columns:1fr 1fr;place-items:center;width:150px;height:150px;background:#fff;border:5px solid {INK};border-radius:22px;box-shadow:6px 6px 0 {INK};padding:6px}}
-.bcard{{width:118px;height:165px;background:#fff;border:5px solid {INK};border-radius:16px;box-shadow:6px 6px 0 {INK};display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;transform:rotate(-4deg)}}
+.note{{background:{PAPER};border:3px dashed {INK};border-radius:14px;padding:8px 12px;font-size:14px}}
+.tile{{display:grid;grid-template-columns:1fr 1fr;place-items:center;width:150px;height:150px;background:{PAPER};border:5px solid {INK};border-radius:22px;box-shadow:6px 6px 0 {INK};padding:6px}}
+.bcard{{width:118px;height:165px;background:{PAPER};border:5px solid {INK};border-radius:16px;box-shadow:6px 6px 0 {INK};display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;transform:rotate(-4deg)}}
 .btn{{font:800 30px B;border:4px solid {INK};border-radius:999px;box-shadow:4px 4px 0 {INK};padding:10px 30px;display:inline-block}}
 .spot{{width:110px;height:110px;border:4px dashed {INK};border-radius:20px;display:grid;place-items:center;font:300 54px A;color:{COL["Gray"][0]}}}
 .badge{{width:54px;height:54px;border-radius:50%;border:4px solid {INK};display:grid;place-items:center;font:800 28px B}}
-.phone{{width:330px;border:10px solid {INK};border-radius:46px;overflow:hidden;box-shadow:10px 10px 0 {INK};background:#fff}}
+.phone{{width:330px;border:10px solid {INK};border-radius:46px;overflow:hidden;box-shadow:10px 10px 0 {INK};background:{PAPER}}}
 .phone img{{width:100%;display:block}} ul{{margin:6px 0 0 18px;padding:0;font-size:16px;line-height:1.45}}
 </style></head><body>
 <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:30px">
@@ -118,7 +121,7 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
     <div style="text-align:center;font-size:13px"><div class="bcard">{card}</div><br>Blobbity card</div>
     <div style="text-align:center;font-size:13px"><div class="spot">+</div><br>Legal spot</div></div>
    <div class="row" style="align-items:center;gap:18px;margin-top:22px">
-    <div class="btn" style="background:#fff">Spin</div><div class="btn" style="background:{COL["Go"][0]}">Place</div>
+    <div class="btn" style="background:{PAPER}">Spin</div><div class="btn" style="background:{COL["Go"][0]}">Place</div>
     {badge("Sunny", "↻")}{badge("Stack badge", "+")}{badge("Bounce badge", "−")}</div>
    <div style="font-size:14px;color:{MUTED};margin-top:12px">White face, thick ink edge, hard offset shadow, chunky corners.</div></div>
  </div>
@@ -137,8 +140,7 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
 
 out = os.path.join(HERE, "board.html")
 open(out, "w").write(html)
-if os.path.exists(CHROME):
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files",
-                    "--print-to-pdf=" + os.path.join(HERE, "board.pdf"), "file://" + out], check=True, capture_output=True)
-else:
-    print("Chrome not found: wrote board.html only.")
+if CHROME is None:
+    sys.exit("Wrote board.html, but found no Chrome to print board.pdf. Set CHROME to its path and run again.")
+subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files",
+               "--print-to-pdf=" + os.path.join(HERE, "board.pdf"), "file://" + out], check=True, capture_output=True)
