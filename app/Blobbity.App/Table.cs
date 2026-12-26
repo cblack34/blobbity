@@ -21,7 +21,7 @@ public sealed class Table
     private bool _conceal;
     private SeatId? _holder;
     private SeatId? _winner;
-    private string? _stop;
+    private (StopReason Reason, string Message)? _stop;
     private readonly int? _reshuffleSeed;
     private Random? _reshuffleRandom;
     private TableNotice _notice;
@@ -147,7 +147,7 @@ public sealed class Table
             moves++;
             if (moves > AutomatedMoveLimit)
             {
-                Stop("AI play did not return to a human seat.");
+                Stop(StopReason.AiStuck, "AI play did not return to a human seat.");
                 return;
             }
 
@@ -164,7 +164,7 @@ public sealed class Table
             }
             catch (Exception ex) when (ex is UnresolvedRulingException or InvalidOperationException)
             {
-                Stop(ex.Message);
+                Stop(ex is UnresolvedRulingException ? StopReason.OpenRuling : StopReason.AiStuck, ex.Message);
                 return;
             }
 
@@ -173,7 +173,7 @@ public sealed class Table
             {
                 if (_stop is null)
                 {
-                    Stop(result.Rejection?.Message ?? string.Empty);
+                    Stop(StopReason.Refused, result.Rejection?.Message ?? string.Empty);
                 }
 
                 return;
@@ -191,7 +191,7 @@ public sealed class Table
         }
         catch (UnresolvedRulingException ex)
         {
-            Stop(ex.Message);
+            Stop(StopReason.OpenRuling, ex.Message);
             return SessionResult.Reject(new SessionRejection(ex.Message, null));
         }
 
@@ -251,14 +251,14 @@ public sealed class Table
         // One tile on the board leaves nothing to draw after a reshuffle, so reshuffling would only repeat.
         if (view.TilesToReshuffle.Count < 2)
         {
-            Stop("The draw deck and the board hold one tile between them, so play cannot continue.");
+            Stop(StopReason.OutOfTiles, "The draw deck and the board hold one tile between them, so play cannot continue.");
             return false;
         }
 
         var result = _session.Submit(seat, new ReshuffleBoard(ReshuffleOrder(view.TilesToReshuffle)));
         if (!result.IsAccepted)
         {
-            Stop(result.Rejection?.Message ?? string.Empty);
+            Stop(StopReason.Refused, result.Rejection?.Message ?? string.Empty);
             return false;
         }
 
@@ -282,9 +282,9 @@ public sealed class Table
         return order;
     }
 
-    private void Stop(string message)
+    private void Stop(StopReason reason, string message)
     {
-        _stop = message;
+        _stop = (reason, message);
         _conceal = false;
     }
 
@@ -328,11 +328,11 @@ public sealed class Table
         }
         catch (UnresolvedRulingException ex)
         {
-            Stop(ex.Message);
+            Stop(StopReason.OpenRuling, ex.Message);
             return true;
         }
 
-        Stop("The drawn tile has no legal placement. That is an open ruling, so the table stopped.");
+        Stop(StopReason.OpenRuling, "The drawn tile has no legal placement. That is an open ruling, so the table stopped.");
         return true;
     }
 
@@ -374,9 +374,9 @@ public sealed class Table
 
     private TableStatus StatusFor(SeatId seat, SeatView view)
     {
-        if (_stop is not null)
+        if (_stop is { } stop)
         {
-            return TableStatus.Stopped(_stop);
+            return TableStatus.Stopped(stop.Reason, stop.Message);
         }
 
         if (view.HasEnded)

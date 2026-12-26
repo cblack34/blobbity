@@ -208,6 +208,7 @@ public class TableTests
         var status = table.Snapshot.Status;
         Assert.That(status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(status.Message, Does.Contain("open ruling"));
+        Assert.That(status.Reason, Is.EqualTo(StopReason.OpenRuling));
         Assert.That(result.Rejection?.Message, Is.EqualTo(status.Message));
         Assert.That(table.Snapshot.ConcealVisible, Is.False);
         Assert.That(table.Snapshot.LegalPlacements, Is.Empty);
@@ -228,6 +229,7 @@ public class TableTests
         var snapshot = table.Snapshot;
         Assert.That(snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(snapshot.Status.Message, Does.StartWith("The drawn tile shows more than one power."));
+        Assert.That(snapshot.Status.Reason, Is.EqualTo(StopReason.OpenRuling));
         Assert.That(snapshot.Status.Message, Does.Contain("open ruling"));
         Assert.That(snapshot.SecretsVisible, Is.False);
         Assert.That(snapshot.ConcealVisible, Is.False);
@@ -251,6 +253,7 @@ public class TableTests
         Assert.That(placed.IsAccepted, Is.True, placed.Rejection?.Message);
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(table.Snapshot.Status.Message, Does.StartWith("The drawn tile shows more than one power."));
+        Assert.That(table.Snapshot.Status.Reason, Is.EqualTo(StopReason.OpenRuling));
         Assert.That(table.Snapshot.View.Board.Tiles, Has.Count.EqualTo(2), "the AI placed nothing");
     }
 
@@ -389,6 +392,7 @@ public class TableTests
         var status = table.Snapshot.Status;
         Assert.That(status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(status.Message, Does.StartWith("The draw deck and the board hold one tile between them"));
+        Assert.That(status.Reason, Is.EqualTo(StopReason.OutOfTiles));
         Assert.That(table.Snapshot.Notice, Is.EqualTo(TableNotice.None));
         Assert.That(table.Snapshot.CanAct, Is.False);
         Assert.That(table.Snapshot.LegalPlacements, Is.Empty);
@@ -441,6 +445,7 @@ public class TableTests
 
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(table.Snapshot.Status.Message, Is.EqualTo("AI play did not return to a human seat."));
+        Assert.That(table.Snapshot.Status.Reason, Is.EqualTo(StopReason.AiStuck));
         Assert.That(table.Snapshot.View.Board.Tiles, Has.Count.EqualTo(65));
     }
 
