@@ -24,3 +24,11 @@ rsvg-convert -w 128 -h 128 -o "$out/MarkTriangle.png" "$here/mark-triangle.svg"
 rsvg-convert -w 128 -h 128 -o "$out/MarkSquare.png" "$here/mark-square.svg"
 rsvg-convert -w 128 -h 128 -o "$out/MarkStar.png" "$here/mark-star.svg"
 rsvg-convert -w 128 -h 128 -o "$out/MarkSparkle.png" "$here/mark-sparkle.svg"
+# The app icons, which Unity's player settings take from Assets/Art/Icons (not Resources); unity/Blobbity/Assets/Editor/AppIcons.cs applies them.
+# The store listing's 512 px icon is for Google Play's console, so it goes in docs/brand.
+icons="$here/../unity/Blobbity/Assets/Art/Icons"
+mkdir -p "$icons"
+rsvg-convert -w 1024 -h 1024 -o "$icons/AppIcon.png" "$here/app-icon.svg"
+rsvg-convert -w 432 -h 432 -o "$icons/AppIconBackground.png" "$here/app-icon-background.svg"
+rsvg-convert -w 432 -h 432 -o "$icons/AppIconForeground.png" "$here/app-icon-foreground.svg"
+rsvg-convert -w 512 -h 512 -o "$here/../docs/brand/play-store-icon.png" "$here/app-icon.svg"
