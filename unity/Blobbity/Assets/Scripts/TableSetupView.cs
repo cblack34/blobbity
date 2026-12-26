@@ -20,10 +20,6 @@ internal sealed class TableSetupView
     private const float SeatRowGapUnits = 14f;
     private const float FooterUnits = 120f;
 
-    // A chosen option is yellow, an unchosen one white; Start is a different colour so it reads as the way forward.
-    private static readonly Color Chosen = SplatPalette.Sunny;
-    private static readonly Color Unchosen = SplatPalette.Paper;
-
     private readonly RectTransform _root;
     private TableStart _draft;
 
@@ -73,7 +69,7 @@ internal sealed class TableSetupView
         for (var count = 2; count <= 4; count++)
         {
             var chosen = count;
-            var button = Ui.Button("Seats" + count, face, count.ToString(), chosen == _draft.SeatCount ? Chosen : Unchosen);
+            var button = Choice("Seats" + count, face, count.ToString(), chosen == _draft.SeatCount);
             var x = 0.42f + ((count - 2) * 0.16f);
             Band(button.GetComponent<RectTransform>(), x, x + 0.14f, top, ChoiceRowUnits);
             button.onClick.AddListener(() => ReplaceDraft(chosen, ClampFlags(chosen), Mathf.Min(_draft.FirstSeatIndex, chosen - 1)));
@@ -88,15 +84,27 @@ internal sealed class TableSetupView
         var label = Ui.Label("Seat" + i, face, 36, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.SemiBold);
         Band(label.rectTransform, 0.125f, 0.29f, top, SeatRowUnits);
         label.text = Seats.NameOf(_draft.SeatAt(i));
-        var human = Ui.Button("Human" + i, face, Lang.Get("setup.human"), _draft.IsAi(i) ? Unchosen : Chosen);
+        var human = Choice("Human" + i, face, Lang.Get("setup.human"), !_draft.IsAi(i));
         Band(human.GetComponent<RectTransform>(), 0.31f, 0.51f, top, SeatRowUnits);
         human.onClick.AddListener(() => SetAi(i, false));
-        var ai = Ui.Button("Ai" + i, face, Lang.Get("setup.ai"), _draft.IsAi(i) ? Chosen : Unchosen);
+        var ai = Choice("Ai" + i, face, Lang.Get("setup.ai"), _draft.IsAi(i));
         Band(ai.GetComponent<RectTransform>(), 0.52f, 0.72f, top, SeatRowUnits);
         ai.onClick.AddListener(() => SetAi(i, true));
-        var first = Ui.Button("First" + i, face, Lang.Get("setup.first"), _draft.FirstSeatIndex == i ? Chosen : Unchosen);
+        var first = Choice("First" + i, face, Lang.Get("setup.first"), _draft.FirstSeatIndex == i);
         Band(first.GetComponent<RectTransform>(), 0.74f, 0.92f, top, SeatRowUnits);
         first.onClick.AddListener(() => ReplaceDraft(_draft.SeatCount, CopyFlags(_draft), i));
+    }
+
+    // A chosen option is solid ink with a white caption, an unchosen one white; Start is green so it reads as the way forward.
+    private static Button Choice(string name, Transform face, string caption, bool chosen)
+    {
+        var button = Ui.Button(name, face, caption, chosen ? SplatPalette.Ink : SplatPalette.Paper);
+        if (chosen)
+        {
+            Ui.ToyFace(button).Find("Label").GetComponent<Text>().color = SplatPalette.Paper;
+        }
+
+        return button;
     }
 
     private void PaintFooter(Transform face, float top)

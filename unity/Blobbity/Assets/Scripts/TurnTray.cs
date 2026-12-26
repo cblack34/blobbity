@@ -253,7 +253,7 @@ internal sealed class TurnTray
         Ui.Clear(_spin);
         var slot = Ui.Rect("Slot", _spin);
         Ui.Anchored(slot, new Vector2(0f, 0.30f), Vector2.one, Vector2.zero, Vector2.zero);
-        var button = Ui.Button("Spin", slot, Lang.Get("spin"), SplatPalette.Sunny, Ui.Circle, 40);
+        var button = Ui.Button("Spin", slot, Lang.Get("spin"), SplatPalette.Paper, Ui.Circle, 40);
         var rect = button.GetComponent<RectTransform>();
         Ui.Stretch(rect);
         var fit = button.gameObject.AddComponent<AspectRatioFitter>();
