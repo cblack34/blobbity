@@ -54,7 +54,7 @@ Final acceptance in [`docs/acceptance.md`](docs/acceptance.md) is required on th
 
 ## Always / Ask first / Never
 
-- **Always:** follow [`docs/engineering/workflow.md`](docs/engineering/workflow.md); resolve required research gates; verify unfamiliar APIs against current official docs; run required checks; update affected strategic and descriptive docs with behavior changes.
+- **Always:** follow [`docs/engineering/workflow.md`](docs/engineering/workflow.md); resolve required research gates; verify unfamiliar APIs against current official docs; run required checks; update affected strategic and descriptive docs with behavior changes; keep [`docs/brand/guide.md`](docs/brand/guide.md), its board and `SplatPalette.cs` in step: after any change to one, run `python3 docs/brand/build-board.py` and `python3 docs/brand/check.py`.
 - **Ask first or stop:** changing active scope, public contracts, non-negotiables, final acceptance, or an architecture boundary; adopting a paid service; making an external or destructive change beyond recorded authority; starting a refactor beyond the current unit's changed surface.
 - **Never:** invent repository facts; commit secrets; bypass red verification; merge or push directly to `main`; put source photographs in the repo; implement the room service or `RemoteSession` in the POC; copy the physical game's trade dress.
 
