@@ -28,7 +28,7 @@ notice.reshuffled = The draw deck ran out; the board was reshuffled.
 
 stop.OpenRuling = This tile meets a rule the game has not settled yet, so play stopped.
 stop.OutOfTiles = The draw deck and the board hold one tile between them, so play cannot continue.
-stop.AiStuck = An AI player could not find a move, so play stopped.
+stop.AiStuck = The AI players got stuck, so play stopped.
 stop.Refused = The game refused its own move, so play stopped.
 
 cover.message = {seat}, confirm to see your blobbities.
