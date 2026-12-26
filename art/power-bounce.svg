@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 84" width="84" height="84">
+  <!-- The bounce power: a 2x2 tile beside an up arrow, lifted off the board. Ink and Paper are baked in; the viewBox is the badge face, so the player stretches it over the coloured disc. -->
+  <g transform="translate(50 50) scale(0.86) translate(-50 -50)"><g transform="rotate(0 40 58)"><rect x="25.0" y="43.0" width="30" height="30" rx="6.0" fill="#ffffff" stroke="#1d1d1b" stroke-width="7"/><path d="M40 46.5V69.5M28.5 58H51.5" stroke="#1d1d1b" stroke-width="3.8500000000000005"/></g><path d="M66 72L66.0 34.0" stroke="#1d1d1b" stroke-width="7" stroke-linecap="round"/><polygon points="66.0,16.0 74.9,40.0 57.1,40.0" fill="#1d1d1b" stroke="#1d1d1b" stroke-width="3" stroke-linejoin="round"/></g>
+</svg>

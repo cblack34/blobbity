@@ -113,16 +113,16 @@ Units are canvas units on a 1080-unit-wide portrait reference.
 
 ## Iconography
 
-| Icon | Shape | Fill |
-| --- | --- | --- |
-| Rotate badge | Curved arrow | Sunny |
-| Stack badge | Plus | Stack badge |
-| Bounce badge | Minus | Bounce badge |
-| Spent badge | Same symbol | Gray |
-| Unknown power | The power's initial | Gray |
-| Colour marks | Heart, triangle, square, star, sparkle | See [Game colours](#game-colours) |
+| Icon | Shape | Fill | Art |
+| --- | --- | --- | --- |
+| Rotate badge | A tile turned inside a clockwise arrow | Sunny | `art/power-rotate.svg` |
+| Stack badge | Two tiles, one on top of the other | Stack badge | `art/power-stack.svg` |
+| Bounce badge | A tile beside an up arrow | Bounce badge | `art/power-bounce.svg` |
+| Spent badge | Same icon | Gray | — |
+| Unknown power | The power's initial | Gray | — |
+| Colour marks | Heart, triangle, square, star, sparkle | See [Game colours](#game-colours) | `art/mark-*.svg` |
 
-Every badge is a disc with an Ink rim and an Ink symbol.
+Every badge is a disc with an Ink rim. Each power icon shows one action done to small 2 × 2 tiles (white, Ink edge, their four cells marked): the tile the power acts on, plus, for stack, the drawn tile laid on top of it. The icons replaced a curved arrow, a plus and a minus, which looked like the inspiring game's and clashed with the legal spot's "+". A new power's icon follows the same rule: the tiles it acts on, one action, no "+".
 
 ## Do and don't
 
