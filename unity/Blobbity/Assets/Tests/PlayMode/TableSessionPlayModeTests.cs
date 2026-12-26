@@ -248,7 +248,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
         Assert.That(snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Stopped));
         Assert.That(snapshot.Status.Message, Does.Contain("open ruling"));
         Assert.That(snapshot.Status.Reason, Is.EqualTo(StopReason.OpenRuling));
-        Assert.That(FindText("Status").text, Is.EqualTo("This tile meets a rule the game has not settled yet, so play stopped."));
+        Assert.That(FindText("Status").text, Is.EqualTo("The game has not settled what happens here yet, so play stopped."));
         var lattice = FindRect("Lattice");
         Assert.That(lattice, Is.Not.Null);
         Assert.That(lattice.GetComponentsInChildren<Button>(true).Any(button => button.name.StartsWith("Highlight")), Is.False);
