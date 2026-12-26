@@ -9,11 +9,11 @@ using Blobbity.Rules;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The board: tiles on a lattice inside a scroll view. A board that fits is centred and stays put; one that does not
+// The board: tiles on a lattice inside a scroll view that a pinch zooms. A board that fits is centred and stays put; one that does not
 // scrolls, and keeps the cell at the middle of the view across renders so a placement does not throw the player elsewhere.
 internal sealed class BoardPanel
 {
-    // A tile is two cells wide and is what a finger taps, so its minimum is the comfortable tap size: 120 units
+    // A tile is two cells wide and is what a finger taps, so its minimum, unzoomed, is the comfortable tap size: 120 units
     // on the canvas's 1080-unit reference width is about 44 pt on a phone.
     private const float MinimumTileUnits = 120f;
 
@@ -21,8 +21,11 @@ internal sealed class BoardPanel
     private const float PreviewScale = 1.1f;
     private const float PreviewLift = 0.18f;
 
+    // A pinch zooms the drawn board out until it all fits in view, and in to this many times its drawn size.
+    private const float MaximumZoom = 2.5f;
+
     private readonly RectTransform _viewport;
-    private readonly ScrollRect _scroll;
+    private readonly PinchScrollRect _scroll;
 
     // _focus is the board cell at the middle of the view, kept until the player scrolls: a render that briefly shrinks
     // the board (the hand-off hides the placements) clamps the position, and must not lose where the player was looking.
@@ -37,6 +40,16 @@ internal sealed class BoardPanel
     private Vector2 _latticeSize;
     private float _cellSize;
 
+    // The zoom the player pinched to, kept within a game, and the zoom drawn: that clamped to the board as last drawn, so a render
+    // that briefly shrinks the board (the hand-off hides the placements) does not lose a zoom-out.
+    private float _wantedZoom = 1f;
+    private float _zoom = 1f;
+    private float _minimumZoom = 1f;
+
+    // The content's size before the bottom inset, and the inset, which is in view units and so is added unscaled at any zoom.
+    private Vector2 _contentFloor;
+    private float _bottomInset;
+
     public BoardPanel(RectTransform viewport)
     {
         _viewport = viewport;
@@ -46,24 +59,26 @@ internal sealed class BoardPanel
         var fill = Ui.Image("BoardFill", viewport, Color.clear, Ui.Rounded);
         Ui.Stretch(fill.rectTransform);
         fill.raycastTarget = true;
-        _scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        _scroll = viewport.gameObject.AddComponent<PinchScrollRect>();
         _scroll.viewport = viewport;
         _scroll.horizontal = true;
         _scroll.vertical = true;
         _scroll.movementType = ScrollRect.MovementType.Clamped;
         _scroll.inertia = true;
+        _scroll.Pinched += ZoomAt;
     }
 
     // A tap on a legal spot or on a power target; the owner decides what it starts.
     public event Action<int, int> TileTapped;
 
-    // A new game starts centred, not where the last one was scrolled to.
+    // A new game starts centred and unzoomed, not where the last one was scrolled or zoomed to.
     public void ForgetScroll()
     {
         _content = null;
         _lattice = null;
         _focus = null;
         _placedAt = Vector2.zero;
+        _wantedZoom = 1f;
     }
 
     // The caller runs Canvas.ForceUpdateCanvases() first: the viewport's size is read here.
@@ -130,12 +145,17 @@ internal sealed class BoardPanel
         var width = maxX - minX + 1;
         var height = maxY - minY + 1;
         var area = _viewport.rect;
-        var cellSize = Math.Max(MinimumTileUnits / 2f, Math.Min(area.width / (width + 1), area.height / (height + 1)));
+        var fitSize = Math.Min(area.width / (width + 1), area.height / (height + 1));
+        var cellSize = Math.Max(MinimumTileUnits / 2f, fitSize);
+        _minimumZoom = Math.Min(1f, fitSize / cellSize);
+        _zoom = Mathf.Clamp(_wantedZoom, _minimumZoom, MaximumZoom);
         var latticeSize = new Vector2(width * cellSize, height * cellSize);
 
         // The content is the lattice plus half a cell all round, and never smaller than the view, so a board that fits sits in the middle.
         var content = Ui.Rect("Content", _viewport);
-        content.sizeDelta = new Vector2(Math.Max(latticeSize.x + cellSize, area.width), Math.Max(latticeSize.y + cellSize, area.height) + (2f * bottomInset));
+        _contentFloor = new Vector2(Math.Max(latticeSize.x + cellSize, area.width), Math.Max(latticeSize.y + cellSize, area.height));
+        _bottomInset = bottomInset;
+        Zoom(content);
         var lattice = Ui.Rect("Lattice", content);
         lattice.sizeDelta = latticeSize;
 
@@ -163,9 +183,7 @@ internal sealed class BoardPanel
         _latticeSize = latticeSize;
         _cellSize = cellSize;
         _scroll.content = content;
-        _scroll.velocity = Vector2.zero;
-        content.anchoredPosition = ScrolledTo(_focus, content.sizeDelta, area.size);
-        _placedAt = content.anchoredPosition;
+        PlaceContent(ScrolledTo(_focus, content.sizeDelta, area.size));
 
         if (!snapshot.ConcealVisible)
         {
@@ -187,14 +205,14 @@ internal sealed class BoardPanel
         var targets = TilePreview.PowerTargets(snapshot).ToHashSet();
         foreach (var target in targets.Where(target => preview?.IsAt(target.TileX, target.TileY) != true))
         {
-            var button = AddTileButton(lattice, "Target" + target.TileX + "_" + target.TileY, target.TileX, target.TileY, minX, minY, cellSize, () => TileTapped?.Invoke(target.TileX, target.TileY));
+            var button = AddTileButton(lattice, "Target" + target.TileX + "_" + target.TileY, target.TileX, target.TileY, minX, minY, cellSize, () => Tapped(target.TileX, target.TileY));
             PaintRing(button.transform, SplatPalette.TargetRing, cellSize);
         }
 
         // A power target is already tappable above; a tap there selects the power.
         foreach (var highlight in snapshot.LegalPlacements.Where(spot => preview?.IsAt(spot.TileX, spot.TileY) != true && !targets.Contains(new BoardPosition(spot.TileX, spot.TileY))))
         {
-            var button = AddTileButton(lattice, "Highlight" + highlight.TileX + "_" + highlight.TileY, highlight.TileX, highlight.TileY, minX, minY, cellSize, () => TileTapped?.Invoke(highlight.TileX, highlight.TileY));
+            var button = AddTileButton(lattice, "Highlight" + highlight.TileX + "_" + highlight.TileY, highlight.TileX, highlight.TileY, minX, minY, cellSize, () => Tapped(highlight.TileX, highlight.TileY));
             // A stack target is a tile to cover, so it gets a ring around the tile; any other placement is an empty spot to fill.
             if (highlight.Kind == PlacementKind.OnTop)
             {
@@ -206,6 +224,15 @@ internal sealed class BoardPanel
                 var spot = Ui.Image("Spot", button.transform, Color.white, Ui.LegalSpot);
                 Ui.Stretch(spot.rectTransform);
             }
+        }
+    }
+
+    // A finger that held still through a pinch lifts without a tap.
+    private void Tapped(int tileX, int tileY)
+    {
+        if (!_scroll.TapsHeld)
+        {
+            TileTapped?.Invoke(tileX, tileY);
         }
     }
 
@@ -246,7 +273,7 @@ internal sealed class BoardPanel
         }
 
         var local = _lattice.rect.min + new Vector2(((tileX * 2) - _origin.x + 1) * _cellSize, ((tileY * 2) - _origin.y + 1) * _cellSize);
-        return (_lattice.TransformPoint(local), 2f * _cellSize);
+        return (_lattice.TransformPoint(local), 2f * _cellSize * _zoom);
     }
 
     // Scrolls the board so the tile at (tileX, tileY) is wholly in view, if it is not. The scroll stays where it ends: the next render keeps
@@ -270,10 +297,43 @@ internal sealed class BoardPanel
         _scroll.velocity = Vector2.zero;
     }
 
+    // Zooms the board by factor about a point in the viewport's local space, which stays over the same spot of the board where it can.
+    private void ZoomAt(float factor, Vector2 viewportPoint)
+    {
+        if (_content == null)
+        {
+            return;
+        }
+
+        var zoom = Mathf.Clamp(_zoom * factor, _minimumZoom, MaximumZoom);
+        var point = viewportPoint - _viewport.rect.center;
+        var position = point - ((point - _content.anchoredPosition) * (zoom / _zoom));
+        _wantedZoom = zoom;
+        _zoom = zoom;
+        Zoom(_content);
+        PlaceContent(Clamped(position, _content.sizeDelta, _viewport.rect.size));
+        _focus = CellAtViewCentre();
+    }
+
+    // Scales the content to the zoom and sizes it so the bottom inset stays its full height in view.
+    private void Zoom(RectTransform content)
+    {
+        content.localScale = new Vector3(_zoom, _zoom, 1f);
+        content.sizeDelta = _contentFloor + new Vector2(0f, 2f * _bottomInset / _zoom);
+    }
+
+    // Puts the content at position, at rest, and remembers the position so the next render can tell whether the player scrolled since.
+    private void PlaceContent(Vector2 position)
+    {
+        _content.anchoredPosition = position;
+        _scroll.velocity = Vector2.zero;
+        _placedAt = position;
+    }
+
     // The board cell at the middle of the view as last drawn and scrolled.
     private Vector2 CellAtViewCentre()
     {
-        var offset = _content.anchoredPosition;
+        var offset = _content.anchoredPosition / _zoom;
         return new Vector2(
             _origin.x + ((-offset.x + (_latticeSize.x / 2f)) / _cellSize),
             _origin.y + ((-offset.y + (_latticeSize.y / 2f)) / _cellSize));
@@ -288,10 +348,16 @@ internal sealed class BoardPanel
         }
 
         var wanted = new Vector2(
-            (_latticeSize.x / 2f) - ((cell.x - _origin.x) * _cellSize),
-            (_latticeSize.y / 2f) - ((cell.y - _origin.y) * _cellSize) + lift);
-        var slack = (contentSize - viewSize) / 2f;
-        return new Vector2(Mathf.Clamp(wanted.x, -slack.x, slack.x), Mathf.Clamp(wanted.y, -slack.y, slack.y));
+            ((_latticeSize.x / 2f) - ((cell.x - _origin.x) * _cellSize)) * _zoom,
+            (((_latticeSize.y / 2f) - ((cell.y - _origin.y) * _cellSize)) * _zoom) + lift);
+        return Clamped(wanted, contentSize, viewSize);
+    }
+
+    // The position nearest the given one that keeps the zoomed content over the view, or centred on an axis where it is smaller than the view.
+    private Vector2 Clamped(Vector2 position, Vector2 contentSize, Vector2 viewSize)
+    {
+        var slack = Vector2.Max(Vector2.zero, ((contentSize * _zoom) - viewSize) / 2f);
+        return new Vector2(Mathf.Clamp(position.x, -slack.x, slack.x), Mathf.Clamp(position.y, -slack.y, slack.y));
     }
 
     // A tile at the spot it is being tried at or selected at, turned as given: bigger and raised, with a soft green ring, and over a tile it would stack on.

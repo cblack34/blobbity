@@ -569,94 +569,151 @@ public class TableSessionPlayModeTests : TableSessionFixture
             PlaceRightmost(table);
         }
 
-        RenderTexture target = null;
-        Camera camera = null;
-        InputSettings original = null;
-        InputSettings temporary = null;
-        Mouse mouse = null;
-        try
+        yield return WithLiveInput<Mouse>(table, (camera, mouse) => DragThenTap(table, camera, mouse));
+    }
+
+    private IEnumerator DragThenTap(TableSession table, Camera camera, Mouse mouse)
+    {
+        var scroll = _root.GetComponentInChildren<ScrollRect>(true);
+        var before = table.Snapshot.View.Board.Tiles.Count;
+        var view = scroll.viewport;
+        var placement = LiveButtons("Highlight").First(button => Mathf.Abs(view.InverseTransformPoint(button.transform.position).x) < (view.rect.width / 2f) - 100f);
+        var start = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
+        Assert.That(scroll.content.rect.width, Is.GreaterThan(scroll.viewport.rect.width));
+        var contentBefore = scroll.content.anchoredPosition;
+
+        yield return Hold(mouse, start);
+        for (var step = 1; step <= 8; step++)
         {
-            // A camera gives the canvas a screen of known size, so the pointer can land on it whatever the editor's game view is.
-            target = new RenderTexture(1080, 2340, 24);
-            camera = new GameObject("Camera").AddComponent<Camera>();
-            camera.targetTexture = target;
-            camera.orthographic = true;
-            var canvas = _root.GetComponentInChildren<Canvas>(true);
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = camera;
-            canvas.planeDistance = 1f;
-            canvas.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            canvas.GetComponent<CanvasScaler>().scaleFactor = 1f;
-
-            // The test player is not the focused application, so input is told to count anyway; the project's settings come back in finally.
-            original = InputSystem.settings;
-            temporary = ScriptableObject.CreateInstance<InputSettings>();
-            temporary.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            temporary.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            InputSystem.settings = temporary;
-            mouse = InputSystem.AddDevice<Mouse>();
-
-            // Render once to lay the table out on the new canvas, let a frame pass so layout settles, then render again to draw on the settled sizes.
-            table.SetQuarterTurns(0);
-            yield return null;
-            Canvas.ForceUpdateCanvases();
-            table.SetQuarterTurns(0);
-            yield return null;
-            var scroll = _root.GetComponentInChildren<ScrollRect>(true);
-            var before = table.Snapshot.View.Board.Tiles.Count;
-            var view = scroll.viewport;
-            var placement = LiveButtons("Highlight").First(button => Mathf.Abs(view.InverseTransformPoint(button.transform.position).x) < (view.rect.width / 2f) - 100f);
-            var start = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
-            Assert.That(scroll.content.rect.width, Is.GreaterThan(scroll.viewport.rect.width));
-            var contentBefore = scroll.content.anchoredPosition;
-
-            yield return Hold(mouse, start);
-            for (var step = 1; step <= 8; step++)
-            {
-                yield return Hold(mouse, start + new Vector2(-30f * step, 0f));
-            }
-
-            yield return Release(mouse, start + new Vector2(-240f, 0f));
-
-            Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before), "a drag does not place");
-            Assert.That(scroll.content.anchoredPosition, Is.Not.EqualTo(contentBefore), "a drag scrolls the board");
-
-            placement = LiveButtons("Highlight").First(button => Mathf.Abs(view.InverseTransformPoint(button.transform.position).x) < (view.rect.width / 2f) - 100f);
-            var spot = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
-            yield return Hold(mouse, spot);
-            yield return Release(mouse, spot);
-
-            Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before), "a tap only previews");
-            LiveButton("Place").onClick.Invoke();
-            Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before + 1), "Place places");
+            yield return Hold(mouse, start + new Vector2(-30f * step, 0f));
         }
-        finally
+
+        yield return Release(mouse, start + new Vector2(-240f, 0f));
+
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before), "a drag does not place");
+        Assert.That(scroll.content.anchoredPosition, Is.Not.EqualTo(contentBefore), "a drag scrolls the board");
+
+        placement = LiveButtons("Highlight").First(button => Mathf.Abs(view.InverseTransformPoint(button.transform.position).x) < (view.rect.width / 2f) - 100f);
+        var spot = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
+        yield return Hold(mouse, spot);
+        yield return Release(mouse, spot);
+
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before), "a tap only previews");
+        LiveButton("Place").onClick.Invoke();
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before + 1), "Place places");
+    }
+
+    // Driven through the real input module with a virtual touchscreen: two fingers spreading to twice as far apart zoom the board in
+    // twice about their midpoint and do not place; a one-finger tap afterwards still previews, and Place still places.
+    [UnityTest]
+    public IEnumerator PinchingTheBoardZoomsAboutTheFingers_AndATapStillPreviewsAndPlaceStillPlaces()
+    {
+        var table = BeginLongRowTable();
+        yield return WithLiveInput<Touchscreen>(table, (camera, screen) => PinchThenTap(table, camera, screen));
+    }
+
+    private IEnumerator PinchThenTap(TableSession table, Camera camera, Touchscreen screen)
+    {
+        var scroll = _root.GetComponentInChildren<ScrollRect>(true);
+        var view = scroll.viewport;
+        var before = table.Snapshot.View.Board.Tiles.Count;
+        var middle = (Vector2)camera.WorldToScreenPoint(view.TransformPoint(view.rect.center)) + new Vector2(200f, 250f);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(view, middle, camera, out var pinchPoint);
+        var widthBefore = TileWidthInView("Tilestart", view);
+        var offsetBefore = TileCentreInView("Tilestart", view) - pinchPoint;
+
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Began, middle - new Vector2(100f, 0f), middle + new Vector2(100f, 0f));
+        for (var step = 1; step <= 8; step++)
         {
-            if (mouse != null)
-            {
-                InputSystem.RemoveDevice(mouse);
-            }
-
-            if (original != null)
-            {
-                InputSystem.settings = original;
-            }
-
-            if (temporary != null)
-            {
-                Object.DestroyImmediate(temporary);
-            }
-
-            if (camera != null)
-            {
-                Object.DestroyImmediate(camera.gameObject);
-            }
-
-            if (target != null)
-            {
-                target.Release();
-            }
+            var spread = new Vector2(100f + (12.5f * step), 0f);
+            yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Moved, middle - spread, middle + spread);
         }
+
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Ended, middle - new Vector2(200f, 0f), middle + new Vector2(200f, 0f));
+
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before), "a pinch does not place");
+        Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(2f * widthBefore).Within(1f), "spreading the fingers twice as far apart zooms in twice");
+        var offsetAfter = TileCentreInView("Tilestart", view) - pinchPoint;
+        Assert.That(offsetAfter.x, Is.EqualTo(2f * offsetBefore.x).Within(1f), "about their midpoint");
+        Assert.That(offsetAfter.y, Is.EqualTo(2f * offsetBefore.y).Within(1f), "about their midpoint");
+
+        var placement = LiveButtons("Highlight").First(button => RectTransformUtility.RectangleContainsScreenPoint(view, camera.WorldToScreenPoint(button.transform.position), camera));
+        var spot = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
+
+        // One finger holds still on the highlight while the other pinches: lifting it does not tap.
+        var other = spot + new Vector2(0f, 150f);
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Began, spot, other);
+        for (var step = 1; step <= 4; step++)
+        {
+            yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Moved, spot, other + new Vector2(0f, 25f * step));
+        }
+
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Ended, spot, other + new Vector2(0f, 100f));
+        Assert.That(LiveButton("Place"), Is.Null, "a finger held still through a pinch does not tap");
+
+        placement = LiveButtons("Highlight").First(button => RectTransformUtility.RectangleContainsScreenPoint(view, camera.WorldToScreenPoint(button.transform.position), camera));
+        spot = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Began, spot);
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Ended, spot);
+
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before), "a tap only previews");
+        LiveButton("Place").onClick.Invoke();
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(before + 1), "Place places");
+    }
+
+    // On a phone-sized screen, as the plain test player's view is too small to lay the board out.
+    [UnityTest]
+    public IEnumerator APinchZoomsInNoMoreThan2Point5Times_AndOutNoFurtherThanTheWholeBoard_AndHoldsUntilANewGame()
+    {
+        var table = BeginLongRowTable();
+        yield return WithLiveInput<Touchscreen>(table, (camera, screen) => ZoomLimits(table));
+    }
+
+    private IEnumerator ZoomLimits(TableSession table)
+    {
+        var scroll = _root.GetComponentInChildren<PinchScrollRect>(true);
+        var view = scroll.viewport;
+        var drawn = TileWidthInView("Tilestart", view);
+
+        scroll.Pinch(10f, view.rect.center);
+        Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(2.5f * drawn).Within(1f));
+
+        scroll.Pinch(0.001f, view.rect.center);
+        Canvas.ForceUpdateCanvases();
+        var corners = new Vector3[4];
+        ((RectTransform)scroll.content.Find("Lattice")).GetWorldCorners(corners);
+        var size = view.InverseTransformVector(corners[2] - corners[0]);
+        Assert.That(size.x, Is.EqualTo(view.rect.width).Within(view.rect.width / 10f), "out until the long row spans the view");
+        Assert.That(size.x, Is.LessThanOrEqualTo(view.rect.width + 1f));
+        Assert.That(size.y, Is.LessThanOrEqualTo(view.rect.height + 1f));
+
+        // The hand-off draws the board without its placements, so smaller; that must not pull the zoom back in.
+        var zoomedOut = TileWidthInView("Tilestart", view);
+        PlaceRightmost(table);
+        Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(zoomedOut).Within(0.5f), "a hand-off keeps a zoom-out");
+
+        scroll.Pinch(10f, view.rect.center);
+        PlaceRightmost(table);
+        Canvas.ForceUpdateCanvases();
+        Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(2.5f * drawn).Within(1f), "the zoom holds across renders");
+
+        _root.GetComponent<TableView>().ShowSetup(TableStart.PassAndPlayDraft());
+        table.Begin(TableStart.PassAndPlayDraft(), LongRowSetup());
+        table.ConfirmIncomingSeat();
+        for (var i = 0; i < 9; i++)
+        {
+            PlaceRightmost(table);
+        }
+
+        Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(drawn).Within(1f), "a new game starts unzoomed");
+        yield break;
+    }
+
+    private float TileWidthInView(string tileName, RectTransform view)
+    {
+        Canvas.ForceUpdateCanvases();
+        var tile = _root.GetComponentsInChildren<RectTransform>(false).First(rect => rect.name == tileName);
+        return view.InverseTransformVector(tile.TransformVector(new Vector3(tile.rect.width, 0f, 0f))).x;
     }
 }
 }

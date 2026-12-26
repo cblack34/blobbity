@@ -22,9 +22,16 @@ public abstract class TableSessionFixture
     // Most tests tap and assert straight away, so a recap is over the moment it starts; the recap fixture plays them for real.
     protected virtual bool RecapsPlayInstantly => true;
 
+    private RenderTexture _target;
+    private Camera _camera;
+    private InputSettings _originalSettings;
+    private InputSettings _temporarySettings;
+    private InputDevice _device;
+
     [TearDown]
     public void TearDown()
     {
+        ReleaseLiveInput();
         if (_root != null)
         {
             Object.DestroyImmediate(_root);
@@ -58,10 +65,12 @@ public abstract class TableSessionFixture
     }
 
 
+    // A start tile and fourteen blanks: enough for a row too long to fit.
+    protected static GameSetup LongRowSetup() => SetupFrom(new[] { BlankTile("start") }.Concat(Enumerable.Range(0, 14).Select(i => BlankTile("t" + i))).ToArray());
+
     protected TableSession BeginLongRowTable()
     {
-        var tiles = new[] { BlankTile("start") }.Concat(Enumerable.Range(0, 14).Select(i => BlankTile("t" + i))).ToArray();
-        var table = BeginHumanTable(SetupFrom(tiles));
+        var table = BeginHumanTable(LongRowSetup());
         for (var i = 0; i < 9; i++)
         {
             PlaceRightmost(table);
@@ -69,6 +78,92 @@ public abstract class TableSessionFixture
 
         Canvas.ForceUpdateCanvases();
         return table;
+    }
+
+    // Runs body on a table drawn by a camera onto a 1080 x 2340 screen, so a virtual device can land on it whatever the editor's
+    // game view is, with input counted though the test player is not focused. The device, camera and input settings go in the end.
+    protected IEnumerator WithLiveInput<TDevice>(TableSession table, System.Func<Camera, TDevice, IEnumerator> body)
+        where TDevice : InputDevice
+    {
+        try
+        {
+            _target = new RenderTexture(1080, 2340, 24);
+            var camera = _camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.targetTexture = _target;
+            camera.orthographic = true;
+            var canvas = _root.GetComponentInChildren<Canvas>(true);
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = 1f;
+            canvas.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            canvas.GetComponent<CanvasScaler>().scaleFactor = 1f;
+
+            _originalSettings = InputSystem.settings;
+            _temporarySettings = ScriptableObject.CreateInstance<InputSettings>();
+            _temporarySettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            _temporarySettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings = _temporarySettings;
+            var device = InputSystem.AddDevice<TDevice>();
+            _device = device;
+
+            // Render once to lay the table out on the new canvas, let a frame pass so layout settles, then render again to draw on the settled sizes.
+            table.SetQuarterTurns(0);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            table.SetQuarterTurns(0);
+            yield return null;
+            yield return body(camera, device);
+        }
+        finally
+        {
+            ReleaseLiveInput();
+        }
+    }
+
+    // Also run from TearDown: a failed assertion in a nested body ends the test without disposing the iterator that holds the finally.
+    private void ReleaseLiveInput()
+    {
+        if (_device != null)
+        {
+            InputSystem.RemoveDevice(_device);
+            _device = null;
+        }
+
+        if (_originalSettings != null)
+        {
+            InputSystem.settings = _originalSettings;
+            _originalSettings = null;
+        }
+
+        if (_temporarySettings != null)
+        {
+            Object.DestroyImmediate(_temporarySettings);
+            _temporarySettings = null;
+        }
+
+        if (_camera != null)
+        {
+            Object.DestroyImmediate(_camera.gameObject);
+            _camera = null;
+        }
+
+        if (_target != null)
+        {
+            Object.DestroyImmediate(_target);
+            _target = null;
+        }
+    }
+
+    // Each finger at its position, down; a finger already down moves there.
+    protected static IEnumerator Touch(Touchscreen screen, UnityEngine.InputSystem.TouchPhase phase, params Vector2[] fingers)
+    {
+        for (var finger = 0; finger < fingers.Length; finger++)
+        {
+            InputSystem.QueueStateEvent(screen, new TouchState { touchId = finger + 1, phase = phase, position = fingers[finger] });
+        }
+
+        yield return null;
+        yield return null;
     }
 
     // The mouse at position with the left button down; held through each call it presses, and moved it drags.
