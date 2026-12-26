@@ -1,0 +1,69 @@
+# Every sentence the player sees, in English. Another language is another file with the same keys.
+# A line is key = value. The game fills in each {name}. A key ending .one or .other varies with {count}: .one for 1, .other for any other number.
+
+seat.name = Seat {seat}
+
+setup.title = Blobbity
+setup.seats = Seats
+setup.human = Human
+setup.ai = AI
+setup.first = First
+setup.start = Start
+
+heading.turn = {seat}’s turn!
+heading.won = {seat} wins!
+heading.ended = Game over
+heading.stopped = Play has stopped
+
+instruction.handoff = Hand the device to {seat}, then confirm.
+instruction.won.one = {count} claim wins the game.
+instruction.won.other = {count} claims wins the game.
+instruction.ended = The game has ended.
+instruction.rotate = Turn the tile, then confirm.
+instruction.bounce = Bounce this tile?
+instruction.place = Place your tile.
+instruction.place.powers = Place your tile, or tap a ringed tile to use a power.
+
+notice.reshuffled = The draw deck ran out; the board was reshuffled.
+
+cover.message = {seat}, confirm to see your blobbities.
+cover.confirm = Confirm
+spin = Spin
+preview.place = Place
+preview.confirm = Confirm
+preview.bounce = Bounce
+preview.cancel = Cancel
+secrets.shown = Your blobbities
+secrets.hidden = Blobbities hidden
+
+result.claims.one = {count} claim
+result.claims.other = {count} claims
+result.again = Play again
+result.setup = New setup
+
+claims.title = {seat}’s claims
+claims.none = No claims yet.
+
+splash.caption = You got a {power}!
+power.rotate = rotate
+power.stack = stack
+power.bounce = bounce
+
+recap.placed = {seat} places a tile
+recap.rotated = {seat} rotates a tile
+recap.bounced = {seat} bounces a tile
+recap.claimed = {seat} claims!
+recap.won = {seat} wins!
+recap.reshuffled = Board reshuffled
+
+summary.sentence = {seat} {deeds}.
+summary.placed = placed a tile
+summary.rotated = rotated a tile
+summary.bounced = bounced a tile
+summary.claimed = claimed {shapes}
+summary.won = won the game
+summary.reshuffled = reshuffled the board
+summary.and = and
+shape.row = a row
+shape.square = a square
+shape.l = an L

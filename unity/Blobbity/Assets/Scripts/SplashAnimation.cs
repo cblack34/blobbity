@@ -26,7 +26,7 @@ internal sealed class SplashAnimation
     }
 
     // What the heading says while it plays.
-    public static string Caption(SymbolId power) => "You got a " + power.Value + "!";
+    public static string Caption(SymbolId power) => Lang.Get("splash.caption", ("power", Lang.Get("power." + power.Value)));
 
     // The picture for one power, which the stage must already be open for.
     public RecapStep Begin(PowerSpot spot)

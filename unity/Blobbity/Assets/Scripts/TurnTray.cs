@@ -72,7 +72,7 @@ internal sealed class TurnTray
         _concealLabel = Ui.Label("Message", coverFace, 30, SplatPalette.Ink, TextAnchor.MiddleCenter);
         _concealLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
         Ui.Anchored(_concealLabel.rectTransform, new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.96f), Vector2.zero, Vector2.zero);
-        var confirm = Ui.Button("Confirm", coverFace, "Confirm", SplatPalette.Sunny, Ui.Rounded);
+        var confirm = Ui.Button("Confirm", coverFace, Lang.Get("cover.confirm"), SplatPalette.Sunny, Ui.Rounded);
         Ui.Anchored(confirm.GetComponent<RectTransform>(), new Vector2(0.12f, 0.06f), new Vector2(0.88f, 0.36f), Vector2.zero, Vector2.zero);
         confirm.onClick.AddListener(() => Confirmed?.Invoke());
         _conceal.gameObject.SetActive(false);
@@ -106,7 +106,7 @@ internal sealed class TurnTray
         _conceal.gameObject.SetActive(covered);
         if (covered)
         {
-            _concealLabel.text = Seats.NameOf(snapshot.View.CurrentSeat) + ", confirm to see your blobbities.";
+            _concealLabel.text = Lang.Get("cover.message", ("seat", Seats.NameOf(snapshot.View.CurrentSeat)));
         }
     }
 
@@ -128,10 +128,10 @@ internal sealed class TurnTray
     {
         Ui.Clear(_winner);
         PaintResult(snapshot, heading);
-        var again = Ui.Button("PlayAgain", _winner, "Play again", SplatPalette.Go, Ui.Rounded, 60);
+        var again = Ui.Button("PlayAgain", _winner, Lang.Get("result.again"), SplatPalette.Go, Ui.Rounded, 60);
         Ui.Anchored(again.GetComponent<RectTransform>(), new Vector2(0f, PlayAgainBottom), new Vector2(1f, PlayAgainTop), Vector2.zero, Vector2.zero);
         again.onClick.AddListener(() => PlayAgainRequested?.Invoke());
-        var setup = Ui.Button("NewSetup", _winner, "New setup", SplatPalette.Paper, Ui.Rounded, 32);
+        var setup = Ui.Button("NewSetup", _winner, Lang.Get("result.setup"), SplatPalette.Paper, Ui.Rounded, 32);
         Ui.Anchored(setup.GetComponent<RectTransform>(), new Vector2(0.25f, 0f), new Vector2(0.75f, NewSetupTop), Vector2.zero, Vector2.zero);
         setup.onClick.AddListener(() => NewSetupRequested?.Invoke());
     }
@@ -157,7 +157,7 @@ internal sealed class TurnTray
         var count = Ui.Label("Claims", _winner, 40, SplatPalette.Muted, TextAnchor.UpperLeft);
         Ui.Anchored(count.rectTransform, new Vector2(0.34f, ResultBottom), new Vector2(1f, ResultSplit), Vector2.zero, Vector2.zero);
         var total = snapshot.View.Claims[index].Blobbities.Count;
-        count.text = total + (total == 1 ? " claim" : " claims");
+        count.text = Lang.Count("result.claims", total);
     }
 
     private void PaintPending(TableSnapshot snapshot)
@@ -253,7 +253,7 @@ internal sealed class TurnTray
         Ui.Clear(_spin);
         var slot = Ui.Rect("Slot", _spin);
         Ui.Anchored(slot, new Vector2(0f, 0.30f), Vector2.one, Vector2.zero, Vector2.zero);
-        var button = Ui.Button("Spin", slot, "Spin", SplatPalette.Sunny, Ui.Circle, 40);
+        var button = Ui.Button("Spin", slot, Lang.Get("spin"), SplatPalette.Sunny, Ui.Circle, 40);
         var rect = button.GetComponent<RectTransform>();
         Ui.Stretch(rect);
         var fit = button.gameObject.AddComponent<AspectRatioFitter>();
@@ -275,7 +275,7 @@ internal sealed class TurnTray
 
         var title = Ui.Label("Title", _secrets, 30, SplatPalette.Ink, TextAnchor.MiddleCenter);
         Ui.Anchored(title.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.12f), Vector2.zero, Vector2.zero);
-        title.text = snapshot.SecretsVisible ? "Your blobbities" : "Blobbities hidden";
+        title.text = Lang.Get(snapshot.SecretsVisible ? "secrets.shown" : "secrets.hidden");
         if (!snapshot.SecretsVisible)
         {
             return;
