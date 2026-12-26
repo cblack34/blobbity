@@ -638,6 +638,20 @@ public class TableSessionPlayModeTests : TableSessionFixture
 
         var placement = LiveButtons("Highlight").First(button => RectTransformUtility.RectangleContainsScreenPoint(view, camera.WorldToScreenPoint(button.transform.position), camera));
         var spot = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
+
+        // One finger holds still on the highlight while the other pinches: lifting it does not tap.
+        var other = spot + new Vector2(0f, 150f);
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Began, spot, other);
+        for (var step = 1; step <= 4; step++)
+        {
+            yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Moved, spot, other + new Vector2(0f, 25f * step));
+        }
+
+        yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Ended, spot, other + new Vector2(0f, 100f));
+        Assert.That(LiveButton("Place"), Is.Null, "a finger held still through a pinch does not tap");
+
+        placement = LiveButtons("Highlight").First(button => RectTransformUtility.RectangleContainsScreenPoint(view, camera.WorldToScreenPoint(button.transform.position), camera));
+        spot = (Vector2)camera.WorldToScreenPoint(placement.transform.position);
         yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Began, spot);
         yield return Touch(screen, UnityEngine.InputSystem.TouchPhase.Ended, spot);
 
@@ -665,13 +679,17 @@ public class TableSessionPlayModeTests : TableSessionFixture
 
         scroll.Pinch(0.001f, view.rect.center);
         Canvas.ForceUpdateCanvases();
-        var lattice = (RectTransform)scroll.content.Find("Lattice");
         var corners = new Vector3[4];
-        lattice.GetWorldCorners(corners);
+        ((RectTransform)scroll.content.Find("Lattice")).GetWorldCorners(corners);
         var size = view.InverseTransformVector(corners[2] - corners[0]);
         Assert.That(size.x, Is.EqualTo(view.rect.width).Within(view.rect.width / 10f), "out until the long row spans the view");
         Assert.That(size.x, Is.LessThanOrEqualTo(view.rect.width + 1f));
         Assert.That(size.y, Is.LessThanOrEqualTo(view.rect.height + 1f));
+
+        // The hand-off draws the board without its placements, so smaller; that must not pull the zoom back in.
+        var zoomedOut = TileWidthInView("Tilestart", view);
+        PlaceRightmost(table);
+        Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(zoomedOut).Within(0.5f), "a hand-off keeps a zoom-out");
 
         scroll.Pinch(10f, view.rect.center);
         PlaceRightmost(table);

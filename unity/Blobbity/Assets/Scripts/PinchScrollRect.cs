@@ -2,12 +2,13 @@ namespace Blobbity.Player
 {
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// The board's scroll view, which also pinches: while two fingers that started on it are down they zoom instead of
+// The board's scroll view, which also pinches: while two fingers that came down on it are down they zoom instead of
 // dragging, and when one lifts the other drags afresh from where the board now is.
 internal sealed class PinchScrollRect : ScrollRect
 {
@@ -16,6 +17,13 @@ internal sealed class PinchScrollRect : ScrollRect
 
     // The pointer the drag follows: a pinch ends the drag, and a drag by another finger starts a new one.
     private int? _dragger;
+
+    // The fingers down that came down on the board.
+    private readonly HashSet<int> _onBoard = new HashSet<int>();
+    private readonly List<RaycastResult> _hits = new List<RaycastResult>();
+
+    // From a pinch until a lone finger next comes down: a finger that held still through the pinch lifts without a tap.
+    public bool TapsHeld { get; private set; }
 
     // How much bigger the fingers' spread got, and their midpoint in the viewport's local space.
     public event Action<float, Vector2> Pinched;
@@ -27,6 +35,7 @@ internal sealed class PinchScrollRect : ScrollRect
     {
         _spread = null;
         _dragger = null;
+        _onBoard.Clear();
         base.OnDisable();
     }
 
@@ -70,7 +79,7 @@ internal sealed class PinchScrollRect : ScrollRect
 
     private void Update()
     {
-        if (TwoFingers() is not { } fingers)
+        if (TwoFingersOnBoard() is not { } fingers)
         {
             _spread = null;
             return;
@@ -79,27 +88,24 @@ internal sealed class PinchScrollRect : ScrollRect
         var (a, b) = fingers;
         if (_spread == null)
         {
-            if (ViewportPoint(a) == null || ViewportPoint(b) == null)
-            {
-                return;
-            }
-
+            TapsHeld = true;
             if (_dragger != null)
             {
                 base.OnEndDrag(new PointerEventData(EventSystem.current));
                 _dragger = null;
             }
         }
-        else if (_spread > 0f && ViewportPoint((a + b) / 2f) is { } point)
+        else if (_spread > 0f)
         {
-            Pinch(Vector2.Distance(a, b) / _spread.Value, point);
+            Pinch(Vector2.Distance(a, b) / _spread.Value, ViewportPoint((a + b) / 2f));
         }
 
         _spread = Vector2.Distance(a, b);
     }
 
-    // The screen positions of exactly two fingers down, or null.
-    private static (Vector2, Vector2)? TwoFingers()
+    // The screen positions of exactly two fingers down that both came down on the board, not on what covers it, or null.
+    // Keeps track of which fingers came down on the board, and lets taps through again once a lone finger comes down.
+    private (Vector2, Vector2)? TwoFingersOnBoard()
     {
         if (Touchscreen.current is not { } screen)
         {
@@ -108,42 +114,67 @@ internal sealed class PinchScrollRect : ScrollRect
 
         Vector2? first = null;
         Vector2? second = null;
+        var down = 0;
+        var fresh = false;
+        var allOnBoard = true;
         foreach (var touch in screen.touches)
         {
+            var id = touch.touchId.ReadValue();
             if (!touch.press.isPressed)
             {
+                _onBoard.Remove(id);
                 continue;
             }
 
-            if (second != null)
+            var position = touch.position.ReadValue();
+            if (touch.press.wasPressedThisFrame)
             {
-                return null;
+                fresh = true;
+                if (LandsOnBoard(position))
+                {
+                    _onBoard.Add(id);
+                }
             }
 
-            var position = touch.position.ReadValue();
+            allOnBoard &= _onBoard.Contains(id);
+            down++;
             if (first == null)
             {
                 first = position;
             }
             else
             {
-                second = position;
+                second ??= position;
             }
         }
 
-        return second == null ? null : (first.Value, second.Value);
+        if (down == 1 && fresh)
+        {
+            TapsHeld = false;
+        }
+
+        return down == 2 && allOnBoard ? (first.Value, second.Value) : null;
     }
 
-    // The screen point in the viewport's local space, or null when it is outside the viewport.
-    private Vector2? ViewportPoint(Vector2 screenPoint)
+    // Whether the topmost thing under the screen point is part of the board.
+    private bool LandsOnBoard(Vector2 screenPoint)
+    {
+        if (EventSystem.current is not { } events)
+        {
+            return false;
+        }
+
+        events.RaycastAll(new PointerEventData(events) { position = screenPoint }, _hits);
+        return _hits.Count > 0 && _hits[0].gameObject.transform.IsChildOf(transform);
+    }
+
+    // The screen point in the viewport's local space.
+    private Vector2 ViewportPoint(Vector2 screenPoint)
     {
         var canvas = GetComponentInParent<Canvas>().rootCanvas;
         var eye = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-        var area = (RectTransform)transform;
-        return RectTransformUtility.RectangleContainsScreenPoint(area, screenPoint, eye)
-            && RectTransformUtility.ScreenPointToLocalPointInRectangle(area, screenPoint, eye, out var local)
-            ? local
-            : null;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screenPoint, eye, out var local);
+        return local;
     }
 }
 }
