@@ -22,8 +22,10 @@ internal sealed class PinchScrollRect : ScrollRect
     private readonly HashSet<int> _onBoard = new HashSet<int>();
     private readonly List<RaycastResult> _hits = new List<RaycastResult>();
 
-    // From a pinch until a lone finger next comes down: a finger that held still through the pinch lifts without a tap.
+    // From a pinch until the frame after its fingers have all lifted: a finger that held still through the pinch lifts without a tap.
     public bool TapsHeld { get; private set; }
+
+    private bool _allUpLastFrame;
 
     // How much bigger the fingers' spread got, and their midpoint in the viewport's local space.
     public event Action<float, Vector2> Pinched;
@@ -36,6 +38,7 @@ internal sealed class PinchScrollRect : ScrollRect
         _spread = null;
         _dragger = null;
         _onBoard.Clear();
+        TapsHeld = false;
         base.OnDisable();
     }
 
@@ -104,7 +107,7 @@ internal sealed class PinchScrollRect : ScrollRect
     }
 
     // The screen positions of exactly two fingers down that both came down on the board, not on what covers it, or null.
-    // Keeps track of which fingers came down on the board, and lets taps through again once a lone finger comes down.
+    // Keeps track of which fingers came down on the board, and lets taps through again once every finger has been up a frame.
     private (Vector2, Vector2)? TwoFingersOnBoard()
     {
         if (Touchscreen.current is not { } screen)
@@ -115,7 +118,6 @@ internal sealed class PinchScrollRect : ScrollRect
         Vector2? first = null;
         Vector2? second = null;
         var down = 0;
-        var fresh = false;
         var allOnBoard = true;
         foreach (var touch in screen.touches)
         {
@@ -127,13 +129,9 @@ internal sealed class PinchScrollRect : ScrollRect
             }
 
             var position = touch.position.ReadValue();
-            if (touch.press.wasPressedThisFrame)
+            if (touch.press.wasPressedThisFrame && LandsOnBoard(touch.startPosition.ReadValue()))
             {
-                fresh = true;
-                if (LandsOnBoard(position))
-                {
-                    _onBoard.Add(id);
-                }
+                _onBoard.Add(id);
             }
 
             allOnBoard &= _onBoard.Contains(id);
@@ -148,10 +146,12 @@ internal sealed class PinchScrollRect : ScrollRect
             }
         }
 
-        if (down == 1 && fresh)
+        if (down == 0 && _allUpLastFrame)
         {
             TapsHeld = false;
         }
+
+        _allUpLastFrame = down == 0;
 
         return down == 2 && allOnBoard ? (first.Value, second.Value) : null;
     }
