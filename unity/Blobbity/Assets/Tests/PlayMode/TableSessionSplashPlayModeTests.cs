@@ -106,6 +106,19 @@ public class TableSessionSplashPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void APowerLeftOutOfPlay_DoesNotSplash()
+    {
+        var setup = RotateSetup();
+        BeginHumanTable(new GameSetup(
+            setup.SeatsInTurnOrder, setup.FirstSeat, setup.Colors,
+            new[] { OrdinaryCatalog.Blank, OrdinaryCatalog.Stack, OrdinaryCatalog.Bounce },
+            setup.ActivePatterns, setup.ClaimsRequiredToWin, setup.BlobbityDeck, setup.MatchDeck));
+
+        Assert.That(RecapOf().IsPlaying, Is.False, "rotate is not in play, so its cell is a blank");
+        Assert.That(LiveRect("SplashBadge"), Is.Null);
+    }
+
+    [Test]
     public void TwoCellsOfOnePower_SplashOnce()
     {
         BeginHumanTable(SetupWith(new Tile(new TileId("twin"), Cell.Symbol(OrdinaryCatalog.Rotate), Cell.Symbol(OrdinaryCatalog.Rotate), Cell.Symbol(OrdinaryCatalog.Blank), Cell.Symbol(OrdinaryCatalog.Blank))));

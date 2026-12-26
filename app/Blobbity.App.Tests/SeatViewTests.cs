@@ -16,6 +16,24 @@ public class SeatViewTests
     }
 
     [Test]
+    public void View_ListsOnlyThePowersTheGameWasSetUpWith()
+    {
+        var setup = new GameSetup(
+            [new SeatId("a"), new SeatId("b")],
+            new SeatId("a"),
+            OrdinaryCatalog.Colors,
+            [OrdinaryCatalog.Blank, OrdinaryCatalog.Bounce],
+            OrdinaryCatalog.Patterns,
+            OrdinaryCatalog.ClaimsRequiredToWin,
+            [Cards.Row("m1"), Cards.Row("m2"), Cards.Row("m3"), Cards.Row("m4")],
+            [Cards.BlankTile("start")]);
+        var session = new LocalSession();
+        session.Start(setup);
+
+        Assert.That(session.View(new SeatId("a")).PowersInPlay, Is.EqualTo(new[] { OrdinaryCatalog.Bounce }));
+    }
+
+    [Test]
     public void View_ShowsThatSeatsUnclaimedBlobbities_AndEverySeatsClaims()
     {
         Assert.That(RepresentativeDeck.Label, Is.EqualTo("representative"));

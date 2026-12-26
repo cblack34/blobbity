@@ -187,8 +187,7 @@ internal sealed class TurnTray
         {
             for (var x = 0; x < 2; x++)
             {
-                // A symbol that has a badge look is taken to be a power. A follow-up (#76) has the App say which powers are in play.
-                if (!tile.Local(x, y).TryGetSymbol(out var power) || !PowerBadge.IsPower(power) || spots.Exists(spot => spot.Power.Equals(power)))
+                if (!tile.Local(x, y).TryGetSymbol(out var power) || !view.PowersInPlay.Contains(power) || spots.Exists(spot => spot.Power.Equals(power)))
                 {
                     continue;
                 }
