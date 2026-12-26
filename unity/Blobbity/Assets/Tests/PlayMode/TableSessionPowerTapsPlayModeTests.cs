@@ -31,7 +31,8 @@ public class TableSessionPowerTapsPlayModeTests : TableSessionFixture
             Assert.That(((RectTransform)LiveButton(name).transform).rect.height, Is.GreaterThanOrEqualTo(120f), name);
         }
 
-        Assert.That(ButtonFace("Turn"), Is.EqualTo(SplatPalette.Sunny));
+        Assert.That(ButtonFace("Turn"), Is.EqualTo(SplatPalette.RotateBadge));
+        Assert.That(ButtonFace("Spin"), Is.EqualTo(SplatPalette.Paper), "Spin is a plain tool; yellow is the rotate power");
         Assert.That(ButtonFace("RotateConfirm"), Is.EqualTo(SplatPalette.Go));
         Assert.That(ButtonFace("Cancel"), Is.EqualTo(SplatPalette.Paper));
         Assert.That(LiveButton("RotateConfirm").interactable, Is.False, "no turns yet");

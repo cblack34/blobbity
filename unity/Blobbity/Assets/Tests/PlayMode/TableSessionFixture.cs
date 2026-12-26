@@ -251,12 +251,13 @@ public abstract class TableSessionFixture
     protected void AssertSetupShows(int seats, bool[] ai, int firstSeat)
     {
         Assert.That(LiveButton("Start"), Is.Not.Null, "setup is on screen");
-        Assert.That(ButtonFace("Seats" + seats), Is.EqualTo(SplatPalette.Sunny));
+        Assert.That(ButtonFace("Seats" + seats), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(Ui.ToyFace(LiveButton("Seats" + seats)).Find("Label").GetComponent<Text>().color, Is.EqualTo(SplatPalette.Paper), "a chosen caption is white");
         Assert.That(LiveButtons("Human").Length, Is.EqualTo(seats));
         for (var i = 0; i < seats; i++)
         {
-            Assert.That(ButtonFace((ai[i] ? "Ai" : "Human") + i), Is.EqualTo(SplatPalette.Sunny), "seat " + i);
-            Assert.That(ButtonFace("First" + i), Is.EqualTo(i == firstSeat ? SplatPalette.Sunny : SplatPalette.Paper), "first " + i);
+            Assert.That(ButtonFace((ai[i] ? "Ai" : "Human") + i), Is.EqualTo(SplatPalette.Ink), "seat " + i);
+            Assert.That(ButtonFace("First" + i), Is.EqualTo(i == firstSeat ? SplatPalette.Ink : SplatPalette.Paper), "first " + i);
         }
     }
 
