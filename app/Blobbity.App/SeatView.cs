@@ -15,7 +15,8 @@ public sealed class SeatView
         IReadOnlyList<PowerCharge> remainingUses,
         bool awaitsReshuffle,
         IReadOnlyList<TileId> tilesToReshuffle,
-        int claimsRequiredToWin)
+        int claimsRequiredToWin,
+        IReadOnlyList<SymbolId> powersInPlay)
     {
         Seat = seat;
         UnclaimedBlobbities = Copied.Items(unclaimedBlobbities, nameof(unclaimedBlobbities));
@@ -28,6 +29,7 @@ public sealed class SeatView
         AwaitsReshuffle = awaitsReshuffle;
         TilesToReshuffle = Copied.List(tilesToReshuffle, nameof(tilesToReshuffle));
         ClaimsRequiredToWin = claimsRequiredToWin;
+        PowersInPlay = Copied.List(powersInPlay, nameof(powersInPlay));
     }
 
     public SeatId Seat { get; }
@@ -55,6 +57,9 @@ public sealed class SeatView
 
     // The claims a seat needs to win, as the game was set up.
     public int ClaimsRequiredToWin { get; }
+
+    // The powers the game was set up with; a power left out reads as a blank cell.
+    public IReadOnlyList<SymbolId> PowersInPlay { get; }
 }
 
 public sealed class SeatClaims
