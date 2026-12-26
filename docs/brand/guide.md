@@ -120,7 +120,7 @@ Units are canvas units on a 1080-unit-wide portrait reference.
 | Bounce badge | A tile beside an up arrow | Bounce badge | `art/power-bounce.svg` |
 | Spent badge | Same icon | Gray | — |
 | Unknown power | The power's initial | Gray | — |
-| Colour marks | Heart, triangle, square, star, sparkle | See [Game colours](#game-colours) |
+| Colour marks | Heart, triangle, square, star, sparkle | See [Game colours](#game-colours) | `art/mark-*.svg` |
 
 Every badge is a disc with an Ink rim. Each power icon is one small 2 × 2 tile (white, Ink edge, its four cells marked) plus one action. The icons replaced a curved arrow, a plus and a minus, which looked like the inspiring game's and clashed with the legal spot's "+". A new power's icon follows the same rule: one tile, one action, no "+".
 

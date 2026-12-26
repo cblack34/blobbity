@@ -36,14 +36,12 @@ internal static class PowerBadge
     // The rim's share of the badge's width on each side.
     private const float RimFraction = 0.07f;
 
-    private static Color FillOf(SymbolId power) => LookOf(power).Fill;
-
     // Draws the whole badge filling parent, which should be square. A spent one has a gray face.
     public static void Paint(RectTransform parent, SymbolId power, bool spent = false)
     {
         var rim = Ui.Image("Rim", parent, SplatPalette.Ink, Ui.Circle);
         Ui.Stretch(rim.rectTransform);
-        var face = Ui.Image("Face", rim.transform, spent ? SplatPalette.Gray : FillOf(power), Ui.Circle);
+        var face = Ui.Image("Face", rim.transform, spent ? SplatPalette.Gray : LookOf(power).Fill, Ui.Circle);
         Ui.Anchored(face.rectTransform, new Vector2(RimFraction, RimFraction), new Vector2(1f - RimFraction, 1f - RimFraction), Vector2.zero, Vector2.zero);
         PaintMark(face.rectTransform, power);
     }
