@@ -18,14 +18,16 @@ SPLAT = re.search(r' d="([^"]+)"', (here / "splat.svg").read_text()).group(1)
 # The blob construction from docs/brand/guide.md, in art/splat.svg's 148 x 141 units.
 EYES, EYE_Y, EYE_R, BALL, PUPIL, LOOK = (55.4, 92.6), 60, 21.85, 0.74, 0.37, (4.6, 5.75)
 
-# The o's slot is widened from its 586-unit advance so the blob's splashes clear the l and b; the blob is drawn this wide,
-# centred on the slot and on the o's x-height, matching the concept the maintainer picked (W2).
+# The o's slot is widened from its 586-unit advance so the blob sits between the l and b, its splashes just touching them
+# (in the one-colour version they merge); the blob is drawn this wide, centred on the slot and on the o's x-height, as in
+# the concept the maintainer picked (W2).
 SLOT, BLOB_WIDTH = 660, 980
 
 svg = subprocess.run(["hb-view", "--output-format=svg", "--font-size=1000", "--margin=0", str(FONT), "Blobbity"],
                      check=True, capture_output=True, text=True).stdout
 glyphs = dict(re.findall(r'<g id="(glyph-[\d-]+)">\s*<path d="([^"]+)"', svg))
 uses = [(g, float(x), float(y)) for g, x, y in re.findall(r'<use xlink:href="#(glyph-[\d-]+)" x="([\d.]+)" y="([\d.]+)"/>', svg)]
+assert len(uses) == 8, "hb-view no longer returns the eight letters of Blobbity one by one"
 o_glyph, o_x, baseline = uses[2]
 o_advance = uses[3][1] - o_x
 nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", glyphs[o_glyph])]

@@ -79,7 +79,7 @@ Colours were checked with the Machado (2009) simulation at full severity for deu
 
 | Role | Font | Weight | Sizes (units) | Used for |
 | --- | --- | --- | --- | --- |
-| Display | Baloo 2 | ExtraBold | 76 heading, 64–80 titles, 36 buttons | Headings ("Seat 2’s turn!"), the winner, button captions, the wordmark stand-in |
+| Display | Baloo 2 | ExtraBold | 76 heading, 64–80 titles, 36 buttons | Headings ("Seat 2’s turn!"), the winner, button captions |
 | Names | Baloo 2 | SemiBold | 36–40 | Seat names, setup labels |
 | Text | Atkinson Hyperlegible Next | Regular | 34 instruction, 28–30 notices and small text | Instructions, notices, labels, small text |
 
@@ -149,11 +149,11 @@ The wordmark is "Blobbity" in Baloo 2 ExtraBold, drawn as outlines, with the fir
 
 | Version | Use | Master | PNG |
 | --- | --- | --- | --- |
-| Full colour | Light grounds: Page, Paper, Sunny | `art/wordmark.svg` | `docs/brand/logo/blobbity-wordmark.png` |
-| Reversed | Dark grounds: white letters, teal blob | `art/wordmark-reversed.svg` | `docs/brand/logo/blobbity-wordmark-reversed.png` |
-| One colour | One-ink print, stamps, embroidery: all Ink, the blob's eyes cut out | `art/wordmark-mono.svg` | `docs/brand/logo/blobbity-wordmark-mono.png` |
+| Full colour | Light grounds: Page, Paper, Sunny | `art/wordmark.svg` | `docs/brand/logo/blobbity-wordmark.png` and `.svg` |
+| Reversed | Dark grounds: white letters, teal blob | `art/wordmark-reversed.svg` | `docs/brand/logo/blobbity-wordmark-reversed.png` and `.svg` |
+| One colour | One-ink print, stamps, embroidery: all Ink, the blob's eyes cut out | `art/wordmark-mono.svg` | `docs/brand/logo/blobbity-wordmark-mono.png` and `.svg` |
 
-The PNGs are 1600 px wide with a transparent ground. The setup screen's title is the full-colour version.
+The logo package in `docs/brand/logo/` is what to hand out: each version as SVG, plus a 1600 px PNG with a transparent ground. `export.sh` copies the SVGs there from `art/`. The setup screen's title is the full-colour version.
 
 - **Clear space:** keep a gap of at least half the wordmark's height on every side, free of other type, art and edges.
 - **Minimum size:** 120 px wide on screen, or 30 mm in print. Below that the blob's eyes merge, so use the app icon instead.
