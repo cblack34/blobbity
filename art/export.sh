@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rasterize the SVG sources in art/ into the PNG sprites the Unity player loads: white ones it tints, and legal-spot, tray-wave and the power icons with their colours baked in.
+# Rasterize the SVG sources in art/ into the PNG sprites the Unity player loads (white ones it tints, and legal-spot, tray-wave and the power icons with their colours baked in) and the app icons.
 # Needs rsvg-convert (brew install librsvg). Re-run after editing an SVG and commit both.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -26,6 +26,11 @@ rsvg-convert -w 128 -h 128 -o "$out/MarkStar.png" "$here/mark-star.svg"
 rsvg-convert -w 128 -h 128 -o "$out/MarkSparkle.png" "$here/mark-sparkle.svg"
 # The app icons, which Unity's player settings take from Assets/Art/Icons (not Resources); unity/Blobbity/Assets/Editor/AppIcons.cs applies them.
 # The store listing's 512 px icon is for Google Play's console, so it goes in docs/brand.
+# The icon art embeds splat.svg's path, so a changed splat must be pasted into it too.
+splat=$(sed -n 's/.* d="\([^"]*\)".*/\1/p' "$here/splat.svg")
+for f in app-icon.svg app-icon-foreground.svg; do
+  grep -qF "$splat" "$here/$f" || { echo "art/$f does not hold art/splat.svg's path; paste the new path into it." >&2; exit 1; }
+done
 icons="$here/../unity/Blobbity/Assets/Art/Icons"
 mkdir -p "$icons"
 rsvg-convert -w 1024 -h 1024 -o "$icons/AppIcon.png" "$here/app-icon.svg"

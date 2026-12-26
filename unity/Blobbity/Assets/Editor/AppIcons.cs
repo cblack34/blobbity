@@ -4,14 +4,14 @@ using UnityEditor.Build;
 using UnityEngine;
 
 // Sets the iOS and Android app icons from Assets/Art/Icons, which art/export.sh writes. Run it after an icon changes:
-// unity run unity/Blobbity -- -executeMethod AppIcons.Apply -quit
+// unity run unity/Blobbity -- -executeMethod AppIcons.Apply
 public static class AppIcons
 {
     private const string Folder = "Assets/Art/Icons/";
 
     public static void Apply()
     {
-        var icon = Load("AppIcon", opaque: true);
+        var icon = Load("AppIcon");
         var background = Load("AppIconBackground");
         var foreground = Load("AppIconForeground");
 
@@ -35,17 +35,11 @@ public static class AppIcons
         }
     }
 
-    // Apple wants the icon opaque, so that one imports with no alpha channel.
-    private static Texture2D Load(string name, bool opaque = false)
+    // AppIcon.png.meta imports the icon with no alpha, as Apple wants it opaque.
+    private static Texture2D Load(string name)
     {
         var path = Folder + name + ".png";
         AssetDatabase.ImportAsset(path);
-        if (opaque && AssetImporter.GetAtPath(path) is TextureImporter importer && importer.alphaSource != TextureImporterAlphaSource.None)
-        {
-            importer.alphaSource = TextureImporterAlphaSource.None;
-            importer.SaveAndReimport();
-        }
-
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path) ?? throw new InvalidOperationException("Missing " + path + ". Run art/export.sh first.");
     }
 }

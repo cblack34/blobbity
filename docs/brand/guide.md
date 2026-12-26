@@ -119,7 +119,7 @@ Every blob, in the game and on the icon, is built the same way. In `art/splat.sv
 | Eye | An Ink rim, a white ball 0.74 of the eye's radius, and an Ink pupil half the ball |
 | Pupil | Offset (4.6, 5.75) from the eye's centre, so the blob looks down and to the right |
 
-As fractions of a square slot's width, which `CritterPainter` uses: eye centres at x 0.374 and 0.626, 0.571 up from the bottom, radius 0.148.
+In the table, y runs down. As fractions of a square slot's width, which `CritterPainter` uses: eye centres at x 0.374 and 0.626, 0.571 up from the bottom, radius 0.148. The 0.571 allows for the 148 × 141 splat sitting centred in a square slot.
 
 ## Iconography
 
@@ -151,12 +151,12 @@ The app icon is the Blobbity blob in Seat 3 teal (`#2ec4b6`), close up, on Sunny
 
 | Use | Art | Export |
 | --- | --- | --- |
-| iOS and every Unity icon slot | `art/app-icon.svg`: square, opaque, no rounded corners | `Assets/Art/Icons/AppIcon.png`, 1024 × 1024, imported with no alpha |
-| Android adaptive foreground | `art/app-icon-foreground.svg`: the blob drawn 0.94 × 72/108 the size, so both eyes sit inside the 66 dp safe zone | `Assets/Art/Icons/AppIconForeground.png`, 432 × 432 |
+| Every iOS slot, and Android's round and legacy slots | `art/app-icon.svg`: square, opaque, no rounded corners | `Assets/Art/Icons/AppIcon.png`, 1024 × 1024, imported with no alpha |
+| Android adaptive foreground | `art/app-icon-foreground.svg`: the blob drawn 0.94 × 72/108 the size; 72/108 frames it like iOS, and 0.94 keeps the eyes' outer edge about 26 dp from centre, inside the 66 dp safe zone | `Assets/Art/Icons/AppIconForeground.png`, 432 × 432 |
 | Android adaptive background | `art/app-icon-background.svg`: flat Sunny | `Assets/Art/Icons/AppIconBackground.png`, 432 × 432 |
 | Google Play listing | `art/app-icon.svg` | `docs/brand/play-store-icon.png`, 512 × 512 |
 
-To change the icon, edit the SVGs, run `art/export.sh`, then `unity run unity/Blobbity -- -executeMethod AppIcons.Apply` with the Editor closed. The Unity version in use (6000.3) has no slot for Android 13's themed monochrome layer, so there is none yet.
+To change the icon, edit the SVGs, run `art/export.sh`, then `unity run unity/Blobbity -- -executeMethod AppIcons.Apply` with the Editor closed. The icon SVGs embed `art/splat.svg`'s path, and `export.sh` stops if the two differ. Not set yet: the desktop build's icon, and Android 13's themed monochrome layer, which the Unity version in use (6000.3) has no slot for.
 
 ## Voice
 
