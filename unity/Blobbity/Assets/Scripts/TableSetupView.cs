@@ -45,9 +45,9 @@ internal sealed class TableSetupView
         var face = Ui.ToyFace(panel);
 
         var top = PaddingUnits;
-        var title = Ui.Label("Title", face, 80, SplatPalette.Ink, TextAnchor.MiddleCenter, FontWeight.ExtraBold);
+        var title = Ui.Image("Title", face, Color.white, Ui.Wordmark);
+        title.preserveAspect = true;
         Band(title.rectTransform, 0.05f, 0.95f, top, TitleUnits);
-        title.text = Lang.Get("setup.title");
         top += TitleUnits + SectionGapUnits;
         PaintSeatCount(face, top);
         top += ChoiceRowUnits + SectionGapUnits;

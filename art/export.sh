@@ -37,3 +37,11 @@ rsvg-convert -w 1024 -h 1024 -o "$icons/AppIcon.png" "$here/app-icon.svg"
 rsvg-convert -w 432 -h 432 -o "$icons/AppIconBackground.png" "$here/app-icon-background.svg"
 rsvg-convert -w 432 -h 432 -o "$icons/AppIconForeground.png" "$here/app-icon-foreground.svg"
 rsvg-convert -w 512 -h 512 -o "$here/../docs/brand/play-store-icon.png" "$here/app-icon.svg"
+# The wordmark: a sprite for the setup screen's title, and the logo package's transparent PNGs. art/wordmark.py builds the SVGs.
+rsvg-convert -h 256 -o "$out/Wordmark.png" "$here/wordmark.svg"
+logo="$here/../docs/brand/logo"
+mkdir -p "$logo"
+for v in wordmark wordmark-mono wordmark-reversed; do
+  rsvg-convert -w 1600 -o "$logo/blobbity-$v.png" "$here/$v.svg"
+  cp "$here/$v.svg" "$logo/blobbity-$v.svg"
+done

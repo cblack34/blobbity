@@ -92,9 +92,9 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
 .phone img{{width:100%;display:block}} ul{{margin:6px 0 0 18px;padding:0;font-size:16px;line-height:1.45}}
 </style></head><body>
 <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:30px">
- <div><div class="tag">Brand board · built from guide.md</div><h1>Blobbity</h1>
+ <div><div class="tag">Brand board · built from guide.md</div><h1><img src="../../art/wordmark.svg" alt="Blobbity" style="height:110px;display:block"></h1>
  <div style="font:600 24px A;margin-top:10px">A tile game for 2–4 players on one phone: splat the board, claim your secret blobbities.</div></div>
- <div style="display:flex;gap:18px;align-items:center"><div class="note" style="max-width:360px">The wordmark and logo lockups come with #81. Until then the name is set in Baloo 2 ExtraBold.</div>
+ <div style="display:flex;gap:18px;align-items:center"><div class="note" style="max-width:360px">The wordmark replaces the first "o" with the blob. Keep half its height clear on every side; never set it under 120 px wide.</div>
  <div style="text-align:center;font-size:13px"><img src="../../art/app-icon.svg" alt="App icon: the teal Blobbity blob on Sunny" style="width:110px;border-radius:25px;border:4px solid {INK};box-shadow:6px 6px 0 {INK}"><br>App icon</div></div>
 </div>
 <div class="grid" style="grid-template-columns:1fr 360px">
