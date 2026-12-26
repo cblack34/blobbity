@@ -61,7 +61,7 @@ def swatch(name):
 
 
 def badge(name, power):
-    return f'<div class="badge" style="background:{COL[name][0]}"><img src="../../art/power-{power}.svg"></div>'
+    return f'<div class="badge" style="background:{COL[name][0]}"><img src="../../art/power-{power}.svg" alt="{power.capitalize()} power"></div>'
 
 
 wild = splat(None, "sparkle", None, 96)
