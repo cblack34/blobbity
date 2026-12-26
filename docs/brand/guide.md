@@ -122,7 +122,7 @@ Units are canvas units on a 1080-unit-wide portrait reference.
 | Unknown power | The power's initial | Gray | — |
 | Colour marks | Heart, triangle, square, star, sparkle | See [Game colours](#game-colours) | `art/mark-*.svg` |
 
-Every badge is a disc with an Ink rim. Each power icon is one small 2 × 2 tile (white, Ink edge, its four cells marked) plus one action. The icons replaced a curved arrow, a plus and a minus, which looked like the inspiring game's and clashed with the legal spot's "+". A new power's icon follows the same rule: one tile, one action, no "+".
+Every badge is a disc with an Ink rim. Each power icon shows one action done to small 2 × 2 tiles (white, Ink edge, their four cells marked): the tile the power acts on, plus, for stack, the drawn tile laid on top of it. The icons replaced a curved arrow, a plus and a minus, which looked like the inspiring game's and clashed with the legal spot's "+". A new power's icon follows the same rule: the tiles it acts on, one action, no "+".
 
 ## Do and don't
 
