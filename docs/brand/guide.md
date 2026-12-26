@@ -161,5 +161,5 @@ All art is drawn for this project in `art/`.
 1. Draw or edit the SVG in `art/`.
 2. Run `art/export.sh` (needs `rsvg-convert`) to write the PNG sprites into `unity/Blobbity/Assets/Art/Resources/`.
 3. Commit the SVG and the PNGs together.
-4. For a new font weight, run `art/fonts/instance.py`.
+4. `art/fonts/instance.py` cuts the fixed Baloo 2 weights the player loads: Regular, SemiBold and ExtraBold. For another Baloo 2 weight, add it to the script's weight list, then run it. A different font, such as Atkinson Hyperlegible Next, needs its own step in the script before the player can load it.
 5. After a colour change, update this guide, `SplatPalette.cs` and the board, then run `python3 docs/brand/build-board.py` and `python3 docs/brand/check.py`.
