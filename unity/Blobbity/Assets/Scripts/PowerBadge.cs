@@ -6,7 +6,7 @@ using Blobbity.Rules;
 using UnityEngine;
 
 // A power's badge, on a tile cell: a coloured disc with an ink rim and the power's mark in ink
-// (rotate yellow with its arrow, stack blue with +, bounce pink with -).
+// (rotate yellow with its arrow, stack blue with +, bounce lilac with -).
 internal static class PowerBadge
 {
     private enum Mark

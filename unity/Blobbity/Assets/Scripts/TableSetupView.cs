@@ -95,7 +95,7 @@ internal sealed class TableSetupView
         first.onClick.AddListener(() => ReplaceDraft(_draft.SeatCount, CopyFlags(_draft), i));
     }
 
-    // A chosen option is solid ink with a white caption, an unchosen one white; Start is green so it reads as the way forward.
+    // A chosen option is solid ink with a white caption, an unchosen one white.
     private static Button Choice(string name, Transform face, string caption, bool chosen)
     {
         var button = Ui.Button(name, face, caption, chosen ? SplatPalette.Ink : SplatPalette.Paper);

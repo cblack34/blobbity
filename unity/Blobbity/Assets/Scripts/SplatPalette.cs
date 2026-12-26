@@ -34,7 +34,7 @@ public static class SplatPalette
     public static readonly Color TargetRing = Hex("4c3ccf");
     public static readonly Color Overlay = new Color(0.11f, 0.11f, 0.11f, 0.78f);
 
-    // Buttons and badges: the power badges on tiles, the strip's Bounce, and Start, the way forward.
+    // Buttons and badges, one job each: Sunny is the rotate power (and, by choice, the hand-off Confirm and the recap banner); Go is the way forward.
     public static readonly Color Sunny = Hex("ffd166");
     public static readonly Color Go = Hex("8fe3a0");
     public static readonly Color RotateBadge = Sunny;
