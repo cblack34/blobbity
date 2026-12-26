@@ -69,7 +69,7 @@ Known limit: Seat 1 and Seat 2 nearly merge for red-green colour blindness (deut
 | Bounce badge | `#d0bfff` | `BounceBadge` | The bounce power: its badge and the Bounce button |
 | Target ring | `#4c3ccf` | `TargetRing` | A board tile a power can act on |
 
-**Exceptions to one colour, one job,** chosen on 2026-12-25: Sunny also fills the hand-off cover's Confirm button and the recap banner.
+**Exceptions to one colour, one job,** chosen on 2026-12-25: Sunny also fills the hand-off cover's Confirm button and the recap banner. On 2026-12-26 it also became the app icon's background, which is not part of the game screen.
 
 ### Colour-blind check
 
@@ -108,8 +108,18 @@ Units are canvas units on a 1080-unit-wide portrait reference.
 
 - The players are the Blobbity blobs: the project's splat with two googly eyes.
 - A critter takes its seat colour, never a game colour, and never carries a mark.
-- The app icon is a critter's face.
+- The app icon is a critter's face. See [Logo and app icon](#logo-and-app-icon).
 - Critters are original art built from `art/splat.svg`.
+
+Every blob, in the game and on the icon, is built the same way. In `art/splat.svg`'s 148 × 141 units:
+
+| Part | Rule |
+| --- | --- |
+| Eyes | Centres at (55.4, 60) and (92.6, 60), radius 21.85 |
+| Eye | An Ink rim, a white ball 0.74 of the eye's radius, and an Ink pupil half the ball |
+| Pupil | Offset (4.6, 5.75) from the eye's centre, so the blob looks down and to the right |
+
+In the table, y runs down. As fractions of a square slot's width, which `CritterPainter` uses: eye centres at x 0.374 and 0.626, 0.571 up from the bottom, radius 0.148. The 0.571 allows for the 148 × 141 splat sitting centred in a square slot.
 
 ## Iconography
 
@@ -135,7 +145,18 @@ Every badge is a disc with an Ink rim. Each power icon shows one action done to 
 
 ## Logo and app icon
 
-The wordmark, logo lockups and app icons are #81. Until they exist, the name is set in Baloo 2 ExtraBold.
+The wordmark and logo lockups are #81. Until they exist, the name is set in Baloo 2 ExtraBold.
+
+The app icon is the Blobbity blob in Seat 3 teal (`#2ec4b6`), close up, on Sunny. It was chosen on 2026-12-26. Teal is rare among casual and board game icons, which lean yellow and orange. It is gender-neutral, and it stays apart from Seat 1 and Seat 2 for colour-blind players.
+
+| Use | Art | Export |
+| --- | --- | --- |
+| Every iOS slot, and Android's round and legacy slots | `art/app-icon.svg`: square, opaque, no rounded corners | `Assets/Art/Icons/AppIcon.png`, 1024 × 1024, imported with no alpha |
+| Android adaptive foreground | `art/app-icon-foreground.svg`: the blob drawn 0.94 × 72/108 the size; 72/108 frames it like iOS, and 0.94 keeps the eyes' outer edge about 26 dp from centre, inside the 66 dp safe zone | `Assets/Art/Icons/AppIconForeground.png`, 432 × 432 |
+| Android adaptive background | `art/app-icon-background.svg`: flat Sunny | `Assets/Art/Icons/AppIconBackground.png`, 432 × 432 |
+| Google Play listing | `art/app-icon.svg` | `docs/brand/play-store-icon.png`, 512 × 512 |
+
+To change the icon, edit the SVGs, run `art/export.sh`, then `unity run unity/Blobbity -- -executeMethod AppIcons.Apply` with the Editor closed. The icon SVGs embed `art/splat.svg`'s path, and `export.sh` stops if the two differ. Not set yet: the desktop build's icon, and Android 13's themed monochrome layer, which the Unity version in use (6000.3) has no slot for.
 
 ## Voice
 

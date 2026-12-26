@@ -48,8 +48,10 @@ def splat(fill, mark, deep, size, turn=0):
 
 
 def critter(colour, size):
-    eyes = "".join(f'<circle cx="{x}" cy="60" r="19" fill="{INK}"/><circle cx="{x}" cy="60" r="14" fill="{PAPER}"/>'
-                   f'<circle cx="{x + 4}" cy="65" r="7" fill="{INK}"/>' for x in (56, 92))
+    """A seat's blob, built as the guide's Mascots table says: eyes at (55.4, 60) and (92.6, 60), radius 21.85,
+    a white ball 0.74 of it, and a pupil half the ball, offset (4.6, 5.75)."""
+    eyes = "".join(f'<circle cx="{x}" cy="60" r="21.85" fill="{INK}"/><circle cx="{x}" cy="60" r="16.17" fill="{PAPER}"/>'
+                   f'<circle cx="{x + 4.6}" cy="65.75" r="8.08" fill="{INK}"/>' for x in (55.4, 92.6))
     return f'<svg viewBox="-4 -4 156 149" width="{size}" height="{size * 149 / 156:.0f}"><path d="{SPLAT}" fill="{colour}"/>{eyes}</svg>'
 
 
@@ -92,7 +94,8 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
 <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:30px">
  <div><div class="tag">Brand board · built from guide.md</div><h1>Blobbity</h1>
  <div style="font:600 24px A;margin-top:10px">A tile game for 2–4 players on one phone: splat the board, claim your secret blobbities.</div></div>
- <div class="note" style="max-width:420px">The wordmark, logo lockups and app icon come with #81. Until then the name is set in Baloo 2 ExtraBold.</div>
+ <div style="display:flex;gap:18px;align-items:center"><div class="note" style="max-width:360px">The wordmark and logo lockups come with #81. Until then the name is set in Baloo 2 ExtraBold.</div>
+ <div style="text-align:center;font-size:13px"><img src="../../art/app-icon.svg" alt="App icon: the teal Blobbity blob on Sunny" style="width:110px;border-radius:25px;border:4px solid {INK};box-shadow:6px 6px 0 {INK}"><br>App icon</div></div>
 </div>
 <div class="grid" style="grid-template-columns:1fr 360px">
 <div class="grid">
