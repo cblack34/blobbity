@@ -14,14 +14,14 @@ internal static class OtherAudio
     private static extern int BlobbityOtherAudioPlaying();
 
     // True while another app's non-mixable audio plays. It does not hear the game's own mixable audio, so it can be asked at any time.
-    public static bool? IsPlaying(bool ourMusicSounding) => BlobbityOtherAudioPlaying() != 0;
+    public static bool? IsPlaying(bool ourAudioSounding) => BlobbityOtherAudioPlaying() != 0;
 #elif UNITY_ANDROID && !UNITY_EDITOR
     private static AndroidJavaObject _audioManager;
 
-    // AudioManager.isMusicActive counts the game's own music too, so it can only be asked while that is silent; null when it cannot be told.
-    public static bool? IsPlaying(bool ourMusicSounding)
+    // AudioManager.isMusicActive counts the game's own music and sound effects too, so it can only be asked while both are silent; null when it cannot be told.
+    public static bool? IsPlaying(bool ourAudioSounding)
     {
-        if (ourMusicSounding)
+        if (ourAudioSounding)
         {
             return null;
         }
@@ -44,7 +44,7 @@ internal static class OtherAudio
         }
     }
 #else
-    public static bool? IsPlaying(bool ourMusicSounding) => false;
+    public static bool? IsPlaying(bool ourAudioSounding) => false;
 #endif
 }
 }

@@ -37,6 +37,9 @@ internal sealed class RecapPlayer
     // Raised with each item's caption as it starts, so the heading can say what is playing.
     public event Action<string> ItemStarted;
 
+    // Raised with the recap's items and the index of the one that starts; a splash has no item.
+    public event Action<IReadOnlyList<RecapItem>, int> RecapItemStarted;
+
     // Tests set this so a recap is over the moment it starts and nothing is drawn, as if every item had been skipped before it was seen.
     // Finished then fires inside the render that carried the recap, so the acknowledge re-renders from within it.
     internal bool PlaysInstantly { get; set; }
@@ -72,7 +75,7 @@ internal sealed class RecapPlayer
         }
 
         var shown = snapshot.Recap;
-        Start(new Reel(shown.Count, index => Begin(snapshot, index), index => RecapSummary.Caption(shown[index]), () => Finished?.Invoke(shown)));
+        Start(new Reel(shown.Count, index => Begin(snapshot, index), index => RecapSummary.Caption(shown[index]), () => Finished?.Invoke(shown), index => RecapItemStarted?.Invoke(shown, index)));
     }
 
     // One splash per spot, for the drawn tile's powers. Nothing plays if something already does.
@@ -83,7 +86,7 @@ internal sealed class RecapPlayer
             return;
         }
 
-        Start(new Reel(spots.Count, index => BeginSplash(spots[index]), index => SplashAnimation.Caption(spots[index].Power), () => SplashesFinished?.Invoke()));
+        Start(new Reel(spots.Count, index => BeginSplash(spots[index]), index => SplashAnimation.Caption(spots[index].Power), () => SplashesFinished?.Invoke(), _ => { }));
     }
 
     public void Tick(float unscaledSeconds)
@@ -162,6 +165,7 @@ internal sealed class RecapPlayer
 
         Draw(0f);
         ItemStarted?.Invoke(_reel.Caption(index));
+        _reel.Started(index);
     }
 
     private void Draw(float progress)
@@ -187,12 +191,13 @@ internal sealed class RecapPlayer
     // What is playing: how many items, how each is drawn and captioned, and what happens once the last one ends.
     private sealed class Reel
     {
-        public Reel(int count, Func<int, RecapStep> begin, Func<int, string> caption, Action done)
+        public Reel(int count, Func<int, RecapStep> begin, Func<int, string> caption, Action done, Action<int> started)
         {
             Count = count;
             Begin = begin;
             Caption = caption;
             Done = done;
+            Started = started;
         }
 
         public int Count { get; }
@@ -202,6 +207,8 @@ internal sealed class RecapPlayer
         public Func<int, string> Caption { get; }
 
         public Action Done { get; }
+
+        public Action<int> Started { get; }
     }
 }
 }

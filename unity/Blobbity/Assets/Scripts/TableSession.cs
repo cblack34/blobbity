@@ -27,8 +27,14 @@ public sealed class TableSession : MonoBehaviour
     // A snapshot was drawn after the game moved on.
     public event Action<TableSnapshot> SnapshotRendered;
 
+    // The drawn tile's quarter-turns changed, by the table's own acceptance.
+    public event Action QuarterTurnsChanged;
+
     // The setup screen was shown after a game.
     public event Action SetupShown;
+
+    // An item of a recap began to play: the recap's items and the index of the one on screen.
+    public event Action<IReadOnlyList<RecapItem>, int> RecapItemStarted;
 
     public bool IsStarted => _table != null && _table.IsStarted;
 
@@ -51,6 +57,7 @@ public sealed class TableSession : MonoBehaviour
         play.NewSetupRequested += NewSetup;
         play.QuitRequested += NewSetup;
         play.RecapFinished += FinishRecap;
+        _view.Recap.RecapItemStarted += (items, index) => RecapItemStarted?.Invoke(items, index);
         _view.SetupView.Started += Begin;
         _view.SetupView.TutorialRequested += BeginTutorial;
     }
@@ -117,7 +124,15 @@ public sealed class TableSession : MonoBehaviour
 
     public void ConfirmIncomingSeat() => Commit(() => _table.Confirm());
 
-    public void SetQuarterTurns(int quarterTurns) => Forward(() => _table.SetQuarterTurns(quarterTurns));
+    public void SetQuarterTurns(int quarterTurns) => Forward(() =>
+    {
+        var before = _table.Snapshot.QuarterTurns;
+        _table.SetQuarterTurns(quarterTurns);
+        if (_table.Snapshot.QuarterTurns != before)
+        {
+            QuarterTurnsChanged?.Invoke();
+        }
+    });
 
     private void Adopt(TableStart start, Table table, bool teaching = false)
     {

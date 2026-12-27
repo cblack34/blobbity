@@ -1,0 +1,118 @@
+namespace Blobbity.Player
+{
+
+using System;
+using System.Collections.Generic;
+using Blobbity.App;
+using UnityEngine;
+
+// Plays a short sound for what the table shows. A recap item sounds as it starts playing, and the acting player's own move is replayed in their
+// recap too, so every move sounds here once and nowhere else. The drawn tile's spin sounds the moment the table takes it. A sound goes only with
+// something on screen: no power splash, reshuffle or menu has one.
+[RequireComponent(typeof(TableSession))]
+public sealed class SfxPlayer : MonoBehaviour
+{
+    private const string Folder = "Sfx/";
+    private const int Voices = 4;
+
+    // Every sound this plays, by file name under Resources/Sfx.
+    internal static readonly string[] Names = { "place", "rotate", "stack", "bounce", "rotate-power", "claim", "win" };
+
+    private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+    private AudioSource[] _voices;
+    private int _nextVoice;
+    private MusicPlayer _music;
+
+    // Raised with the sound's file name each time one sounds.
+    internal event Action<string> Played;
+
+    // The sound for an item of a recap, null for none. A run of claims sounds once, at its first, and none when the run ends in the win.
+    internal static string NameFor(IReadOnlyList<RecapItem> items, int index)
+    {
+        switch (items[index])
+        {
+            case RecapPlaced placed:
+                return placed.Covered ? "stack" : "place";
+            case RecapRotated:
+                return "rotate-power";
+            case RecapBounced:
+                return "bounce";
+            case RecapClaimed:
+                return StartsAClaimingRun(items, index) && !RunEndsInWin(items, index) ? "claim" : null;
+            case RecapWon:
+                return "win";
+            default:
+                return null;
+        }
+    }
+
+    private static bool StartsAClaimingRun(IReadOnlyList<RecapItem> items, int index) => index == 0 || items[index - 1] is not RecapClaimed;
+
+    private static bool RunEndsInWin(IReadOnlyList<RecapItem> items, int index)
+    {
+        var end = index;
+        while (end < items.Count && items[end] is RecapClaimed)
+        {
+            end++;
+        }
+
+        return end < items.Count && items[end] is RecapWon;
+    }
+
+    private void Awake()
+    {
+        _voices = new AudioSource[Voices];
+        for (var i = 0; i < _voices.Length; i++)
+        {
+            _voices[i] = gameObject.AddComponent<AudioSource>();
+            _voices[i].playOnAwake = false;
+            _voices[i].loop = false;
+            _voices[i].spatialBlend = 0f;
+        }
+
+        // Loaded up front, so a missing file shows at once and the first play does not stall.
+        foreach (var name in Names)
+        {
+            var clip = Resources.Load<AudioClip>(Folder + name);
+            if (clip == null)
+            {
+                Debug.LogError("Missing sound effect Resources/" + Folder + name + ".ogg.");
+                continue;
+            }
+
+            _clips[name] = clip;
+        }
+
+        var session = GetComponent<TableSession>();
+        session.QuarterTurnsChanged += () => Play("rotate");
+        session.RecapItemStarted += (items, index) => Play(NameFor(items, index));
+    }
+
+    private void Play(string name)
+    {
+        var level = SoundSettings.SfxLevel;
+        if (name == null || level <= 0f || !_clips.TryGetValue(name, out var clip))
+        {
+            return;
+        }
+
+        var voice = _voices[_nextVoice];
+        _nextVoice = (_nextVoice + 1) % _voices.Length;
+        voice.clip = clip;
+        voice.volume = level;
+        voice.Play();
+        // Looked up when first needed, so the music may be added after the sound effects.
+        if (_music == null)
+        {
+            _music = GetComponent<MusicPlayer>();
+        }
+
+        if (_music != null)
+        {
+            _music.SfxStarted(clip.length);
+        }
+
+        Played?.Invoke(name);
+    }
+}
+}

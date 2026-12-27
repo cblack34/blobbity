@@ -28,6 +28,9 @@ public abstract class TableSessionFixture
     private InputSettings _temporarySettings;
     private InputDevice _device;
 
+    [SetUp]
+    public void ResetSound() => SoundSettings.Reset();
+
     [TearDown]
     public void TearDown()
     {
@@ -36,6 +39,8 @@ public abstract class TableSessionFixture
         {
             Object.DestroyImmediate(_root);
         }
+
+        SoundSettings.Reset();
     }
 
     // The view alone, with no session: a test that renders snapshots into it by hand, to change the game under a preview without the view's Place.
@@ -61,7 +66,13 @@ public abstract class TableSessionFixture
         _root = new GameObject("Table");
         var table = _root.AddComponent<TableSession>();
         _root.GetComponent<TableView>().Recap.PlaysInstantly = RecapsPlayInstantly;
+        TableCreated(_root);
         return table;
+    }
+
+    // A test's chance to add what listens to the session, before any game starts.
+    protected virtual void TableCreated(GameObject root)
+    {
     }
 
 
