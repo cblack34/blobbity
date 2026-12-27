@@ -69,7 +69,7 @@ Assumptions, labeled as such:
 
 - A stacked tile's cells replace the covered tile's cells for matching.
 - "Completely surrounded" means all four orthogonal neighbors are occupied, counting only tiles on the board.
-- The first seat is an explicit start input. Rules do not compute youngest. With an AI seat, the human chooses.
+- The first seat is an explicit start input. Rules do not compute youngest. The player's setup always starts seat 1; players choose who goes first by where they sit.
 - An accepted power use stays applied when a later use or the placement is rejected; the seat chooses again.
 
 The base deck is [`census.md`](census.md). A fixture may use a smaller deck if it names that deck. A claim that the shipped deck matches the physical box uses the census definition.

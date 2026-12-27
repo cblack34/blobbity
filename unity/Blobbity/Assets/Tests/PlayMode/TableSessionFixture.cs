@@ -248,7 +248,7 @@ public abstract class TableSessionFixture
         }
     }
 
-    protected void AssertSetupShows(int seats, bool[] ai, int firstSeat)
+    protected void AssertSetupShows(int seats, bool[] ai)
     {
         Assert.That(LiveButton("Start"), Is.Not.Null, "setup is on screen");
         Assert.That(ButtonFace("Seats" + seats), Is.EqualTo(SplatPalette.Ink));
@@ -257,8 +257,9 @@ public abstract class TableSessionFixture
         for (var i = 0; i < seats; i++)
         {
             Assert.That(ButtonFace((ai[i] ? "Ai" : "Human") + i), Is.EqualTo(SplatPalette.Ink), "seat " + i);
-            Assert.That(ButtonFace("First" + i), Is.EqualTo(i == firstSeat ? SplatPalette.Ink : SplatPalette.Paper), "first " + i);
         }
+
+        Assert.That(FindButton("First0"), Is.Null, "seat 1 always goes first, so setup offers no choice");
     }
 
     protected string[] HighlightedSeats() =>

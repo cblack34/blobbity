@@ -22,7 +22,7 @@ Of the non-scoring symbols passed at setup, those that are rotate, stack, or bou
 1. Deal two blobbities from the front of the blobbity deck to each seat, in the seat order given to setup.
 2. Place the front match tile at the origin of the board, in the orientation it has in the deck.
 
-A game has two, three, or four seats. Who is first: the physical rule is the youngest seat. The session takes the first seat as an explicit start input: the humans agree on it, and with an AI seat the human chooses. Rules never compute it. That choice is an assumption recorded in the brief. A starting tile is not a placement, so no claim resolves at setup, even when its cells already show a pattern.
+A game has two, three, or four seats. Who is first: the physical rule is the youngest seat. The session takes the first seat as an explicit start input. The player's setup always starts seat 1, so players pick who goes first by where they sit, and Play again moves the first seat on. Rules never compute it. That choice is an assumption recorded in the brief. A starting tile is not a placement, so no claim resolves at setup, even when its cells already show a pattern.
 
 ## Turn
 
