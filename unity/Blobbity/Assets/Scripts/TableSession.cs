@@ -29,14 +29,15 @@ public sealed class TableSession : MonoBehaviour
             _view = gameObject.AddComponent<TableView>();
         }
 
-        _view.PlaceRequested += Place;
-        _view.Confirmed += ConfirmIncomingSeat;
-        _view.QuarterTurnsSelected += SetQuarterTurns;
-        _view.PowerRequested += Submit;
-        _view.Started += Begin;
-        _view.PlayAgainRequested += PlayAgain;
-        _view.NewSetupRequested += NewSetup;
-        _view.RecapFinished += FinishRecap;
+        var play = _view.PlayView;
+        play.PlaceRequested += Place;
+        play.Confirmed += ConfirmIncomingSeat;
+        play.QuarterTurnsSelected += SetQuarterTurns;
+        play.PowerRequested += Submit;
+        play.PlayAgainRequested += PlayAgain;
+        play.NewSetupRequested += NewSetup;
+        play.RecapFinished += FinishRecap;
+        _view.SetupView.Started += Begin;
     }
 
     // The shuffle seed is drawn here, at the edge, so the App table stays deterministic.
