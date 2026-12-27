@@ -459,7 +459,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
     {
         BeginFinishedGame(new TableStart(2, new[] { false, false }, 0, false));
         TableStart started = null;
-        _root.GetComponent<TableView>().Started += draft => started ??= draft;
+        _root.GetComponent<TableView>().SetupView.Started += draft => started ??= draft;
 
         LiveButton("NewSetup").onClick.Invoke();
         LiveButton("Start").onClick.Invoke();

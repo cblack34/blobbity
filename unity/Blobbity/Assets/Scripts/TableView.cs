@@ -1,15 +1,14 @@
 namespace Blobbity.Player
 {
 
-using System;
-using System.Collections.Generic;
 using Blobbity.App;
-using Blobbity.Rules;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
+// Runs before TableSession (-100), which subscribes to the screens this builds in Awake.
+[DefaultExecutionOrder(-200)]
 public sealed class TableView : MonoBehaviour
 {
     private RectTransform _root;
@@ -26,16 +25,11 @@ public sealed class TableView : MonoBehaviour
     private TableSnapshot _rendered;
     private string _summary;
 
-    public event Action<int, int> PlaceRequested;
-    public event Action Confirmed;
-    public event Action<int> QuarterTurnsSelected;
-    public event Action<GameAction> PowerRequested;
-    public event Action<TableStart> Started;
-    public event Action PlayAgainRequested;
-    public event Action NewSetupRequested;
+    // The two screens, whose input events the session listens to. They are built in Awake, which runs before TableSession's
+    // whether the session adds this component or finds it already there.
+    internal TablePlayView PlayView => _playView;
 
-    // Raised with the items a finished recap showed; the session acknowledges them.
-    public event Action<IReadOnlyList<RecapItem>> RecapFinished;
+    internal TableSetupView SetupView => _setupView;
 
     internal RecapPlayer Recap => _playView.Recap;
 
@@ -124,14 +118,6 @@ public sealed class TableView : MonoBehaviour
         Ui.Stretch(_setup);
         _playView = new TablePlayView(_play);
         _setupView = new TableSetupView(_setup);
-        _playView.PlaceRequested += (tileX, tileY) => PlaceRequested?.Invoke(tileX, tileY);
-        _playView.Confirmed += () => Confirmed?.Invoke();
-        _playView.QuarterTurnsSelected += turns => QuarterTurnsSelected?.Invoke(turns);
-        _playView.PowerRequested += action => PowerRequested?.Invoke(action);
-        _playView.PlayAgainRequested += () => PlayAgainRequested?.Invoke();
-        _playView.NewSetupRequested += () => NewSetupRequested?.Invoke();
-        _playView.RecapFinished += shown => RecapFinished?.Invoke(shown);
-        _setupView.Started += draft => Started?.Invoke(draft);
         _play.gameObject.SetActive(false);
     }
 
