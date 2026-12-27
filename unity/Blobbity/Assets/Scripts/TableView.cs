@@ -7,6 +7,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
+// Runs before TableSession (-100), which subscribes to the screens this builds in Awake.
+[DefaultExecutionOrder(-200)]
 public sealed class TableView : MonoBehaviour
 {
     private RectTransform _root;
@@ -23,8 +25,8 @@ public sealed class TableView : MonoBehaviour
     private TableSnapshot _rendered;
     private string _summary;
 
-    // The two screens, whose input events the session listens to. They are built in Awake, and TableSession adds this component
-    // from its own Awake, so they exist before it subscribes.
+    // The two screens, whose input events the session listens to. They are built in Awake, which runs before TableSession's
+    // whether the session adds this component or finds it already there.
     internal TablePlayView PlayView => _playView;
 
     internal TableSetupView SetupView => _setupView;
