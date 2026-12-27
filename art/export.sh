@@ -45,3 +45,5 @@ for v in wordmark wordmark-mono wordmark-reversed; do
   rsvg-convert -w 1600 -o "$logo/blobbity-$v.png" "$here/$v.svg"
   cp "$here/$v.svg" "$logo/blobbity-$v.svg"
 done
+# The mascot sheet, which art/mascot.py builds.
+rsvg-convert -w 2240 -o "$here/../docs/brand/mascot-sheet.png" "$here/mascot-sheet.svg"

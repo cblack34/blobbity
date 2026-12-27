@@ -121,6 +121,28 @@ Every blob, in the game and on the icon, is built the same way. In `art/splat.sv
 
 In the table, y runs down. As fractions of a square slot's width, which `CritterPainter` uses: eye centres at x 0.374 and 0.626, 0.571 up from the bottom, radius 0.148. The 0.571 allows for the 148 × 141 splat sitting centred in a square slot.
 
+### Expressions and views
+
+The mascot sheet ([`mascot-sheet.png`](mascot-sheet.png), built by `art/mascot.py`) shows the blob's nine expressions and its three views, in Seat 3 teal. They are reference art: nothing in the game uses them yet, and the in-game critters keep the happy face with no mouth.
+
+| Expression | Eyes | Mouth |
+| --- | --- | --- |
+| Happy | As built | A smile |
+| Excited | 1.08 times the size, looking up | An open grin |
+| Surprised | 1.12 times the size, small centred pupils | A small "o" |
+| Joyful | Closed, as upturned arcs | An open grin |
+| Sleepy | Lids level, halfway down | A small round mouth |
+| Sad | Lids rising toward the middle | A frown |
+| Determined | Lids falling toward the middle | A flat line |
+| Cheeky | Looking to the side | A one-sided smirk |
+| Wink | One eye closed as a downturned arc | A smile |
+
+- **Lids** are the body colour, clipped to the white of the eye, with an Ink edge.
+- **Mouths** sit 92 units down the splat, centred under the eyes.
+- **The splat's edge** is never redrawn: every blob is `art/splat.svg` unchanged.
+- **¾ views:** the body is 0.86 as wide, both eyes slide toward the near side, and the far eye is 0.86 the size.
+- **Plush:** not designed yet. Generated outlines lost the splat's character, so a plush would be designed with a toy maker.
+
 ## Iconography
 
 | Icon | Shape | Fill | Art |
