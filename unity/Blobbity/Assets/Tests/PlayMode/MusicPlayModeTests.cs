@@ -1,0 +1,195 @@
+namespace Blobbity.Player.Tests
+{
+
+using System.Collections;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Blobbity.App;
+using Blobbity.Player;
+using Blobbity.Rules;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+// The background music: which layers a snapshot calls for, how the playlist is read, and that a game starts its tracks.
+public class MusicPlayModeTests : TableSessionFixture
+{
+    private static readonly SeatId SeatOne = new SeatId("seat-1");
+
+    [Test]
+    public void TheBedAlwaysPlays_ThePulseJoinsAfterTheFirstClaim_TheSparkleWhenASeatIsOneClaimFromWinning()
+    {
+        AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 0, 0), bed: true, pulse: false, sparkle: false);
+        AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 0, 1), bed: true, pulse: true, sparkle: false);
+        AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 2, 0), bed: true, pulse: true, sparkle: false);
+        AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 0, 3), bed: true, pulse: true, sparkle: true);
+    }
+
+    [Test]
+    public void TheHandOff_DipsTheBedAloneEvenLateInTheGame()
+    {
+        var mix = MusicMix.For(Snapshot(TableStatus.ToConfirm(SeatOne), 3, 3));
+
+        Assert.That(mix.Bed, Is.True);
+        Assert.That(mix.Pulse, Is.False);
+        Assert.That(mix.Sparkle, Is.False);
+        Assert.That(mix.Dip, Is.True);
+    }
+
+    [Test]
+    public void AWin_PlaysEveryLayerThenFinishes_AndAnEndedOrStoppedGameIsSilent()
+    {
+        var won = MusicMix.For(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+
+        Assert.That(won.Bed && won.Pulse && won.Sparkle && won.Finale, Is.True);
+        foreach (var status in new[] { TableStatus.Ended(), TableStatus.Stopped(StopReason.Refused, "x") })
+        {
+            var mix = MusicMix.For(Snapshot(status, 3, 3));
+            Assert.That(mix.Bed || mix.Pulse || mix.Sparkle || mix.Dip || mix.Finale, Is.False, status.Kind.ToString());
+        }
+    }
+
+    [Test]
+    public void ThePlaylistListsOneTrackPerLine_SkippingBlankLinesAndComments()
+    {
+        var tracks = Playlist.Parse("# the set\r\n\r\n  sunny-splats  \r\n# paused\r\ntiptoe-toys\r\n\r\n");
+
+        Assert.That(tracks, Is.EqualTo(new[] { "sunny-splats", "tiptoe-toys" }));
+        Assert.That(Playlist.Parse(""), Is.Empty);
+    }
+
+    [Test]
+    public void EveryTrackInThePlaylistFile_LoadsAllThreeLayers_ThatPlayStreamedAndInSync()
+    {
+        var tracks = Playlist.Parse(Resources.Load<TextAsset>("Music/playlist").text);
+
+        Assert.That(tracks, Is.Not.Empty);
+        foreach (var track in tracks)
+        {
+            var clips = MusicPlayer.LoadTrack(track);
+            Assert.That(clips, Is.Not.Null, track);
+            Assert.That(clips.Select(clip => clip.name), Is.EqualTo(new[] { "bed", "pulse", "sparkle" }), track);
+            Assert.That(clips.Select(clip => clip.samples).Distinct().Count(), Is.EqualTo(1), track + " layers must be the same length");
+            Assert.That(clips.Select(clip => clip.loadType), Is.All.EqualTo(AudioClipLoadType.Streaming), track);
+        }
+    }
+
+    [Test]
+    public void ATrackMissingALayer_LogsAnErrorNamingTheFile_AndDoesNotLoad()
+    {
+        LogAssert.Expect(LogType.Error, new Regex("Music/no-such-track/bed"));
+
+        Assert.That(MusicPlayer.LoadTrack("no-such-track"), Is.Null);
+    }
+
+    [UnityTest]
+    public IEnumerator StartingAGame_StartsTheFirstTrackOnThreeSyncedSources_AndTheNextGameTheNextTrack()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        Assert.That(music.CurrentTrack, Is.Null, "no music before a game");
+
+        table.Begin(TableStart.PassAndPlayDraft());
+
+        Assert.That(music.CurrentTrack, Is.EqualTo("sunny-splats"));
+        Assert.That(music.Sources.Length, Is.EqualTo(3));
+        Assert.That(music.Sources.Select(source => source.clip.name), Is.EqualTo(new[] { "bed", "pulse", "sparkle" }));
+        yield return new WaitForSecondsRealtime(1.5f);
+        Assert.That(music.Sources.Select(source => source.isPlaying), Is.All.True);
+        Assert.That(music.Sources[1].timeSamples, Is.EqualTo(music.Sources[0].timeSamples).Within(4096));
+        Assert.That(music.Sources[2].timeSamples, Is.EqualTo(music.Sources[0].timeSamples).Within(4096));
+
+        table.PlayAgain();
+
+        Assert.That(music.CurrentTrack, Is.EqualTo("tiptoe-toys"));
+    }
+
+    [Test]
+    public void TheLayersFadeByVolumeAlone_TheHandOffDipsThemAndAWinPlaysOut()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        var master = MusicPlayer.DefaultMasterVolume;
+
+        music.Step(0.75f);
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(master * 0.5f), "the bed fades in, under the hand-off dip");
+
+        music.Step(5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(master * 0.5f).Within(0.001f), "dipped by about 6 dB");
+        Assert.That(music.Sources[1].volume, Is.EqualTo(0f));
+        Assert.That(music.Sources[2].volume, Is.EqualTo(0f));
+        Assert.That(music.Sources.Select(source => source.pitch), Is.All.EqualTo(1f));
+
+        table.ConfirmIncomingSeat();
+        music.Step(5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(master).Within(0.001f));
+
+        music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+        music.Step(1.6f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(master).Within(0.001f), "a win plays every layer");
+
+        music.Step(10f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "then fades out");
+    }
+
+    [Test]
+    public void TheSettingsHook_ScalesAndMutesTheMusic_WhileTwoQuietMinutesFadeItOutUntilTheNextSnapshot()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+        music.Step(5f);
+
+        music.MasterVolume = 0.2f;
+        music.Step(0f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0.2f).Within(0.001f));
+
+        music.Muted = true;
+        music.Step(0f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f));
+        music.Muted = false;
+
+        music.Step(130f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f), "no snapshot for two minutes fades it out");
+
+        music.Hear(table.Snapshot);
+        music.Step(1.5f);
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(0.2f), "the next snapshot brings it back gently");
+        music.Step(5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0.2f).Within(0.001f));
+    }
+
+    private static void AssertMix(TableSnapshot snapshot, bool bed, bool pulse, bool sparkle)
+    {
+        var mix = MusicMix.For(snapshot);
+        Assert.That((mix.Bed, mix.Pulse, mix.Sparkle), Is.EqualTo((bed, pulse, sparkle)));
+        Assert.That(mix.Dip || mix.Finale, Is.False);
+    }
+
+    // A table of two seats with the given claims each; the first seat is the viewer.
+    private static TableSnapshot Snapshot(TableStatus status, int firstClaims, int secondClaims, int claimsToWin = 4)
+    {
+        var seats = new[] { firstClaims, secondClaims }
+            .Select((count, seat) => new SeatClaims(
+                new SeatId("seat-" + (seat + 1)),
+                Enumerable.Range(0, count).Select(i => new BlobbityCard(new BlobbityId("c" + seat + "-" + i), BlobbityPattern.Row, OrdinaryCatalog.Purple)).ToArray()))
+            .ToArray();
+        var view = new SeatView(
+            SeatOne,
+            new BlobbityCard[0],
+            seats,
+            new BoardView(new OccupiedTile[0], new OccupiedCell[0]),
+            SeatOne,
+            false,
+            null,
+            new PowerCharge[0],
+            false,
+            new TileId[0],
+            claimsToWin,
+            new SymbolId[0]);
+        return new TableSnapshot(view, false, false, true, new LegalPlacement[0], new PowerTargets[0], 0, status, TableNotice.None);
+    }
+}
+}

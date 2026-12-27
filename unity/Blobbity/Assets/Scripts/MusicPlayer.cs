@@ -1,0 +1,197 @@
+namespace Blobbity.Player
+{
+
+using Blobbity.App;
+using UnityEngine;
+
+// Plays the playlist's tracks one after another while a game runs. A track is three layers (bed, pulse, sparkle) started together, so they stay in
+// sync; the layers the game has not earned yet play at volume 0, and a layer comes in by fading its volume up. Pitch and tempo never change.
+[RequireComponent(typeof(TableSession))]
+public sealed class MusicPlayer : MonoBehaviour
+{
+    public const float DefaultMasterVolume = 0.5f;
+
+    private const string PlaylistFile = "Music/playlist";
+    private const float LayerFadeSeconds = 1.5f;
+    private const float DipVolume = 0.5f;
+    private const float FinaleHoldSeconds = 2f;
+    private const float FinaleFadeSeconds = 4f;
+    private const float IdleSeconds = 120f;
+    private const float IdleFadeSeconds = 3f;
+    private const float MinGapSeconds = 10f;
+    private const float MaxGapSeconds = 20f;
+
+    // A scheduled start needs time ahead for the streams to open and buffer.
+    private const double StartLeadSeconds = 1.0;
+
+    private static readonly string[] LayerNames = { "bed", "pulse", "sparkle" };
+
+    private readonly float[] _layerVolume = new float[LayerNames.Length];
+    private AudioSource[] _sources;
+    private string[] _playlist = new string[0];
+    private int _nextTrack;
+    private bool _running;
+    private bool _playing;
+    private double _trackEnd;
+    private double _nextTrackAt;
+    private MusicMix _mix;
+    private float _dipVolume = 1f;
+    private float _fadeVolume = 1f;
+    private float _idleSeconds;
+    private float _finaleSeconds;
+
+    // The settings screen's hook: 0 to 1, and a mute that keeps the music running underneath.
+    public float MasterVolume { get; set; } = DefaultMasterVolume;
+
+    public bool Muted { get; set; }
+
+    internal AudioSource[] Sources => _sources;
+
+    internal string CurrentTrack { get; private set; }
+
+    private void Awake()
+    {
+        _sources = new AudioSource[LayerNames.Length];
+        for (var i = 0; i < _sources.Length; i++)
+        {
+            _sources[i] = gameObject.AddComponent<AudioSource>();
+            _sources[i].playOnAwake = false;
+            _sources[i].loop = false;
+            _sources[i].spatialBlend = 0f;
+            _sources[i].volume = 0f;
+        }
+
+        var session = GetComponent<TableSession>();
+        session.GameStarted += StartGame;
+        session.SnapshotRendered += Hear;
+    }
+
+    private void Update() => Step(Time.unscaledDeltaTime);
+
+    internal void Step(float seconds)
+    {
+        if (_running)
+        {
+            Advance();
+        }
+
+        Fade(seconds);
+    }
+
+    // A new game starts the next track in the playlist, with only the base layer earned.
+    private void StartGame()
+    {
+        var file = Resources.Load<TextAsset>(PlaylistFile);
+        if (file == null)
+        {
+            Debug.LogError("Missing playlist Resources/" + PlaylistFile + ".txt.");
+        }
+
+        _playlist = file == null ? new string[0] : Playlist.Parse(file.text);
+        foreach (var source in _sources)
+        {
+            source.Stop();
+        }
+
+        _mix = default;
+        System.Array.Clear(_layerVolume, 0, _layerVolume.Length);
+        _dipVolume = 1f;
+        _fadeVolume = 1f;
+        _idleSeconds = 0f;
+        _finaleSeconds = 0f;
+        _running = true;
+        _playing = false;
+        _nextTrackAt = AudioSettings.dspTime + StartLeadSeconds;
+        Advance();
+    }
+
+    internal void Hear(TableSnapshot snapshot)
+    {
+        _mix = MusicMix.For(snapshot);
+        _idleSeconds = 0f;
+    }
+
+    private void Advance()
+    {
+        var now = AudioSettings.dspTime;
+        if (_playing && now >= _trackEnd)
+        {
+            _playing = false;
+            _nextTrackAt = _trackEnd + Random.Range(MinGapSeconds, MaxGapSeconds);
+        }
+        else if (!_playing && now + StartLeadSeconds >= _nextTrackAt)
+        {
+            _running = StartNextTrack(_nextTrackAt);
+        }
+    }
+
+    // False when no track in the playlist could be loaded; each broken one has logged its missing layer.
+    private bool StartNextTrack(double startAt)
+    {
+        for (var tried = 0; tried < _playlist.Length; tried++)
+        {
+            var track = _playlist[_nextTrack % _playlist.Length];
+            _nextTrack = (_nextTrack + 1) % _playlist.Length;
+            var clips = LoadTrack(track);
+            if (clips == null)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < _sources.Length; i++)
+            {
+                _sources[i].clip = clips[i];
+                _sources[i].PlayScheduled(startAt);
+            }
+
+            CurrentTrack = track;
+            _trackEnd = startAt + (double)clips[0].samples / clips[0].frequency;
+            _playing = true;
+            return true;
+        }
+
+        return false;
+    }
+
+    // Null, after an error naming the file, when a layer is missing: a track that plays short of a layer would be silent about it.
+    internal static AudioClip[] LoadTrack(string track)
+    {
+        var clips = new AudioClip[LayerNames.Length];
+        for (var i = 0; i < clips.Length; i++)
+        {
+            var path = "Music/" + track + "/" + LayerNames[i];
+            clips[i] = Resources.Load<AudioClip>(path);
+            if (clips[i] == null)
+            {
+                Debug.LogError("Missing music layer Resources/" + path + ".ogg.");
+                return null;
+            }
+        }
+
+        return clips;
+    }
+
+    private bool IsOn(int layer) => layer == 0 ? _mix.Bed : layer == 1 ? _mix.Pulse : _mix.Sparkle;
+
+    private void Fade(float seconds)
+    {
+        for (var i = 0; i < _layerVolume.Length; i++)
+        {
+            _layerVolume[i] = Mathf.MoveTowards(_layerVolume[i], IsOn(i) ? 1f : 0f, seconds / LayerFadeSeconds);
+        }
+
+        _dipVolume = Mathf.MoveTowards(_dipVolume, _mix.Dip ? DipVolume : 1f, seconds / LayerFadeSeconds);
+
+        _idleSeconds += seconds;
+        _finaleSeconds = _mix.Finale ? _finaleSeconds + seconds : 0f;
+        var fadingOut = _idleSeconds >= IdleSeconds || _finaleSeconds >= FinaleHoldSeconds;
+        _fadeVolume = Mathf.MoveTowards(_fadeVolume, fadingOut ? 0f : 1f, seconds / (_mix.Finale ? FinaleFadeSeconds : IdleFadeSeconds));
+
+        var master = Muted ? 0f : Mathf.Clamp01(MasterVolume);
+        for (var i = 0; i < _sources.Length; i++)
+        {
+            _sources[i].volume = _layerVolume[i] * _dipVolume * _fadeVolume * master;
+        }
+    }
+}
+}

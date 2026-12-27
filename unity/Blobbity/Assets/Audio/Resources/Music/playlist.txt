@@ -1,0 +1,4 @@
+# The tracks in play order, one folder name per line. The list loops.
+# Each folder under Music/ holds bed.ogg, pulse.ogg and sparkle.ogg.
+sunny-splats
+tiptoe-toys

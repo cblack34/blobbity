@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 340947848}
   - component: {fileID: 340947849}
+  - component: {fileID: 340947850}
   m_Layer: 0
   m_Name: Table
   m_TagString: Untagged
@@ -163,6 +164,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d7ed5bb823954e3d9a602093a49e761, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Blobbity.Player::Blobbity.Player.TableSession
+--- !u!114 &340947850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 340947847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f30c710a03ad41c2be2111abb2fa787e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blobbity.Player::Blobbity.Player.MusicPlayer
 --- !u!1 &790981279
 GameObject:
   m_ObjectHideFlags: 0

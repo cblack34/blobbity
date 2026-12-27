@@ -17,6 +17,11 @@ public sealed class TableSession : MonoBehaviour
     private TableView _view;
     private string _summary;
 
+    // The music follows these: a game began, and a snapshot was drawn.
+    public event Action GameStarted;
+
+    public event Action<TableSnapshot> SnapshotRendered;
+
     public bool IsStarted => _table != null && _table.IsStarted;
 
     public TableSnapshot Snapshot => _table.Snapshot;
@@ -92,6 +97,8 @@ public sealed class TableSession : MonoBehaviour
         _start = start;
         _summary = null;
         _view.RenderNewGame(_table.Snapshot);
+        GameStarted?.Invoke();
+        SnapshotRendered?.Invoke(_table.Snapshot);
     }
 
     // A recap or a power splash playing blocks input, since the player reports both as playing.
@@ -125,6 +132,7 @@ public sealed class TableSession : MonoBehaviour
 
         act();
         _view.Render(_table.Snapshot, _summary);
+        SnapshotRendered?.Invoke(_table.Snapshot);
     }
 }
 }
