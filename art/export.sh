@@ -12,7 +12,7 @@ sed 's/fill="#000"/fill="#fff"/' "$here/splat.svg" | rsvg-convert -w 256 -h 244 
 rsvg-convert -w 256 -h 256 -o "$out/TileCard.png" "$here/tile-card.svg"
 rsvg-convert -w 400 -h 560 -o "$out/BlobbityCard.png" "$here/blobbity-card.svg"
 rsvg-convert -w 256 -h 256 -o "$out/LegalSpot.png" "$here/legal-spot.svg"
-rsvg-convert -w 104 -h 104 -o "$out/TileRing.png" "$here/tile-ring.svg"
+rsvg-convert -w 120 -h 120 -o "$out/TileRing.png" "$here/tile-ring.svg"
 rsvg-convert -w 1560 -h 144 -o "$out/TrayWave.png" "$here/tray-wave.svg"
 # The power icons drawn on a badge's coloured face, ink and paper baked in.
 rsvg-convert -w 256 -h 256 -o "$out/PowerRotate.png" "$here/power-rotate.svg"
