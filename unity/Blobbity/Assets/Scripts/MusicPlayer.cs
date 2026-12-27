@@ -4,6 +4,7 @@ namespace Blobbity.Player
 using System.Linq;
 using Blobbity.App;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // Plays the playlist's tracks one after another while a game runs. A track is three layers (bed, pulse, sparkle) started together, so they stay in
 // sync; the layers the game has not earned yet play at volume 0, and a layer comes in by fading its volume up. Pitch and tempo never change.
@@ -52,6 +53,10 @@ public sealed class MusicPlayer : MonoBehaviour
 
     internal bool Running => _running;
 
+    internal bool Playing => _playing;
+
+    internal double TrackEnd => _trackEnd;
+
     private void Awake()
     {
         _sources = new AudioSource[LayerNames.Length];
@@ -70,13 +75,23 @@ public sealed class MusicPlayer : MonoBehaviour
         session.SetupShown += Stop;
     }
 
-    private void Update() => Step(Time.unscaledDeltaTime);
+    private void Update()
+    {
+        if (Pointer.current is { } pointer && pointer.press.wasPressedThisFrame)
+        {
+            Touched();
+        }
 
-    internal void Step(float seconds)
+        Step(Time.unscaledDeltaTime);
+    }
+
+    internal void Step(float seconds) => Step(seconds, AudioSettings.dspTime);
+
+    internal void Step(float seconds, double now)
     {
         if (_running)
         {
-            Advance();
+            Advance(now);
         }
 
         Fade(seconds);
@@ -118,7 +133,7 @@ public sealed class MusicPlayer : MonoBehaviour
         _finaleSeconds = 0f;
         _running = true;
         _nextTrackAt = AudioSettings.dspTime + StartLeadSeconds;
-        Advance();
+        Advance(AudioSettings.dspTime);
     }
 
     internal void Hear(TableSnapshot snapshot)
@@ -127,13 +142,21 @@ public sealed class MusicPlayer : MonoBehaviour
         _idleSeconds = 0f;
     }
 
-    private void Advance()
+    // Any press counts as input, even one that only previews a move and so draws no new snapshot.
+    internal void Touched() => _idleSeconds = 0f;
+
+    private void Advance(double now)
     {
-        var now = AudioSettings.dspTime;
         if (_playing && now >= _trackEnd)
         {
             _playing = false;
             _nextTrackAt = _trackEnd + Random.Range(MinGapSeconds, MaxGapSeconds);
+        }
+        else if (!_playing && _mix.FadesOut)
+        {
+            // A win in the gap between tracks plays out over a track that starts now, not the next one in line.
+            _finaleSeconds = -(float)StartLeadSeconds;
+            _running = StartNextTrack(now + StartLeadSeconds);
         }
         else if (!_playing && now + StartLeadSeconds >= _nextTrackAt)
         {

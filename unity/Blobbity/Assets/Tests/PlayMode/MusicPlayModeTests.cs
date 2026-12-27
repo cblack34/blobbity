@@ -9,6 +9,7 @@ using Blobbity.Player;
 using Blobbity.Rules;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 
 // The background music: which layers a snapshot calls for, how the playlist is read, and that a game starts its tracks.
@@ -176,6 +177,73 @@ public class MusicPlayModeTests : TableSessionFixture
 
         music.Step(10f);
         Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "then fades out");
+    }
+
+    [Test]
+    public void AWinInTheGapBetweenTracks_StartsTheNextTrackAtOnce_AndPlaysOutOverIt()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        var tracks = Playlist.Parse(Resources.Load<TextAsset>("Music/playlist").text);
+        table.Begin(TableStart.PassAndPlayDraft());
+        var inTheGap = music.TrackEnd + 0.1;
+        music.Step(5f, inTheGap);
+        Assert.That(music.Playing, Is.False, "the first track has ended and the gap has begun");
+
+        music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+        music.Step(0.1f, inTheGap);
+
+        Assert.That(music.Playing, Is.True);
+        Assert.That(music.CurrentTrack, Is.EqualTo(tracks[1 % tracks.Length]));
+        music.Step(2.5f, inTheGap);
+        Assert.That(music.Running, Is.True, "the win has not yet started to fade, as the track has only just begun");
+        music.Step(1f, inTheGap);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.GreaterThan(0f));
+        music.Step(10f, inTheGap);
+        Assert.That(music.Running, Is.False, "then it fades out and stops");
+    }
+
+    [Test]
+    public void APressCountsAsInput_SoAViewOnlyMoveKeepsTheMusicFromFading_AndBringsItBackFromAFade()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+        music.Step(5f);
+
+        music.Step(100f);
+        music.Touched();
+        music.Step(100f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "200 s have passed, but a press came 100 s ago");
+
+        music.Step(30f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f), "20 s past two quiet minutes");
+        music.Touched();
+        music.Step(1.5f);
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f));
+    }
+
+    [UnityTest]
+    public IEnumerator APointerPress_IsTakenAsInput()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+        music.Step(5f);
+        music.Step(130f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f));
+
+        yield return WithLiveInput<Mouse>(table, (camera, mouse) => PressAndCheck(music, mouse));
+    }
+
+    private static IEnumerator PressAndCheck(MusicPlayer music, Mouse mouse)
+    {
+        yield return Hold(mouse, new Vector2(10f, 10f));
+        music.Step(1.5f);
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f), "the press brought the music back");
+        yield return Release(mouse, new Vector2(10f, 10f));
     }
 
     [Test]
