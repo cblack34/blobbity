@@ -384,6 +384,20 @@ public class SfxPlayModeTests : TableSessionFixture
         Assert.That(asked.Last(), Is.True, "so does a new game's start, as a win's jingle may still sound");
     }
 
+    [Test]
+    public void ANewGameStartedWhileOurAudioSounds_KeepsTheLastOtherAudioAnswer_SoTheMusicStaysMutedUnderAnotherApp()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.OtherAudioPlaying = ourAudioSounding => ourAudioSounding ? (bool?)null : true;
+        table.Begin(TableStart.PassAndPlayDraft(), SetupWith(BlankTile("lid")));
+        Assert.That(music.OtherAudioMuting, Is.True, "silent, the game start hears the other app");
+
+        table.SetQuarterTurns(1);
+        table.PlayAgain();
+        Assert.That(music.OtherAudioMuting, Is.True, "a sound effect is still sounding, so the check cannot tell; the last answer stands");
+    }
+
     private AudioSource Voice(string clip) => _root.GetComponents<AudioSource>().Single(source => source.clip != null && source.clip.name == clip);
 
     // Two humans: the first seat's second tile finishes a purple row beside the start, which claims both of its purple-row blobbities.

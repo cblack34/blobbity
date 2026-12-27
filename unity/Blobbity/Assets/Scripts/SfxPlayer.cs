@@ -96,8 +96,7 @@ public sealed class SfxPlayer : MonoBehaviour
             return;
         }
 
-        var voice = _voices[_nextVoice];
-        _nextVoice = (_nextVoice + 1) % _voices.Length;
+        var voice = FreeVoice();
         voice.clip = clip;
         voice.volume = level;
         voice.Play();
@@ -113,6 +112,24 @@ public sealed class SfxPlayer : MonoBehaviour
         }
 
         Played?.Invoke(name);
+    }
+
+    // A source that is not sounding, so an effect still playing is never cut off; only when all are busy does the oldest give way.
+    private AudioSource FreeVoice()
+    {
+        for (var i = 0; i < _voices.Length; i++)
+        {
+            var voice = _voices[(_nextVoice + i) % _voices.Length];
+            if (!voice.isPlaying)
+            {
+                _nextVoice = (_nextVoice + i + 1) % _voices.Length;
+                return voice;
+            }
+        }
+
+        var oldest = _voices[_nextVoice];
+        _nextVoice = (_nextVoice + 1) % _voices.Length;
+        return oldest;
     }
 }
 }

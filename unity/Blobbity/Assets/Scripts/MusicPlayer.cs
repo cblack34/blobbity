@@ -56,6 +56,9 @@ public sealed class MusicPlayer : MonoBehaviour
 
     internal AudioSource[] Sources => _sources;
 
+    // True while another app's audio is believed to be playing, so the music is held silent.
+    internal bool OtherAudioMuting => _otherAudioPlaying;
+
     internal string CurrentTrack { get; private set; }
 
     internal bool Running => _running;
@@ -147,7 +150,7 @@ public sealed class MusicPlayer : MonoBehaviour
         _finaleSeconds = 0f;
         _running = true;
         _now = AudioSettings.dspTime;
-        _otherAudioPlaying = OtherAudioPlaying(OurAudioSounding) ?? false;
+        _otherAudioPlaying = OtherAudioPlaying(OurAudioSounding) ?? _otherAudioPlaying;
         _otherAudioVolume = _otherAudioPlaying ? 0f : 1f;
         _otherAudioPollSeconds = 0f;
         _nextTrackAt = _now + StartLeadSeconds;
