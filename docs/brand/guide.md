@@ -232,7 +232,7 @@ Each track is three layers of the same length to the sample, so they play in syn
 To add a song, or swap the whole set:
 
 1. Put `bed.ogg`, `pulse.ogg` and `sparkle.ogg` in `unity/Blobbity/Assets/Audio/Resources/Music/<track>/`.
-2. In Unity, set each file's Load Type to Streaming and Quality to 70% (copy a `.ogg.meta` from an existing track).
+2. In Unity, select each file and set Load Type to Streaming and Quality to 70% in the Inspector, then select Apply. Don't copy `.meta` files from another track: each one holds its asset's unique GUID.
 3. Add `<track>` as a line in `Music/playlist.txt`. The list order is the play order, and it loops. Blank lines and lines starting with `#` are ignored.
 
 To swap the set, edit `playlist.txt`. A missing layer logs an error naming the file.
