@@ -69,7 +69,7 @@ def turned(name, side):
     k = 1 if side == "right" else -1
     near, far = (EYES[1], EYES[0]) if k > 0 else (EYES[0], EYES[1])
     look = (4.6 * k, 5.75)
-    eyes = eye(far + 10 * k + (8 if k < 0 else 0), f"{name}-f", scale=0.86, look=look) + eye(near + 10 * k, f"{name}-n", look=look)
+    eyes = eye(far + 10 * k, f"{name}-f", scale=0.86, look=look) + eye(near + 10 * k, f"{name}-n", look=look)
     return (f'<g transform="translate(71.5 73.5) scale(0.86 1) translate(-71.5 -73.5)"><path d="{SPLAT}" fill="{TEAL}"/></g>'
             + eyes + f'<g transform="translate({8 * k} 0)">{MOUTHS["smile"]}</g>')
 
