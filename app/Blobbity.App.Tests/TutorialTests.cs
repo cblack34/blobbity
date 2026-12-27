@@ -39,6 +39,87 @@ public class TutorialTests
         Assert.That(Tutorial.Allows(stopped, new Place(0, 1, 0)), Is.True);
     }
 
+    [Test]
+    public void AtTheRotateStep_OnlyARotateOfTheTaughtTileIsAllowed()
+    {
+        var table = TableAtRotateStep();
+        var snapshot = table.Snapshot;
+        var at = Tutorial.Narrow(snapshot).LegalTargets.Single(t => t.Power.Equals(OrdinaryCatalog.Rotate)).Targets.Single();
+
+        Assert.That(Tutorial.Allows(snapshot, new UseRotate(at.TileX + 5, at.TileY, 1)), Is.False, "another tile is refused");
+        Assert.That(Tutorial.Allows(snapshot, new UseBounce(at.TileX, at.TileY)), Is.False, "another power is refused");
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    public void AtTheRotateStep_AnyNumberOfQuarterTurnsIsAllowed(int quarterTurns)
+    {
+        var snapshot = TableAtRotateStep().Snapshot;
+        var at = Tutorial.Narrow(snapshot).LegalTargets.Single(t => t.Power.Equals(OrdinaryCatalog.Rotate)).Targets.Single();
+
+        Assert.That(Tutorial.Allows(snapshot, new UseRotate(at.TileX, at.TileY, quarterTurns)), Is.True);
+    }
+
+    [Test]
+    public void AtTheBounceStep_OnlyABounceOfTheTaughtTileIsAllowed()
+    {
+        var table = TableAtBounceStep();
+        var snapshot = table.Snapshot;
+        var at = Tutorial.Narrow(snapshot).LegalTargets.Single(t => t.Power.Equals(OrdinaryCatalog.Bounce)).Targets.Single();
+
+        Assert.That(Tutorial.Allows(snapshot, new UseBounce(at.TileX + 5, at.TileY)), Is.False, "another tile is refused");
+        Assert.That(Tutorial.Allows(snapshot, new UseRotate(at.TileX, at.TileY, 1)), Is.False, "another power is refused");
+    }
+
+    [Test]
+    public void AtAStepThatDoesNotTeachAPower_UsingOneIsRefused()
+    {
+        var table = new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup());
+        table.Start();
+        table.Confirm();
+        var snapshot = table.Snapshot;
+        Assert.That(Tutorial.StepOf(snapshot), Is.EqualTo(TutorialStep.Place));
+
+        Assert.That(Tutorial.Allows(snapshot, new UseRotate(0, 0, 1)), Is.False);
+        Assert.That(Tutorial.Allows(snapshot, new UseBounce(0, 0)), Is.False);
+    }
+
+    [Test]
+    public void WhenTheTaughtMoveIsMissingButTheTableCanAct_EveryMoveIsOfferedAgain()
+    {
+        var table = new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup());
+        table.Start();
+        table.Confirm();
+        var live = table.Snapshot;
+        var nothingOffered = new TableSnapshot(live.View, live.SecretsVisible, live.ConcealVisible, true, [], [], live.QuarterTurns, live.Status, live.Notice);
+
+        Assert.That(Tutorial.Narrow(nothingOffered), Is.SameAs(nothingOffered));
+        Assert.That(Tutorial.Allows(nothingOffered, new Place(0, 1, 0)), Is.True);
+        Assert.That(Tutorial.Allows(nothingOffered, new UseRotate(0, 0, 1)), Is.True);
+        Assert.That(Tutorial.Allows(nothingOffered, new UseBounce(0, 0)), Is.True);
+    }
+
+    private static Table TableAtRotateStep()
+    {
+        var table = new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup());
+        table.Start();
+        table.Confirm();
+        PlaceTaught(table, TutorialStep.Place, PlacementKind.Beside);
+        Assert.That(Tutorial.StepOf(table.Snapshot), Is.EqualTo(TutorialStep.Rotate));
+        return table;
+    }
+
+    private static Table TableAtBounceStep()
+    {
+        var table = TableAtRotateStep();
+        UseTaught(table, TutorialStep.Rotate, OrdinaryCatalog.Rotate, at => new UseRotate(at.TileX, at.TileY, 1));
+        PlaceTaught(table, TutorialStep.PlaceAfterRotate, PlacementKind.Beside);
+        PlaceTaught(table, TutorialStep.Stack, PlacementKind.OnTop);
+        Assert.That(Tutorial.StepOf(table.Snapshot), Is.EqualTo(TutorialStep.Bounce));
+        return table;
+    }
+
     private static void PlaceTaught(Table table, TutorialStep step, PlacementKind kind)
     {
         var snapshot = table.Snapshot;
