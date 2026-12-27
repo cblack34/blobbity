@@ -41,11 +41,11 @@ public class MusicPlayModeTests : TableSessionFixture
     {
         var won = MusicMix.For(Snapshot(TableStatus.Won(SeatOne), 0, 4));
 
-        Assert.That(won.Bed && won.Pulse && won.Sparkle && won.Finale, Is.True);
+        Assert.That(won.Bed && won.Pulse && won.Sparkle && won.FadesOut, Is.True);
         foreach (var status in new[] { TableStatus.Ended(), TableStatus.Stopped(StopReason.Refused, "x") })
         {
             var mix = MusicMix.For(Snapshot(status, 3, 3));
-            Assert.That(mix.Bed || mix.Pulse || mix.Sparkle || mix.Dip || mix.Finale, Is.False, status.Kind.ToString());
+            Assert.That(mix.Bed || mix.Pulse || mix.Sparkle || mix.Dip || mix.FadesOut, Is.False, status.Kind.ToString());
         }
     }
 
@@ -88,10 +88,11 @@ public class MusicPlayModeTests : TableSessionFixture
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
         Assert.That(music.CurrentTrack, Is.Null, "no music before a game");
+        var tracks = Playlist.Parse(Resources.Load<TextAsset>("Music/playlist").text);
 
         table.Begin(TableStart.PassAndPlayDraft());
 
-        Assert.That(music.CurrentTrack, Is.EqualTo("sunny-splats"));
+        Assert.That(music.CurrentTrack, Is.EqualTo(tracks[0]));
         Assert.That(music.Sources.Length, Is.EqualTo(3));
         Assert.That(music.Sources.Select(source => source.clip.name), Is.EqualTo(new[] { "bed", "pulse", "sparkle" }));
         yield return new WaitForSecondsRealtime(1.5f);
@@ -101,7 +102,51 @@ public class MusicPlayModeTests : TableSessionFixture
 
         table.PlayAgain();
 
-        Assert.That(music.CurrentTrack, Is.EqualTo("tiptoe-toys"));
+        Assert.That(music.CurrentTrack, Is.EqualTo(tracks[1 % tracks.Length]));
+    }
+
+    [Test]
+    public void ShowingTheSetupScreenAfterAGame_StopsTheMusic_AndTheNextGameStartsItAgain()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        Assert.That(music.Running, Is.True);
+
+        table.NewSetup();
+
+        Assert.That(music.Running, Is.False);
+        Assert.That(music.Sources.Select(source => source.isPlaying), Is.All.False);
+
+        table.PlayAgain();
+
+        Assert.That(music.Running, Is.True);
+    }
+
+    [Test]
+    public void OnceAWinHasPlayedOutOrAnEndedGameHasFaded_TheSourcesStop_UntilTheNextGame()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        music.Step(5f);
+
+        music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+        music.Step(3f);
+        Assert.That(music.Running, Is.True, "the win is still fading out");
+        music.Step(10f);
+        Assert.That(music.Running, Is.False);
+        Assert.That(music.Sources.Select(source => source.isPlaying), Is.All.False);
+
+        table.PlayAgain();
+        Assert.That(music.Running, Is.True);
+        music.Step(5f);
+
+        music.Hear(Snapshot(TableStatus.Ended(), 0, 0));
+        music.Step(1f);
+        Assert.That(music.Running, Is.True, "the layers are still fading");
+        music.Step(5f);
+        Assert.That(music.Running, Is.False);
     }
 
     [Test]
@@ -165,7 +210,7 @@ public class MusicPlayModeTests : TableSessionFixture
     {
         var mix = MusicMix.For(snapshot);
         Assert.That((mix.Bed, mix.Pulse, mix.Sparkle), Is.EqualTo((bed, pulse, sparkle)));
-        Assert.That(mix.Dip || mix.Finale, Is.False);
+        Assert.That(mix.Dip || mix.FadesOut, Is.False);
     }
 
     // A table of two seats with the given claims each; the first seat is the viewer.

@@ -1,6 +1,7 @@
 namespace Blobbity.Player
 {
 
+using System.Linq;
 using Blobbity.App;
 using UnityEngine;
 
@@ -49,6 +50,8 @@ public sealed class MusicPlayer : MonoBehaviour
 
     internal string CurrentTrack { get; private set; }
 
+    internal bool Running => _running;
+
     private void Awake()
     {
         _sources = new AudioSource[LayerNames.Length];
@@ -64,6 +67,7 @@ public sealed class MusicPlayer : MonoBehaviour
         var session = GetComponent<TableSession>();
         session.GameStarted += StartGame;
         session.SnapshotRendered += Hear;
+        session.SetupShown += Stop;
     }
 
     private void Update() => Step(Time.unscaledDeltaTime);
@@ -76,10 +80,27 @@ public sealed class MusicPlayer : MonoBehaviour
         }
 
         Fade(seconds);
+        if (_running && IsFinished())
+        {
+            Stop();
+        }
+    }
+
+    // After a win has played out or an ended game has faded, nothing is audible; stop the streams until the next game.
+    private bool IsFinished() => _mix.FadesOut ? _fadeVolume <= 0f : !_mix.Bed && _layerVolume.All(volume => volume <= 0f);
+
+    private void Stop()
+    {
+        _running = false;
+        _playing = false;
+        foreach (var source in _sources)
+        {
+            source.Stop();
+        }
     }
 
     // A new game starts the next track in the playlist, with only the base layer earned.
-    private void StartGame()
+    private void StartGame(TableSnapshot first)
     {
         var file = Resources.Load<TextAsset>(PlaylistFile);
         if (file == null)
@@ -88,19 +109,14 @@ public sealed class MusicPlayer : MonoBehaviour
         }
 
         _playlist = file == null ? new string[0] : Playlist.Parse(file.text);
-        foreach (var source in _sources)
-        {
-            source.Stop();
-        }
-
-        _mix = default;
+        Stop();
+        _mix = MusicMix.For(first);
         System.Array.Clear(_layerVolume, 0, _layerVolume.Length);
         _dipVolume = 1f;
         _fadeVolume = 1f;
         _idleSeconds = 0f;
         _finaleSeconds = 0f;
         _running = true;
-        _playing = false;
         _nextTrackAt = AudioSettings.dspTime + StartLeadSeconds;
         Advance();
     }
@@ -183,9 +199,9 @@ public sealed class MusicPlayer : MonoBehaviour
         _dipVolume = Mathf.MoveTowards(_dipVolume, _mix.Dip ? DipVolume : 1f, seconds / LayerFadeSeconds);
 
         _idleSeconds += seconds;
-        _finaleSeconds = _mix.Finale ? _finaleSeconds + seconds : 0f;
+        _finaleSeconds = _mix.FadesOut ? _finaleSeconds + seconds : 0f;
         var fadingOut = _idleSeconds >= IdleSeconds || _finaleSeconds >= FinaleHoldSeconds;
-        _fadeVolume = Mathf.MoveTowards(_fadeVolume, fadingOut ? 0f : 1f, seconds / (_mix.Finale ? FinaleFadeSeconds : IdleFadeSeconds));
+        _fadeVolume = Mathf.MoveTowards(_fadeVolume, fadingOut ? 0f : 1f, seconds / (_mix.FadesOut ? FinaleFadeSeconds : IdleFadeSeconds));
 
         var master = Muted ? 0f : Mathf.Clamp01(MasterVolume);
         for (var i = 0; i < _sources.Length; i++)

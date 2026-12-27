@@ -6,13 +6,13 @@ using Blobbity.App;
 // Which music layers a snapshot calls for, and whether the music dips or plays out. Pure, so the player's AudioSources stay thin.
 internal readonly struct MusicMix
 {
-    private MusicMix(bool bed, bool pulse, bool sparkle, bool dip, bool finale)
+    private MusicMix(bool bed, bool pulse, bool sparkle, bool dip, bool fadesOut)
     {
         Bed = bed;
         Pulse = pulse;
         Sparkle = sparkle;
         Dip = dip;
-        Finale = finale;
+        FadesOut = fadesOut;
     }
 
     public bool Bed { get; }
@@ -25,23 +25,31 @@ internal readonly struct MusicMix
     public bool Dip { get; }
 
     // A win: every layer plays, then the whole track fades out.
-    public bool Finale { get; }
+    public bool FadesOut { get; }
 
     public static MusicMix For(TableSnapshot snapshot)
     {
         switch (snapshot.Status.Kind)
         {
             case TableStatusKind.Won:
-                return new MusicMix(true, true, true, false, true);
+                return Finale();
             case TableStatusKind.ToConfirm:
-                return new MusicMix(true, false, false, true, false);
+                return Handoff();
             case TableStatusKind.ToAct:
                 var mostClaims = MostClaims(snapshot.View);
-                return new MusicMix(true, mostClaims >= 1, mostClaims >= snapshot.View.ClaimsRequiredToWin - 1, false, false);
+                return Earned(mostClaims >= 1, mostClaims >= snapshot.View.ClaimsRequiredToWin - 1);
             default:
-                return new MusicMix(false, false, false, false, false);
+                return Off();
         }
     }
+
+    private static MusicMix Off() => new MusicMix(false, false, false, false, false);
+
+    private static MusicMix Handoff() => new MusicMix(true, false, false, true, false);
+
+    private static MusicMix Finale() => new MusicMix(true, true, true, false, true);
+
+    private static MusicMix Earned(bool pulse, bool sparkle) => new MusicMix(true, pulse, sparkle, false, false);
 
     private static int MostClaims(SeatView view)
     {

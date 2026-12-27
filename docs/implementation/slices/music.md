@@ -24,7 +24,7 @@ The game has no sound. Music is the cheapest way to make it feel finished, and t
 ### In scope
 
 - `MusicMix` (which layers a snapshot calls for), `Playlist` (the file's parser) and `MusicPlayer` (sources, fades, track order, idle).
-- Two events on `TableSession` for the player to follow.
+- Three events on `TableSession` (`GameStarted`, `SnapshotRendered`, `SetupShown`) for the player to follow.
 - The two tracks, their import settings, and the playlist file.
 - A hook for the settings screen: a master volume and a mute.
 - A "Sound" section in the brand guide.
@@ -54,7 +54,7 @@ The game has no sound. Music is the cheapest way to make it feel finished, and t
 
 ## Architecture and contracts
 
-- **Affected seams:** Unity player only. `TableSession` gains `GameStarted` and `SnapshotRendered`; `MusicPlayer` sits beside it on the scene's Table object and subscribes.
+- **Affected seams:** Unity player only. `TableSession` gains `GameStarted`, `SnapshotRendered` and `SetupShown`; `MusicPlayer` sits beside it on the scene's Table object and subscribes.
 - **Public contracts:** `MusicPlayer.MasterVolume` and `Muted` for #135.
 - **Data and migration considerations:** none.
 
@@ -96,7 +96,7 @@ Tracked in #133.
 Complete once when the final PR is ready for human merge. Do not use this section for WIP status.
 
 - **Outcome:** The player plays the playlist's tracks as described above. `MusicMix.For(snapshot)` picks the layers, `MusicPlayer` runs three scheduled streaming sources and the fades, and the settings hook is `MasterVolume` (default 0.5) and `Muted`.
-- **Verification:** Rules 243, App 85, and `unity test unity/Blobbity --mode PlayMode` 110 passed, 0 failed, 16 capture-tour tests skipped as before. Nine tests cover the mix, the playlist parser, the missing-layer error, the import settings, three synced sources playing, and the fades.
+- **Verification:** Rules 243, App 85, and `unity test unity/Blobbity --mode PlayMode` 112 passed, 0 failed, 16 capture-tour tests skipped as before. Eleven tests cover the mix, the playlist parser, the missing-layer error, the import settings, three synced sources playing, the fades, and stopping the music at the setup screen and after a win or an ended game.
 - **Deviations:** none.
 - **Unresolved gates or risks:** Sync, the silent switch and the user's own music are not yet heard on a device.
 - **Refactor and handoff receipt:** In the PR body and on issue #133.
