@@ -57,7 +57,7 @@ def critter(colour, size):
 
 def swatch(name):
     hexv, job = COL[name]
-    dark = name in ("Ink", "Muted", "Target ring")
+    dark = name in ("Ink", "Muted", "Highlight ring")
     return (f'<div class="sw"><div class="chip" style="background:{hexv};color:{PAPER if dark else INK}">{hexv}</div>'
             f'<b>{name}</b><span>{job}</span></div>')
 
@@ -69,7 +69,7 @@ def badge(name, power):
 wild = splat(None, "sparkle", None, 96)
 tile = "".join(splat(c, m, d, 62, t) for (_, c, d, m), t in zip(GAME, (20, -50, 80, 160)))
 card = "".join(splat(GAME[1][1], GAME[1][3], GAME[1][2], 46, t) for t in (10, 70, 140, 220))
-ring = f'outline:8px solid {COL["Target ring"][0]};outline-offset:6px'
+ring = f'outline:16px solid {COL["Highlight ring"][0]};outline-offset:4px'
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><title>Blobbity brand board</title><style>
 @font-face{{font-family:B;src:url(../../art/fonts/Baloo2%5Bwght%5D.ttf)}}
@@ -120,7 +120,7 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
   <div class="toy"><h2>Toy pieces</h2>
    <div class="row" style="align-items:center;gap:30px">
     <div style="text-align:center;font-size:13px"><div class="tile">{tile}</div><br>Tile card</div>
-    <div style="text-align:center;font-size:13px"><div class="tile" style="{ring}">{tile}</div><br>Target ring</div>
+    <div style="text-align:center;font-size:13px"><div class="tile" style="{ring}">{tile}</div><br>Highlight ring</div>
     <div style="text-align:center;font-size:13px"><div class="bcard">{card}</div><br>Blobbity card</div>
     <div style="text-align:center;font-size:13px"><div class="spot">+</div><br>Legal spot</div></div>
    <div class="row" style="align-items:center;gap:18px;margin-top:22px">
@@ -135,9 +135,9 @@ h1{{font:800 96px/0.9 B;margin:0}} h2{{font:800 30px B;margin:0 0 14px}} .tag{{f
 </div>
 <div class="grid" style="align-content:start;justify-items:center">
  <div class="phone"><img src="../../unity/Blobbity/Assets/Captures/highlights.png"></div>
- <div style="font-size:14px;color:{MUTED}">In play: a 4-seat table, legal spots and stack rings.</div>
+ <div style="font-size:14px;color:{MUTED}">In play: a 4-seat table, legal spots and a ring on a tile to stack on.</div>
  <div class="phone"><img src="../../unity/Blobbity/Assets/Captures/bounce-select.png"></div>
- <div style="font-size:14px;color:{MUTED}">A power in use: target rings and the Bounce button.</div>
+ <div style="font-size:14px;color:{MUTED}">A power in use: ringed tiles and the Bounce button.</div>
 </div>
 </div></body></html>'''
 

@@ -62,7 +62,7 @@ internal static class Ui
     public static Sprite TileRing { get; } = LoadSprite("TileRing");
 
     // The thickness of the ring's line in canvas units, which is its art's, because the sprite is nine-sliced at 1 pixel to 1 unit.
-    public const float RingUnits = 8f;
+    public const float RingUnits = 16f;
 
     // The Blobbity wordmark, the setup screen's title: ink letters and the teal blob baked in.
     public static Sprite Wordmark { get; } = LoadSprite("Wordmark");

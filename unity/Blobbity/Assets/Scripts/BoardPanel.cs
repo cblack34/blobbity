@@ -206,7 +206,7 @@ internal sealed class BoardPanel
         foreach (var target in targets.Where(target => preview?.IsAt(target.TileX, target.TileY) != true))
         {
             var button = AddTileButton(lattice, "Target" + target.TileX + "_" + target.TileY, target.TileX, target.TileY, minX, minY, cellSize, () => Tapped(target.TileX, target.TileY));
-            PaintRing(button.transform, SplatPalette.TargetRing, cellSize);
+            PaintRing(button.transform, SplatPalette.HighlightRing, cellSize);
         }
 
         // A power target is already tappable above; a tap there selects the power.
@@ -216,7 +216,7 @@ internal sealed class BoardPanel
             // A stack target is a tile to cover, so it gets a ring around the tile; any other placement is an empty spot to fill.
             if (highlight.Kind == PlacementKind.OnTop)
             {
-                PaintRing(button.transform, SplatPalette.StackRing, cellSize);
+                PaintRing(button.transform, SplatPalette.HighlightRing, cellSize);
             }
             else
             {
