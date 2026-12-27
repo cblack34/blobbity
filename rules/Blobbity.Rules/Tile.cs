@@ -44,8 +44,9 @@ public sealed class Tile
         return located;
     }
 
-    // Y increases upward. One clockwise quarter-turn sends (x, y) to (y, 1 - x).
-    internal static (int X, int Y) TurnClockwise(int x, int y, int quarterTurnsClockwise) =>
+    // Where a tile's local cell (x, y) lands after a turn. Y increases upward. One clockwise quarter-turn sends (x, y) to (y, 1 - x).
+    // Public so a GUI draws a turned tile exactly as the rules place it.
+    public static (int X, int Y) TurnClockwise(int x, int y, int quarterTurnsClockwise) =>
         quarterTurnsClockwise switch
         {
             0 => (x, y),

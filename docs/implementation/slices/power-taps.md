@@ -128,6 +128,6 @@ Complete once when the final PR is ready for human merge. Do not use this sectio
 - **Deviations:** the amendment above. `TableSession.SelectPower`/`UseAt` were removed from the player.
 - **Unresolved gates or risks:**
   - #74 removes the unused App power-selection path.
-  - The rotate preview duplicates the Rules quarter-turn mapping. Tests pin it at 1, 2, and 3 turns.
+  - The rotate preview duplicates the Rules quarter-turn mapping. Tests pin it at 1, 2, and 3 turns. **[Superseded 2026-12-26: #129 made `Rules.Tile.TurnClockwise` public, and the Unity player now calls it; the copy is gone.]**
 - **Refactor and handoff receipt:** In the PR body and on issue #59.
 - **Final PR:** see the PR linked from issue #59.
