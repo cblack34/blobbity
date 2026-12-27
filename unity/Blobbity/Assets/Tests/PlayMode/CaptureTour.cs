@@ -380,6 +380,25 @@ public class CaptureTour : TableSessionFixture
         Shoot("setup");
     }
 
+    [UnityTest] public IEnumerator RulesFirstPage()
+    {
+        yield return Frame(true);
+        LiveButton("Rules").onClick.Invoke();
+        Shoot("rules-first");
+    }
+
+    [UnityTest] public IEnumerator RulesPowersPage()
+    {
+        yield return Try(true, 11, () => PlayUntil(s => s.View.Board.Tiles.Count >= 20 && Plain(s)));
+        LiveButton("RulesHelp").onClick.Invoke();
+        for (var i = 0; i < 4; i++)
+        {
+            LiveButton("RulesNext").onClick.Invoke();
+        }
+
+        Shoot("rules-powers");
+    }
+
     [UnityTest] public IEnumerator Secrets()
     {
         yield return Try(false, 23, () => PlayUntil(s => Seat(s) == "2" && s.View.Board.Tiles.Count >= 10 && Plain(s)));

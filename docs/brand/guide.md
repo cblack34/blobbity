@@ -24,7 +24,7 @@ Each colour has one job. The **Code name** column is the `SplatPalette` field.
 | Name | Hex | Code name | Job |
 | --- | --- | --- | --- |
 | Ink | `#1d1d1b` | `Ink`, `CardEdge` | Every outline, hard shadow and line of text; a chosen setup option's fill |
-| Paper | `#ffffff` | `Paper`, `CardFace` | Faces of cards, tiles, panels and plain buttons (Spin, Cancel, New setup, Quit, Keep playing) |
+| Paper | `#ffffff` | `Paper`, `CardFace` | Faces of cards, tiles, panels and plain buttons (Spin, Cancel, New setup, Quit, Keep playing, Rules, and the rules deck's Close, Back and Next) |
 | Page | `#f2f7ff` | `Background` | The table behind everything |
 | Muted | `#4a5b6b` | `Muted` | Secondary text: notices, claim counts, empty states |
 | Gray | `#adb5bd` | `Gray` | Spent or disabled: a used power badge, a button that cannot be pressed |

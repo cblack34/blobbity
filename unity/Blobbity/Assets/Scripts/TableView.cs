@@ -4,6 +4,7 @@ namespace Blobbity.Player
 using Blobbity.App;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -22,6 +23,7 @@ public sealed class TableView : MonoBehaviour
     private bool _seenSafeAreaFrame;
     private TablePlayView _playView;
     private TableSetupView _setupView;
+    private RulesDeck _rules;
     private TableSnapshot _rendered;
     private string _summary;
 
@@ -32,6 +34,8 @@ public sealed class TableView : MonoBehaviour
     internal TableSetupView SetupView => _setupView;
 
     internal RecapPlayer Recap => _playView.Recap;
+
+    internal RulesDeck Rules => _rules;
 
     private void Awake()
     {
@@ -45,6 +49,12 @@ public sealed class TableView : MonoBehaviour
     private void Update()
     {
         _playView?.Tick(Time.unscaledDeltaTime);
+        // Android's Back button arrives as Escape: it closes the rules, since a tap on the dim does not.
+        if (_rules != null && _rules.IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            _rules.Hide();
+        }
+
         if (_safe != null && SafeAreaChanged())
         {
             ApplySafeArea();
@@ -119,6 +129,10 @@ public sealed class TableView : MonoBehaviour
         _playView = new TablePlayView(_play);
         _setupView = new TableSetupView(_setup);
         _play.gameObject.SetActive(false);
+        // Over both screens, so either can open it and it leaves them as they were.
+        _rules = new RulesDeck(_safe);
+        _setupView.RulesRequested += _rules.Show;
+        _playView.RulesRequested += _rules.Show;
     }
 
     private bool SafeAreaChanged() =>

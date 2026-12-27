@@ -19,11 +19,14 @@ internal sealed class TableSetupView
     private const float SeatRowUnits = 120f;
     private const float SeatRowGapUnits = 14f;
     private const float FooterUnits = 120f;
+    private const float FooterGapUnits = 24f;
 
     private readonly RectTransform _root;
     private TableStart _draft;
 
     public event Action<TableStart> Started;
+
+    public event Action RulesRequested;
 
     public TableSetupView(RectTransform root)
     {
@@ -39,7 +42,7 @@ internal sealed class TableSetupView
     {
         Ui.Clear(_root);
         var seatRowsUnits = _draft.SeatCount * (SeatRowUnits + SeatRowGapUnits);
-        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + SectionGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
+        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
         var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, PanelOutlineUnits, PanelDropUnits);
         Ui.Anchored(panel.rectTransform, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.5f), new Vector2(0f, -height / 2f), new Vector2(0f, height / 2f));
         var face = Ui.ToyFace(panel);
@@ -98,7 +101,7 @@ internal sealed class TableSetupView
         var button = Ui.Button(name, face, caption, chosen ? SplatPalette.Ink : SplatPalette.Paper);
         if (chosen)
         {
-            Ui.ToyFace(button).Find("Label").GetComponent<Text>().color = SplatPalette.Paper;
+            Ui.CaptionOf(button).color = SplatPalette.Paper;
         }
 
         return button;
@@ -109,6 +112,9 @@ internal sealed class TableSetupView
         var start = Ui.Button("Start", face, Lang.Get("setup.start"), SplatPalette.Go);
         Band(start.GetComponent<RectTransform>(), 0.08f, 0.92f, top, FooterUnits);
         start.onClick.AddListener(() => Started?.Invoke(_draft));
+        var rules = Ui.Button("Rules", face, Lang.Get("setup.rules"), SplatPalette.Paper);
+        Band(rules.GetComponent<RectTransform>(), 0.08f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
+        rules.onClick.AddListener(() => RulesRequested?.Invoke());
     }
 
     // A band of the panel's face: between two fractions of its width, height units tall, top units below its top edge.
