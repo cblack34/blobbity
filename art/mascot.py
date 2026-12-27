@@ -60,7 +60,7 @@ EXPRESSIONS = [
 
 
 def blob(name, left, right, mouth):
-    return (f'<path d="{SPLAT}" fill="{TEAL}"/>' + eye(EYES[0], f"{name}-l", **left) + eye(EYES[1], f"{name}-r", **right)
+    return (f'<path d="{SPLAT}" fill-rule="evenodd" fill="{TEAL}"/>' + eye(EYES[0], f"{name}-l", **left) + eye(EYES[1], f"{name}-r", **right)
             + MOUTHS[mouth])
 
 
@@ -70,7 +70,7 @@ def turned(name, side):
     near, far = (EYES[1], EYES[0]) if k > 0 else (EYES[0], EYES[1])
     look = (4.6 * k, 5.75)
     eyes = eye(far + 10 * k, f"{name}-f", scale=0.86, look=look) + eye(near + 10 * k, f"{name}-n", look=look)
-    return (f'<g transform="translate(71.5 73.5) scale(0.86 1) translate(-71.5 -73.5)"><path d="{SPLAT}" fill="{TEAL}"/></g>'
+    return (f'<g transform="translate(71.5 73.5) scale(0.86 1) translate(-71.5 -73.5)"><path d="{SPLAT}" fill-rule="evenodd" fill="{TEAL}"/></g>'
             + eyes + f'<g transform="translate({8 * k} 0)">{MOUTHS["smile"]}</g>')
 
 

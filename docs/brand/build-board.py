@@ -35,11 +35,11 @@ def splat(fill, mark, deep, size, turn=0):
     """A game-colour splat, turned, with its mark upright on the body centre (71.5, 73.5) of the 148 x 141 splat.
     fill None draws the wild: the splat and its sparkle cut into the four colours' quarters, each in its own shade."""
     if fill:
-        body = f'<g transform="rotate({turn} 71.5 73.5)"><path d="{SPLAT}" fill="{fill}"/></g>'
+        body = f'<g transform="rotate({turn} 71.5 73.5)"><path d="{SPLAT}" fill-rule="evenodd" fill="{fill}"/></g>'
     else:
         quarters = [(GAME[0][1], 0, 0, 74, 70.5), (GAME[1][1], 74, 0, 80, 70.5), (GAME[2][1], 0, 70.5, 74, 80), (GAME[3][1], 74, 70.5, 80, 80)]
         body = "".join(f'<clipPath id="q{size}{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath>'
-                       f'<path d="{SPLAT}" fill="{c}" clip-path="url(#q{size}{i})"/>' for i, (c, x, y, w, h) in enumerate(quarters))
+                       f'<path d="{SPLAT}" fill-rule="evenodd" fill="{c}" clip-path="url(#q{size}{i})"/>' for i, (c, x, y, w, h) in enumerate(quarters))
     def drawn(shade, clip=""):
         inner = MARKS[mark].replace('stroke="#fff"', f'stroke="{shade}"').replace('fill="#fff"', f'fill="{shade}"')
         return f'<g{clip}><g transform="translate({71.5 - 32} {73.5 - 32})">{inner}</g></g>'
@@ -52,7 +52,7 @@ def critter(colour, size):
     a white ball 0.74 of it, and a pupil half the ball, offset (4.6, 5.75)."""
     eyes = "".join(f'<circle cx="{x}" cy="60" r="21.85" fill="{INK}"/><circle cx="{x}" cy="60" r="16.17" fill="{PAPER}"/>'
                    f'<circle cx="{x + 4.6}" cy="65.75" r="8.08" fill="{INK}"/>' for x in (55.4, 92.6))
-    return f'<svg viewBox="-4 -4 156 149" width="{size}" height="{size * 149 / 156:.0f}"><path d="{SPLAT}" fill="{colour}"/>{eyes}</svg>'
+    return f'<svg viewBox="-4 -4 156 149" width="{size}" height="{size * 149 / 156:.0f}"><path d="{SPLAT}" fill-rule="evenodd" fill="{colour}"/>{eyes}</svg>'
 
 
 def swatch(name):

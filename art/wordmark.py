@@ -68,12 +68,12 @@ def write(name, note, letter_fill, blob):
         f'  <g fill="{letter_fill}">{"".join(letters)}</g>\n  {blob}\n</svg>\n')
 
 
-full_blob = f'<g transform="{place}"><path d="{SPLAT}" fill="{TEAL}"/>{eyes(INK, PAPER, INK)}</g>'
+full_blob = f'<g transform="{place}"><path d="{SPLAT}" fill-rule="evenodd" fill="{TEAL}"/>{eyes(INK, PAPER, INK)}</g>'
 write("wordmark.svg", "full colour: Ink letters and the teal blob.", INK, full_blob)
 write("wordmark-reversed.svg", "reversed, for dark grounds: white letters and the teal blob.", PAPER, full_blob)
 mask = (f'<mask id="eyes"><rect x="-99999" y="-99999" width="199999" height="199999" fill="#fff"/><g transform="{place}">'
         + "".join(f'<circle cx="{x}" cy="{EYE_Y}" r="{EYE_R * BALL:.2f}" fill="#000"/><circle cx="{x + LOOK[0]}" cy="{EYE_Y + LOOK[1]}" r="{EYE_R * PUPIL:.2f}" fill="#fff"/>' for x in EYES)
         + "</g></mask>")
 write("wordmark-mono.svg", "one colour: everything Ink, with the blob's eyes cut out.", INK,
-      f'<defs>{mask}</defs><g mask="url(#eyes)"><path transform="{place}" d="{SPLAT}" fill="{INK}"/></g>')
+      f'<defs>{mask}</defs><g mask="url(#eyes)"><path transform="{place}" d="{SPLAT}" fill-rule="evenodd" fill="{INK}"/></g>')
 print("wrote wordmark.svg, wordmark-mono.svg, wordmark-reversed.svg")
