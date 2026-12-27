@@ -13,7 +13,7 @@ internal sealed class TablePlayView
 {
     // Canvas units, top to bottom: the seat bar, the heading, one instruction line, a notice strip (the recap summary, or the reshuffle notice), then the board, then the turn tray.
     private const float SeatBarUnits = 230f;
-    private const float HeadingUnits = 100f;
+    private const float HeadingUnits = 120f;
     private const float StatusUnits = 110f;
     private const float NoticeUnits = 60f;
     private const float HeadingTopUnits = SeatBarUnits;
@@ -26,6 +26,8 @@ internal sealed class TablePlayView
     private readonly Text _notice;
     private readonly SeatBar _seatBar;
     private readonly ClaimsPanel _claimsPanel;
+    private readonly Button _quit;
+    private readonly QuitPanel _quitPanel;
     private readonly BoardPanel _board;
     private readonly TurnTray _tray;
     private readonly RecapPlayer _recap;
@@ -52,6 +54,7 @@ internal sealed class TablePlayView
     public event Action<int> QuarterTurnsSelected;
     public event Action PlayAgainRequested;
     public event Action NewSetupRequested;
+    public event Action QuitRequested;
 
     // Raised with the items a finished recap showed.
     public event Action<IReadOnlyList<RecapItem>> RecapFinished;
@@ -64,6 +67,8 @@ internal sealed class TablePlayView
 
         _heading = Ui.Label("Heading", play, 76, SplatPalette.Ink, TextAnchor.MiddleCenter, FontWeight.ExtraBold);
         Band(_heading.rectTransform, HeadingTopUnits, HeadingUnits);
+        _quit = Ui.Button("Quit", play, Lang.Get("quit.button"), SplatPalette.Paper, fontSize: 30);
+        Ui.Anchored(_quit.GetComponent<RectTransform>(), new Vector2(0.80f, 1f), new Vector2(0.98f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
         _status = Ui.Label("Status", play, 34, SplatPalette.Ink, TextAnchor.UpperCenter);
         // Stop rulings are long sentences. Only this label wraps; captions and buttons stay on one line.
         _status.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -97,6 +102,9 @@ internal sealed class TablePlayView
         // Last, so it draws over everything else.
         _claimsPanel = new ClaimsPanel(play);
         _seatBar.SeatTapped += _claimsPanel.Show;
+        _quitPanel = new QuitPanel(play);
+        _quit.onClick.AddListener(_quitPanel.Show);
+        _quitPanel.Quit += () => QuitRequested?.Invoke();
 
         // After the claims panel, so it draws over everything and takes every tap while a recap plays.
         _recap = new RecapPlayer(new RecapStage(play, board, _board, _seatBar));
@@ -177,6 +185,8 @@ internal sealed class TablePlayView
         _seatBar.Paint(snapshot.View, HighlightedSeat(snapshot));
         // What the panel shows may be out of date after any action, so a render closes it.
         _claimsPanel.Hide();
+        // A finished game already offers New setup in the tray.
+        _quit.gameObject.SetActive(snapshot.Status.Kind is not (TableStatusKind.Won or TableStatusKind.Ended));
         _tray.Paint(snapshot, heading);
         PaintBoard();
     }

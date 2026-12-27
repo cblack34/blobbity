@@ -416,6 +416,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
         Assert.That(LiveButton("Spin"), Is.Null);
         Assert.That(LiveButton("PlayAgain"), Is.Not.Null);
         Assert.That(LiveButton("NewSetup"), Is.Not.Null);
+        Assert.That(LiveButton("Quit"), Is.Null, "a finished game offers New setup, not Quit");
         Assert.That(HighlightedSeats(), Is.EqualTo(new[] { "Seat1" }), "the winner is highlighted, not the seat that would be next");
         Assert.That(_root.GetComponentsInChildren<Text>(false).Any(text => text.text == "Pending tile" || text.text == "Blobbities hidden"), Is.False);
     }
@@ -456,6 +457,38 @@ public class TableSessionPlayModeTests : TableSessionFixture
         AssertSetupShows(seats: 4, ai: new[] { false, true, false, true });
         Assert.That(FindRect("Play").gameObject.activeSelf, Is.False);
         Assert.That(FindButton("Shuffle"), Is.Null, "the deck is always shuffled, so setup offers no choice");
+    }
+
+    [Test]
+    public void Quit_AsksFirst_AndKeepPlayingLeavesTheGameAsItWas()
+    {
+        var table = BeginHumanTable(LongRowSetup());
+        var before = table.Snapshot;
+
+        LiveButton("Quit").onClick.Invoke();
+        Assert.That(LiveRect("QuitPanel"), Is.Not.Null, "Quit asks before ending the game");
+        Assert.That(LiveRect("QuitPanel").Find("Panel").GetComponent<Image>().raycastTarget, Is.True, "a tap inside the panel does not reach the dim");
+        LiveButton("KeepPlaying").onClick.Invoke();
+
+        Assert.That(LiveRect("QuitPanel"), Is.Null);
+        Assert.That(FindRect("Play").gameObject.activeSelf, Is.True);
+        Assert.That(table.Snapshot, Is.SameAs(before));
+    }
+
+    [Test]
+    public void Quit_Confirmed_ShowsSetupWithTheGamesSeats_AndSaysSetupIsShown()
+    {
+        var table = NewTable();
+        table.Begin(new TableStart(3, new[] { false, true, false }, 0, false));
+        var shown = false;
+        table.SetupShown += () => shown = true;
+
+        LiveButton("Quit").onClick.Invoke();
+        LiveButton("ConfirmQuit").onClick.Invoke();
+
+        AssertSetupShows(seats: 3, ai: new[] { false, true, false });
+        Assert.That(FindRect("Play").gameObject.activeSelf, Is.False);
+        Assert.That(shown, Is.True, "the music stops on a quit as it does on New setup");
     }
 
     [Test]

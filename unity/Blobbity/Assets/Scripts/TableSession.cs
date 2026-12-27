@@ -45,6 +45,7 @@ public sealed class TableSession : MonoBehaviour
         play.PowerRequested += Submit;
         play.PlayAgainRequested += PlayAgain;
         play.NewSetupRequested += NewSetup;
+        play.QuitRequested += NewSetup;
         play.RecapFinished += FinishRecap;
         _view.SetupView.Started += Begin;
     }
@@ -77,7 +78,7 @@ public sealed class TableSession : MonoBehaviour
         Begin(new TableStart(_start.SeatCount, _start.AiSeats, (_start.FirstSeatIndex + 1) % _start.SeatCount, shuffle: true));
     }
 
-    // Setup comes back filled with the finished game's choices.
+    // Setup comes back filled with the last game's choices, after a finished game or a quit one.
     public void NewSetup()
     {
         if (_start is not null)
