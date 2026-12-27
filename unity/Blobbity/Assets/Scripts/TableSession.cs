@@ -8,7 +8,8 @@ using Blobbity.Rules;
 using UnityEngine;
 
 // Forwards the view's input to the App table and draws its snapshot. It starts games, and builds the next game's start from the last
-// (same seats, the first seat moved on); it never decides a move.
+// (same seats, the first seat moved on); it never decides a move. In the guided first game it offers and takes only the lesson's taught move,
+// as the App's Tutorial names it.
 [DefaultExecutionOrder(-100)]
 public sealed class TableSession : MonoBehaviour
 {
@@ -16,6 +17,9 @@ public sealed class TableSession : MonoBehaviour
     private TableStart _start;
     private TableView _view;
     private string _summary;
+
+    // True while the guided first game runs: only its taught move is offered or taken, and its hints show.
+    private bool _teaching;
 
     // A new game began, with its first snapshot.
     public event Action<TableSnapshot> GameStarted;
@@ -48,6 +52,7 @@ public sealed class TableSession : MonoBehaviour
         play.QuitRequested += NewSetup;
         play.RecapFinished += FinishRecap;
         _view.SetupView.Started += Begin;
+        _view.SetupView.TutorialRequested += BeginTutorial;
     }
 
     // The shuffle seed is drawn here, at the edge, so the App table stays deterministic.
@@ -62,6 +67,11 @@ public sealed class TableSession : MonoBehaviour
     }
 
     public void Begin(TableStart start, GameSetup setup) => Adopt(start, new Table(new LocalSession(), start, setup));
+
+    // The guided first game. Play again after it starts an ordinary game with the same seats.
+    public void BeginTutorial() => Adopt(Tutorial.Start, new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup()), teaching: true);
+
+    internal bool IsTeaching => _teaching;
 
     // The start the current game began from; New setup pre-fills from it.
     internal TableStart CurrentStart => _start;
@@ -83,28 +93,49 @@ public sealed class TableSession : MonoBehaviour
     {
         if (_start is not null)
         {
+            _teaching = false;
             _view.ShowSetup(_start);
             SetupShown?.Invoke();
         }
     }
 
-    public void Place(int tileX, int tileY) => Commit(() => _table.Place(tileX, tileY));
+    public void Place(int tileX, int tileY) => Commit(() =>
+    {
+        if (IsTaught(new Place(tileX, tileY, _table.Snapshot.QuarterTurns)))
+        {
+            _table.Place(tileX, tileY);
+        }
+    });
 
-    public void Submit(GameAction action) => Commit(() => _table.Submit(action));
+    public void Submit(GameAction action) => Commit(() =>
+    {
+        if (IsTaught(action))
+        {
+            _table.Submit(action);
+        }
+    });
 
     public void ConfirmIncomingSeat() => Commit(() => _table.Confirm());
 
     public void SetQuarterTurns(int quarterTurns) => Forward(() => _table.SetQuarterTurns(quarterTurns));
 
-    private void Adopt(TableStart start, Table table)
+    private void Adopt(TableStart start, Table table, bool teaching = false)
     {
         table.Start();
         _table = table;
         _start = start;
         _summary = null;
-        _view.RenderNewGame(_table.Snapshot);
+        _teaching = teaching;
+        _view.RenderNewGame(Shown(_table.Snapshot), LessonOf(_table.Snapshot));
         GameStarted?.Invoke(_table.Snapshot);
     }
+
+    private bool IsTaught(GameAction action) => !_teaching || Tutorial.Allows(_table.Snapshot, action);
+
+    // What the view draws: in the tutorial, the snapshot with only the taught move offered. Listeners still hear the real one.
+    private TableSnapshot Shown(TableSnapshot snapshot) => _teaching ? Tutorial.Narrow(snapshot) : snapshot;
+
+    private TutorialStep? LessonOf(TableSnapshot snapshot) => _teaching ? Tutorial.StepOf(snapshot) : null;
 
     // A recap or a power splash playing blocks input, since the player reports both as playing.
     private bool IsBlocked => !IsStarted || _view.Recap.IsPlaying;
@@ -136,7 +167,7 @@ public sealed class TableSession : MonoBehaviour
         }
 
         act();
-        _view.Render(_table.Snapshot, _summary);
+        _view.Render(Shown(_table.Snapshot), _summary, LessonOf(_table.Snapshot));
         SnapshotRendered?.Invoke(_table.Snapshot);
     }
 }

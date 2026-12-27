@@ -16,6 +16,8 @@ internal sealed class TablePlayView
     private const float HeadingUnits = 120f;
     private const float StatusUnits = 110f;
     private const float NoticeUnits = 60f;
+    private const int StatusFontSize = 34;
+    private const int HintFontSize = 38;
     private const float HeadingTopUnits = SeatBarUnits;
     private const float StatusTopUnits = HeadingTopUnits + HeadingUnits;
     private const float NoticeTopUnits = StatusTopUnits + StatusUnits;
@@ -39,6 +41,9 @@ internal sealed class TablePlayView
     // What the player is trying on the board: the drawn tile at a spot, or a board tile selected for a rotate or bounce. View state only: the table
     // learns of it when the strip's Place, Confirm, or Bounce is pressed, and says which spots and targets are legal.
     private TilePreview _preview;
+
+    // The tutorial's words for the step, which take the instruction line; null in an ordinary game.
+    private string _hint;
 
     // The drawn tile the holder was last looking at, when they could act, power or not: a power tile is announced when it differs from this, so
     // a re-render, a Spin, or a preview does not announce it again, but one that comes back after another tile does. It is marked when the splash
@@ -74,7 +79,7 @@ internal sealed class TablePlayView
         rules.onClick.AddListener(() => RulesRequested?.Invoke());
         _quit = Ui.Button("Quit", play, Lang.Get("quit.button"), SplatPalette.Paper, fontSize: 30);
         Ui.Anchored(_quit.GetComponent<RectTransform>(), new Vector2(0.80f, 1f), new Vector2(0.98f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
-        _status = Ui.Label("Status", play, 34, SplatPalette.Ink, TextAnchor.UpperCenter);
+        _status = Ui.Label("Status", play, StatusFontSize, SplatPalette.Ink, TextAnchor.UpperCenter);
         // Stop rulings are long sentences. Only this label wraps; captions and buttons stay on one line.
         _status.horizontalOverflow = HorizontalWrapMode.Wrap;
         Band(_status.rectTransform, StatusTopUnits, StatusUnits, 40f);
@@ -171,10 +176,11 @@ internal sealed class TablePlayView
     }
 
     // summary is the line a finished recap left, or null; it takes the notice strip until the next action.
-    public void Render(TableSnapshot snapshot, string summary = null)
+    public void Render(TableSnapshot snapshot, string summary = null, TutorialStep? lesson = null)
     {
         Canvas.ForceUpdateCanvases();
         _snapshot = snapshot;
+        _hint = lesson is { } step ? Lang.Get(HintKeyOf(step)) : null;
         if (_preview?.Holds(snapshot) == false)
         {
             _preview = null;
@@ -197,7 +203,27 @@ internal sealed class TablePlayView
     }
 
     // The instruction waits for the recap or splash that leads to it, and follows what is being tried.
-    private void PaintStatus() => _status.text = _snapshot.Recap.Count > 0 || _recap.IsPlaying ? string.Empty : InstructionText(_snapshot, _preview);
+    private static string HintKeyOf(TutorialStep step) => step switch
+    {
+        TutorialStep.Confirm => "tutorial.confirm",
+        TutorialStep.Place => "tutorial.place",
+        TutorialStep.Rotate => "tutorial.rotate",
+        TutorialStep.PlaceAfterRotate => "tutorial.rotate.place",
+        TutorialStep.Stack => "tutorial.stack",
+        TutorialStep.Bounce => "tutorial.bounce",
+        TutorialStep.PlaceAfterBounce => "tutorial.bounce.place",
+        TutorialStep.Claim => "tutorial.claim",
+        TutorialStep.Won => "tutorial.won",
+        _ => throw new ArgumentOutOfRangeException(nameof(step), step, "Unknown tutorial step."),
+    };
+
+    // A tutorial hint is set larger and bolder than an instruction, so a new player reads it.
+    private void PaintStatus()
+    {
+        _status.text = _snapshot.Recap.Count > 0 || _recap.IsPlaying ? string.Empty : _hint ?? InstructionText(_snapshot, _preview);
+        _status.font = Ui.FontOf(_hint != null ? FontWeight.SemiBold : FontWeight.Regular);
+        _status.fontSize = _hint != null ? HintFontSize : StatusFontSize;
+    }
 
     private void PaintBoard()
     {
