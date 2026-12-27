@@ -70,3 +70,8 @@ summary.and = and
 shape.row = a row
 shape.square = a square
 shape.l = an L
+
+quit.button = Quit
+quit.title = Quit this game?
+quit.keep = Keep playing
+quit.confirm = Quit

@@ -238,6 +238,13 @@ public class CaptureTour : TableSessionFixture
         Shoot("board");
     }
 
+    [UnityTest] public IEnumerator QuitConfirm()
+    {
+        yield return Try(true, 11, () => PlayUntil(s => s.View.Board.Tiles.Count >= 20 && Plain(s)));
+        LiveButton("Quit").onClick.Invoke();
+        Shoot("quit-confirm");
+    }
+
     [UnityTest] public IEnumerator BoardScrolled()
     {
         yield return Try(true, 12, () =>
