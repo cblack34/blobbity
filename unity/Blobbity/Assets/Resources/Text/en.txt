@@ -94,7 +94,7 @@ rules.body.3 = Four in a row (across, up or diagonal), four in a square, or four
 rules.title.4 = Claiming
 rules.body.4 = You claim only with the cells you just wrote, by placing or rotating a tile. If someone else finishes your shape, it does not count for you. After a claim you draw a new blobbity.
 rules.title.5 = Powers
-rules.body.5 = Some tiles carry powers, used before you place. Rotate turns a tile on the board, and can claim. Stack lets you place on top of a tile. Bounce takes a tile away, and never claims.
+rules.body.5 = Powers come with the tile you drew. Tap a ringed tile to use one. Rotate and bounce come before you place: rotate turns a tile and can claim, bounce takes one away and never claims. Stack places your tile on top.
 rules.title.6 = Pass the phone
 rules.body.6 = Hand the phone to the next seat after your turn. Your blobbities stay hidden until you tap Confirm, so keep them secret.
 
