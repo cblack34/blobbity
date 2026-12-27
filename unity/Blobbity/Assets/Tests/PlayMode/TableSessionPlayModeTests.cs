@@ -438,8 +438,12 @@ public class TableSessionPlayModeTests : TableSessionFixture
         Assert.That(FindRect("Winner").gameObject.activeInHierarchy, Is.False);
         Assert.That(FindRect("ClaimsPanel").gameObject.activeSelf, Is.False, "the claims panel does not carry over into the new game");
 
+        TableStart started = null;
+        _root.GetComponent<TableView>().SetupView.Started += draft => started ??= draft;
         table.NewSetup();
-        AssertSetupShows(seats: 3, ai: new[] { false, false, true }, firstSeat: 1);
+        AssertSetupShows(seats: 3, ai: new[] { false, false, true });
+        LiveButton("Start").onClick.Invoke();
+        Assert.That(started.FirstSeatIndex, Is.EqualTo(0), "a game started from setup begins with seat 1, wherever Play again had moved it");
     }
 
     [Test]
@@ -449,7 +453,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
 
         LiveButton("NewSetup").onClick.Invoke();
 
-        AssertSetupShows(seats: 4, ai: new[] { false, true, false, true }, firstSeat: 0);
+        AssertSetupShows(seats: 4, ai: new[] { false, true, false, true });
         Assert.That(FindRect("Play").gameObject.activeSelf, Is.False);
         Assert.That(FindButton("Shuffle"), Is.Null, "the deck is always shuffled, so setup offers no choice");
     }

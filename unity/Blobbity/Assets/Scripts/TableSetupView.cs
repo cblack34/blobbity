@@ -32,7 +32,7 @@ internal sealed class TableSetupView
 
     public void Show(TableStart draft)
     {
-        ReplaceDraft(draft.SeatCount, CopyFlags(draft), draft.FirstSeatIndex);
+        ReplaceDraft(draft.SeatCount, CopyFlags(draft));
     }
 
     private void Rebuild()
@@ -72,7 +72,7 @@ internal sealed class TableSetupView
             var button = Choice("Seats" + count, face, count.ToString(), chosen == _draft.SeatCount);
             var x = 0.42f + ((count - 2) * 0.16f);
             Band(button.GetComponent<RectTransform>(), x, x + 0.14f, top, ChoiceRowUnits);
-            button.onClick.AddListener(() => ReplaceDraft(chosen, ClampFlags(chosen), Mathf.Min(_draft.FirstSeatIndex, chosen - 1)));
+            button.onClick.AddListener(() => ReplaceDraft(chosen, ClampFlags(chosen)));
         }
     }
 
@@ -85,14 +85,11 @@ internal sealed class TableSetupView
         Band(label.rectTransform, 0.125f, 0.29f, top, SeatRowUnits);
         label.text = Seats.NameOf(_draft.SeatAt(i));
         var human = Choice("Human" + i, face, Lang.Get("setup.human"), !_draft.IsAi(i));
-        Band(human.GetComponent<RectTransform>(), 0.31f, 0.51f, top, SeatRowUnits);
+        Band(human.GetComponent<RectTransform>(), 0.31f, 0.61f, top, SeatRowUnits);
         human.onClick.AddListener(() => SetAi(i, false));
         var ai = Choice("Ai" + i, face, Lang.Get("setup.ai"), _draft.IsAi(i));
-        Band(ai.GetComponent<RectTransform>(), 0.52f, 0.72f, top, SeatRowUnits);
+        Band(ai.GetComponent<RectTransform>(), 0.62f, 0.92f, top, SeatRowUnits);
         ai.onClick.AddListener(() => SetAi(i, true));
-        var first = Choice("First" + i, face, Lang.Get("setup.first"), _draft.FirstSeatIndex == i);
-        Band(first.GetComponent<RectTransform>(), 0.74f, 0.92f, top, SeatRowUnits);
-        first.onClick.AddListener(() => ReplaceDraft(_draft.SeatCount, CopyFlags(_draft), i));
     }
 
     // A chosen option is solid ink with a white caption, an unchosen one white.
@@ -124,13 +121,13 @@ internal sealed class TableSetupView
     {
         var flags = CopyFlags(_draft);
         flags[index] = ai;
-        ReplaceDraft(_draft.SeatCount, flags, _draft.FirstSeatIndex);
+        ReplaceDraft(_draft.SeatCount, flags);
     }
 
-    private void ReplaceDraft(int seatCount, bool[] flags, int first)
+    private void ReplaceDraft(int seatCount, bool[] flags)
     {
-        // The deck is always shuffled for a player, so every draft is, whatever Show was given.
-        _draft = new TableStart(seatCount, flags, first, shuffle: true);
+        // The deck is always shuffled and seat 1 always goes first from setup, whatever Show was given.
+        _draft = new TableStart(seatCount, flags, 0, shuffle: true);
         Rebuild();
     }
 

@@ -6,7 +6,6 @@ seat.name = Seat {seat}
 setup.seats = Seats
 setup.human = Human
 setup.ai = AI
-setup.first = First
 setup.start = Start
 
 heading.turn = {seat}’s turn!

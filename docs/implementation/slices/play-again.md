@@ -90,7 +90,7 @@ Complete once when the final PR is ready for human merge. Do not use this sectio
 
 - **Outcome:** The game-end tray shows the winner, a large **Play again** button and a smaller **New setup** button.
   - **Play again** starts a new game at once with the same seats and AI choices. The first seat moves on to the next seat, wrapping around.
-  - **New setup** opens setup pre-filled with the finished game's choices, including that game's first seat.
+  - **New setup** opens setup pre-filled with the finished game's choices, including that game's first seat. **[Superseded 2026-12-26: setup no longer offers a first-seat choice; a game started from setup begins with seat 1 (#136).]**
   - The setup screen no longer has a Shuffle toggle, so every game a player starts is shuffled.
   - The seat bar highlights the winner when the game is won, and no seat when a game ends without a winner.
   - A new game resets the board scroll and closes the claims panel.
