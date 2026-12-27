@@ -13,7 +13,7 @@ internal sealed class TablePlayView
 {
     // Canvas units, top to bottom: the seat bar, the heading, one instruction line, a notice strip (the recap summary, or the reshuffle notice), then the board, then the turn tray.
     private const float SeatBarUnits = 230f;
-    private const float HeadingUnits = 100f;
+    private const float HeadingUnits = 120f;
     private const float StatusUnits = 110f;
     private const float NoticeUnits = 60f;
     private const float HeadingTopUnits = SeatBarUnits;
