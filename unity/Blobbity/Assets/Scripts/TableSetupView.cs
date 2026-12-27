@@ -28,6 +28,8 @@ internal sealed class TableSetupView
 
     public event Action RulesRequested;
 
+    public event Action TutorialRequested;
+
     public TableSetupView(RectTransform root)
     {
         _root = root;
@@ -113,8 +115,11 @@ internal sealed class TableSetupView
         Band(start.GetComponent<RectTransform>(), 0.08f, 0.92f, top, FooterUnits);
         start.onClick.AddListener(() => Started?.Invoke(_draft));
         var rules = Ui.Button("Rules", face, Lang.Get("setup.rules"), SplatPalette.Paper);
-        Band(rules.GetComponent<RectTransform>(), 0.08f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
+        Band(rules.GetComponent<RectTransform>(), 0.08f, 0.48f, top + FooterUnits + FooterGapUnits, FooterUnits);
         rules.onClick.AddListener(() => RulesRequested?.Invoke());
+        var learn = Ui.Button("LearnToPlay", face, Lang.Get("setup.learn"), SplatPalette.Paper);
+        Band(learn.GetComponent<RectTransform>(), 0.52f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
+        learn.onClick.AddListener(() => TutorialRequested?.Invoke());
     }
 
     // A band of the panel's face: between two fractions of its width, height units tall, top units below its top edge.

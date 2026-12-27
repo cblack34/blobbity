@@ -26,6 +26,7 @@ public sealed class TableView : MonoBehaviour
     private RulesDeck _rules;
     private TableSnapshot _rendered;
     private string _summary;
+    private TutorialStep? _lesson;
 
     // The two screens, whose input events the session listens to. They are built in Awake, which runs before TableSession's
     // whether the session adds this component or finds it already there.
@@ -78,27 +79,30 @@ public sealed class TableView : MonoBehaviour
         _playView.CancelRecap();
         _rendered = null;
         _summary = null;
+        _lesson = null;
         _play.gameObject.SetActive(false);
         _setup.gameObject.SetActive(true);
         _setupView.Show(draft);
     }
 
     // A new game starts with its board centred, wherever the last one was scrolled.
-    public void RenderNewGame(TableSnapshot snapshot)
+    public void RenderNewGame(TableSnapshot snapshot, TutorialStep? lesson = null)
     {
         _playView.CancelRecap();
         _playView.NewGame();
-        Render(snapshot);
+        Render(snapshot, null, lesson);
     }
 
     // summary is what the last recap showed, in a line, or null. What the snapshot has pending (its recap, or the powers of its drawn tile) starts last: it may end at once, and a recap's end renders again.
-    public void Render(TableSnapshot snapshot, string summary = null)
+    // lesson, in the guided first game, is the step whose words take the instruction line.
+    public void Render(TableSnapshot snapshot, string summary = null, TutorialStep? lesson = null)
     {
         _rendered = snapshot;
         _summary = summary;
+        _lesson = lesson;
         _setup.gameObject.SetActive(false);
         _play.gameObject.SetActive(true);
-        _playView.Render(snapshot, summary);
+        _playView.Render(snapshot, summary, lesson);
         _playView.PlayPending(snapshot);
     }
 
@@ -182,7 +186,7 @@ public sealed class TableView : MonoBehaviour
 
         // Anchor changes do not update child rects until the canvas lays out. The board measures those rects.
         Canvas.ForceUpdateCanvases();
-        _playView.Render(_rendered, _summary);
+        _playView.Render(_rendered, _summary, _lesson);
     }
 
     private void EnsureEventSystem()

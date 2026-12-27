@@ -97,3 +97,14 @@ rules.title.5 = Powers
 rules.body.5 = Some tiles carry powers, used before you place. Rotate turns a tile on the board, and can claim. Stack lets you place on top of a tile. Bounce takes a tile away, and never claims.
 rules.title.6 = Pass the phone
 rules.body.6 = Hand the phone to the next seat after your turn. Your blobbities stay hidden until you tap Confirm, so keep them secret.
+
+setup.learn = Learn to play
+tutorial.confirm = Tap Confirm to see your two secret blobbities: shapes to make on the board.
+tutorial.place = Your goal: make the red square on your card. First, tap the dashed spot, then Place.
+tutorial.rotate = Your tile has Rotate: tap the ringed tile, tap the turning arrow, then Confirm.
+tutorial.rotate.place = Now place your tile: tap the dashed spot, then Place.
+tutorial.stack = Your tile has Stack: tap the ringed tile to go on top, then Place.
+tutorial.bounce = Your tile has Bounce: tap the ringed tile, then Bounce to take it away.
+tutorial.bounce.place = Now place your tile: tap the dashed spot, then Place.
+tutorial.claim = This all-red tile makes your red square. Place it to win!
+tutorial.won = You've got it! Play again for a real game against the computer, or New setup to choose seats.
