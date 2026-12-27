@@ -223,6 +223,7 @@ Each track is three layers of the same length to the sample, so they play in syn
 - At a pass-and-play hand-off only the base layer plays, about 6 dB lower. On a win every layer plays, then the music fades out.
 - Layers fade over about 1.5 seconds, by volume only; tempo and pitch never change.
 - Tracks play in playlist order with 10–20 seconds of silence between them. After 2 minutes with no input the music fades out.
+- When the player has other audio playing, such as their own music or a podcast, the game's music fades to silence and only theirs plays; it fades back when theirs stops. This is checked every second. Android cannot tell the player's audio from the game's, so there it is not checked while the game's music sounds, and a track that starts under other audio stays silent until the next one.
 
 | Track | Tempo and key | Length |
 | --- | --- | --- |

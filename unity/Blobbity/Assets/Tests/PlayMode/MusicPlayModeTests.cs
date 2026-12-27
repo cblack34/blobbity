@@ -389,6 +389,103 @@ public class MusicPlayModeTests : TableSessionFixture
         Assert.That(music.Sources[0].volume, Is.EqualTo(0.2f).Within(0.001f));
     }
 
+    [Test]
+    public void WhenOtherAudioIsPlayingAtGameStart_TheMusicStaysSilent_ButKeepsItsTrackRunning()
+    {
+        var other = true;
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.OtherAudioPlaying = _ => other;
+
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+        music.Step(0.75f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "asked at the start, not a second in");
+
+        music.Step(5f);
+
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f));
+        Assert.That(music.Playing, Is.True, "the track is scheduled all the same");
+    }
+
+    [Test]
+    public void WhenTheOtherAudioStops_TheMusicFadesBackIn()
+    {
+        var other = true;
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.OtherAudioPlaying = _ => other;
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+        music.Step(5f);
+        other = false;
+
+        music.Step(0.5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f), "it is asked about once a second");
+
+        music.Step(0.5f);
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(MusicPlayer.DefaultMasterVolume));
+
+        music.Step(5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f));
+    }
+
+    [Test]
+    public void WhenOtherAudioStartsMidTrack_TheMusicFadesOut_AndTheTrackKeepsRunning()
+    {
+        var other = false;
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.OtherAudioPlaying = _ => other;
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+        music.Step(5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f));
+        var track = music.CurrentTrack;
+        other = true;
+
+        music.Step(1f);
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(MusicPlayer.DefaultMasterVolume));
+
+        music.Step(5f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f));
+        Assert.That(music.Playing && music.CurrentTrack == track, Is.True);
+    }
+
+    [Test]
+    public void LayersEarnedWhileOtherAudioPlays_ComeInWithTheMusic_WhenItEnds()
+    {
+        var other = true;
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.OtherAudioPlaying = _ => other;
+        table.Begin(TableStart.PassAndPlayDraft());
+        music.Hear(Snapshot(TableStatus.ToAct(SeatOne), 0, 3));
+        music.Step(5f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f));
+        other = false;
+
+        music.Step(1f);
+        music.Step(5f);
+
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f));
+    }
+
+    [Test]
+    public void WhereOtherAudioCannotBeToldWhileTheMusicSounds_TheLastAnswerHolds()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.OtherAudioPlaying = ourMusicSounding => ourMusicSounding ? (bool?)null : true;
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+
+        music.Step(5f, music.TrackEnd - 100);
+        music.Step(5f, music.TrackEnd - 90);
+
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "asked at the track's start, not again while it sounds");
+    }
+
     private static void AssertMix(TableSnapshot snapshot, bool bed, bool pulse, bool sparkle)
     {
         var mix = MusicMix.For(snapshot);

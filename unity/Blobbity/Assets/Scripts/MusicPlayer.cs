@@ -20,6 +20,7 @@ public sealed class MusicPlayer : MonoBehaviour
     private const float FinaleFadeSeconds = 4f;
     private const float IdleSeconds = 120f;
     private const float IdleFadeSeconds = 3f;
+    private const float OtherAudioPollSeconds = 1f;
     private const float MinGapSeconds = 10f;
     private const float MaxGapSeconds = 20f;
 
@@ -41,6 +42,9 @@ public sealed class MusicPlayer : MonoBehaviour
     private MusicMix _mix;
     private float _dipVolume = 1f;
     private float _fadeVolume = 1f;
+    private float _otherAudioVolume = 1f;
+    private float _otherAudioPollSeconds;
+    private bool _otherAudioPlaying;
     private float _idleSeconds;
     private float _finaleSeconds;
 
@@ -48,6 +52,9 @@ public sealed class MusicPlayer : MonoBehaviour
     public float MasterVolume { get; set; } = DefaultMasterVolume;
 
     public bool Muted { get; set; }
+
+    // Asked whether our own music is sounding; null when it cannot be told then.
+    internal System.Func<bool, bool?> OtherAudioPlaying { get; set; } = OtherAudio.IsPlaying;
 
     internal AudioSource[] Sources => _sources;
 
@@ -94,6 +101,7 @@ public sealed class MusicPlayer : MonoBehaviour
         _now = now;
         if (_running)
         {
+            Listen(seconds);
             Advance(now);
         }
 
@@ -141,6 +149,9 @@ public sealed class MusicPlayer : MonoBehaviour
         _finaleSeconds = 0f;
         _running = true;
         _now = AudioSettings.dspTime;
+        _otherAudioPlaying = OtherAudioPlaying(false) ?? false;
+        _otherAudioVolume = _otherAudioPlaying ? 0f : 1f;
+        _otherAudioPollSeconds = 0f;
         _nextTrackAt = _now + StartLeadSeconds;
         Advance(_now);
     }
@@ -157,6 +168,20 @@ public sealed class MusicPlayer : MonoBehaviour
         _mix = next;
         _idleSeconds = 0f;
     }
+
+    // The music stays out of other audio: it is asked for at each track start, and, where it can be told, every second, so the music fades away
+    // when the other audio begins and back when it ends. The layers, the timing and the sync carry on silent underneath.
+    private void Listen(float seconds)
+    {
+        _otherAudioPollSeconds += seconds;
+        if (_otherAudioPollSeconds >= OtherAudioPollSeconds)
+        {
+            _otherAudioPollSeconds = 0f;
+            _otherAudioPlaying = OtherAudioPlaying(OurMusicSounding) ?? _otherAudioPlaying;
+        }
+    }
+
+    private bool OurMusicSounding => _playing && _now >= _trackStart;
 
     // Any press counts as input, even one that only previews a move and so draws no new snapshot.
     internal void Touched() => _idleSeconds = 0f;
@@ -243,10 +268,12 @@ public sealed class MusicPlayer : MonoBehaviour
         var fadingOut = _idleSeconds >= IdleSeconds || _finaleSeconds >= FinaleHoldSeconds;
         _fadeVolume = Mathf.MoveTowards(_fadeVolume, fadingOut ? 0f : 1f, seconds / (_mix.FadesOut ? (fadingOut ? FinaleFadeSeconds : LayerFadeSeconds) : IdleFadeSeconds));
 
+        _otherAudioVolume = Mathf.MoveTowards(_otherAudioVolume, _otherAudioPlaying ? 0f : 1f, seconds / LayerFadeSeconds);
+
         var master = Muted ? 0f : Mathf.Clamp01(MasterVolume);
         for (var i = 0; i < _sources.Length; i++)
         {
-            _sources[i].volume = _layerVolume[i] * _dipVolume * _fadeVolume * master;
+            _sources[i].volume = _layerVolume[i] * _dipVolume * _fadeVolume * _otherAudioVolume * master;
         }
     }
 }
