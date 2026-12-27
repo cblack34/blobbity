@@ -418,6 +418,23 @@ public class SfxPlayModeTests : TableSessionFixture
         Assert.That(asked.Last(), Is.True, "frame time ran past the win, but the audio clock says it still sounds");
     }
 
+    [Test]
+    public void MutingSoundEffectsMidSound_ReleasesTheMusicFromTheDuck()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft(), SetupWith(BlankTile("lid")));
+        music.Step(5f);
+        var steady = music.Sources[0].volume;
+        _root.GetComponent<SfxPlayer>().Play("win");
+        music.Step(0.1f);
+        Assert.That(music.Sources[0].volume, Is.LessThan(steady), "ducked under the win");
+
+        SoundSettings.SfxMuted = true;
+        music.Step(0.4f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(steady).Within(steady * 0.001f), "nothing heard, so nothing to duck under");
+    }
+
     [UnityTest]
     public IEnumerator ASoundStillPlaying_IsNotCutOff_WhenTheSourcesComeRoundAgain()
     {

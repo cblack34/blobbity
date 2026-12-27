@@ -284,7 +284,8 @@ public sealed class MusicPlayer : MonoBehaviour
 
         // The duck is quick: it comes in over about 50 ms, since a sound effect is short, and goes out over about 300 ms.
         _sfxSeconds = Mathf.Max(0f, _sfxSeconds - seconds);
-        var ducking = _sfxSeconds > 0f;
+        // Silenced effects, muted or at zero mid-sound, release the music at once.
+        var ducking = _sfxSeconds > 0f && SoundSettings.SfxLevel > 0f;
         _sfxDuckVolume = Mathf.MoveTowards(_sfxDuckVolume, ducking ? SfxDuckVolume : 1f, seconds * (1f - SfxDuckVolume) / (ducking ? SfxDuckAttackSeconds : SfxDuckReleaseSeconds));
 
         var level = SoundSettings.MusicLevel;
