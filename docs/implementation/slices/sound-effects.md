@@ -96,8 +96,8 @@ Tracked in #134.
 
 Complete once when the final PR is ready for human merge. Do not use this section for WIP status.
 
-- **Outcome:** Pending.
-- **Verification:** Pending.
+- **Outcome:** PR #161. Seven sound effects play as each move shows, the music dips under them, and `SoundSettings` saves overall, music and sound-effect levels for #135.
+- **Verification:** `dotnet test` Rules 243 and App 94 passed; Unity PlayMode passed with 0 failures (CaptureTour skipped). Device checks are listed above.
 - **Deviations:** none.
 - **Unresolved gates or risks:** the device checks above.
 - **Refactor and handoff receipt:** In the PR body and on issue #134.

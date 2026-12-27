@@ -1,6 +1,7 @@
 namespace Blobbity.Player.Tests
 {
 
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Blobbity.App;
@@ -8,6 +9,7 @@ using Blobbity.Player;
 using Blobbity.Rules;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 // The sound effects: which sound each moment makes, that each moment makes one, and the levels and the music's give-way around them.
 // Recaps play for real, since a sound goes with what the recap shows.
@@ -396,6 +398,55 @@ public class SfxPlayModeTests : TableSessionFixture
         table.SetQuarterTurns(1);
         table.PlayAgain();
         Assert.That(music.OtherAudioMuting, Is.True, "a sound effect is still sounding, so the check cannot tell; the last answer stands");
+    }
+
+    [Test]
+    public void ASoundEffect_CountsAsOurAudioUntilItsEndOnTheAudioClock_EvenWhenTheFrameCountdownRunsOutFirst()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        var asked = new List<bool>();
+        music.OtherAudioPlaying = ourAudioSounding =>
+        {
+            asked.Add(ourAudioSounding);
+            return ourAudioSounding ? (bool?)null : false;
+        };
+        table.Begin(TableStart.PassAndPlayDraft(), SetupWith(BlankTile("lid")));
+        _root.GetComponent<SfxPlayer>().Play("win");
+        music.Step(2.5f, AudioSettings.dspTime);
+        music.Step(1.1f, AudioSettings.dspTime);
+        Assert.That(asked.Last(), Is.True, "frame time ran past the win, but the audio clock says it still sounds");
+    }
+
+    [UnityTest]
+    public IEnumerator ASoundStillPlaying_IsNotCutOff_WhenTheSourcesComeRoundAgain()
+    {
+        NewTable();
+        var sfx = _root.GetComponent<SfxPlayer>();
+        sfx.Play("win");
+        sfx.Play("rotate");
+        sfx.Play("rotate");
+        sfx.Play("rotate");
+        yield return new WaitForSeconds(0.6f);
+        Assert.That(Voice("win").isPlaying, Is.True, "the win outlasts the turns");
+
+        sfx.Play("place");
+        Assert.That(Voice("win").isPlaying, Is.True, "a free source takes the new sound, not the one still sounding the win");
+    }
+
+    [Test]
+    public void ChangingTheSoundEffectLevel_ReachesASoundAlreadyPlaying()
+    {
+        NewTable();
+        var sfx = _root.GetComponent<SfxPlayer>();
+        sfx.Play("win");
+        SoundSettings.SfxVolume = 0.3f;
+        sfx.SendMessage("Update");
+        Assert.That(Voice("win").volume, Is.EqualTo(0.3f).Within(0.001f));
+
+        SoundSettings.SfxMuted = true;
+        sfx.SendMessage("Update");
+        Assert.That(Voice("win").volume, Is.EqualTo(0f));
     }
 
     private AudioSource Voice(string clip) => _root.GetComponents<AudioSource>().Single(source => source.clip != null && source.clip.name == clip);

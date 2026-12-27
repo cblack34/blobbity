@@ -88,7 +88,20 @@ public sealed class SfxPlayer : MonoBehaviour
         session.RecapItemStarted += (items, index) => Play(NameFor(items, index));
     }
 
-    private void Play(string name)
+    // A change to the sound-effect volume or mute reaches sounds already playing, such as the three-second win.
+    private void Update()
+    {
+        var level = SoundSettings.SfxLevel;
+        foreach (var voice in _voices)
+        {
+            if (voice.isPlaying)
+            {
+                voice.volume = level;
+            }
+        }
+    }
+
+    internal void Play(string name)
     {
         var level = SoundSettings.SfxLevel;
         if (name == null || level <= 0f || !_clips.TryGetValue(name, out var clip))

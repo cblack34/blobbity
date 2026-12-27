@@ -44,6 +44,7 @@ public sealed class MusicPlayer : MonoBehaviour
     private float _dipVolume = 1f;
     private float _sfxDuckVolume = 1f;
     private float _sfxSeconds;
+    private double _sfxEnd;
     private float _fadeVolume = 1f;
     private float _otherAudioVolume = 1f;
     private float _otherAudioPollSeconds;
@@ -184,10 +185,15 @@ public sealed class MusicPlayer : MonoBehaviour
         }
     }
 
-    private bool OurAudioSounding => (_playing && _now >= _trackStart) || _sfxSeconds > 0f;
+    // A sound effect counts until its end on the audio clock, not the frame countdown the duck uses, which can run out a frame early.
+    private bool OurAudioSounding => (_playing && _now >= _trackStart) || _sfxSeconds > 0f || AudioSettings.dspTime < _sfxEnd;
 
     // A sound effect of this length starts: the music ducks under it, and counts it among our own audio.
-    internal void SfxStarted(float seconds) => _sfxSeconds = Mathf.Max(_sfxSeconds, seconds);
+    internal void SfxStarted(float seconds)
+    {
+        _sfxSeconds = Mathf.Max(_sfxSeconds, seconds);
+        _sfxEnd = System.Math.Max(_sfxEnd, AudioSettings.dspTime + seconds);
+    }
 
     // Any press counts as input, even one that only previews a move and so draws no new snapshot.
     internal void Touched() => _idleSeconds = 0f;
