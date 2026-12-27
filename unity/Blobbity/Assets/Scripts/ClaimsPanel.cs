@@ -11,8 +11,6 @@ using UnityEngine.UI;
 internal sealed class ClaimsPanel
 {
     private const float PanelHeightUnits = 620f;
-    private const float OutlineUnits = 8f;
-    private const float DropUnits = 14f;
 
     private readonly RectTransform _root;
 
@@ -28,12 +26,8 @@ internal sealed class ClaimsPanel
         Ui.Clear(_root);
         // Shown first: the cards measure their slots, and a slot under an inactive parent has no size to measure.
         _root.gameObject.SetActive(true);
-        var dim = Ui.Tappable(Ui.Image("Dim", _root, SplatPalette.Overlay));
-        Ui.Stretch(dim.GetComponent<RectTransform>());
+        var (dim, panel) = Ui.ModalPanel(_root, 0.03f, PanelHeightUnits);
         dim.onClick.AddListener(Hide);
-
-        var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, OutlineUnits, DropUnits);
-        PlacePanel(panel.rectTransform);
         var face = Ui.ToyFace(panel);
 
         var critterSlot = Ui.Rect("CritterSlot", face);
@@ -62,14 +56,6 @@ internal sealed class ClaimsPanel
     }
 
     public void Hide() => _root.gameObject.SetActive(false);
-
-    private static void PlacePanel(RectTransform rect)
-    {
-        rect.anchorMin = new Vector2(0.03f, 0.5f);
-        rect.anchorMax = new Vector2(0.97f, 0.5f);
-        rect.offsetMin = new Vector2(0f, -PanelHeightUnits / 2f);
-        rect.offsetMax = new Vector2(0f, PanelHeightUnits / 2f);
-    }
 
     // A row holds the claims needed to win. One placement can claim both held blobbities, so a row one short of the win count can end one over it and must stay inside the panel.
     private static (Vector2 Min, Vector2 Max) CardAnchors(int index, int slots)

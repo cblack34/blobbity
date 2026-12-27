@@ -52,7 +52,7 @@ internal sealed class TableSetupView
         var top = PaddingUnits;
         var title = Ui.Image("Title", face, Color.white, Ui.Wordmark);
         title.preserveAspect = true;
-        Band(title.rectTransform, 0.05f, 0.95f, top, TitleUnits);
+        Ui.Band(title.rectTransform, 0.05f, 0.95f, top, TitleUnits);
         top += TitleUnits + SectionGapUnits;
         PaintSeatCount(face, top);
         top += ChoiceRowUnits + SectionGapUnits;
@@ -69,14 +69,14 @@ internal sealed class TableSetupView
     private void PaintSeatCount(Transform face, float top)
     {
         var seats = Ui.Label("Seats", face, 40, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.SemiBold);
-        Band(seats.rectTransform, 0.08f, 0.40f, top, ChoiceRowUnits);
+        Ui.Band(seats.rectTransform, 0.08f, 0.40f, top, ChoiceRowUnits);
         seats.text = Lang.Get("setup.seats");
         for (var count = 2; count <= 4; count++)
         {
             var chosen = count;
             var button = Choice("Seats" + count, face, count.ToString(), chosen == _draft.SeatCount);
             var x = 0.42f + ((count - 2) * 0.16f);
-            Band(button.GetComponent<RectTransform>(), x, x + 0.14f, top, ChoiceRowUnits);
+            Ui.Band(button.GetComponent<RectTransform>(), x, x + 0.14f, top, ChoiceRowUnits);
             button.onClick.AddListener(() => ReplaceDraft(chosen, ClampFlags(chosen)));
         }
     }
@@ -84,16 +84,16 @@ internal sealed class TableSetupView
     private void PaintSeatRow(Transform face, int i, float top)
     {
         var critter = Ui.Rect("Critter" + i, face);
-        Band(critter, 0.03f, 0.115f, top, SeatRowUnits);
+        Ui.Band(critter, 0.03f, 0.115f, top, SeatRowUnits);
         CritterPainter.PaintFitted(critter, i);
         var label = Ui.Label("Seat" + i, face, 36, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.SemiBold);
-        Band(label.rectTransform, 0.125f, 0.29f, top, SeatRowUnits);
+        Ui.Band(label.rectTransform, 0.125f, 0.29f, top, SeatRowUnits);
         label.text = Seats.NameOf(_draft.SeatAt(i));
         var human = Choice("Human" + i, face, Lang.Get("setup.human"), !_draft.IsAi(i));
-        Band(human.GetComponent<RectTransform>(), 0.31f, 0.61f, top, SeatRowUnits);
+        Ui.Band(human.GetComponent<RectTransform>(), 0.31f, 0.61f, top, SeatRowUnits);
         human.onClick.AddListener(() => SetAi(i, false));
         var ai = Choice("Ai" + i, face, Lang.Get("setup.ai"), _draft.IsAi(i));
-        Band(ai.GetComponent<RectTransform>(), 0.62f, 0.92f, top, SeatRowUnits);
+        Ui.Band(ai.GetComponent<RectTransform>(), 0.62f, 0.92f, top, SeatRowUnits);
         ai.onClick.AddListener(() => SetAi(i, true));
     }
 
@@ -112,20 +112,14 @@ internal sealed class TableSetupView
     private void PaintFooter(Transform face, float top)
     {
         var start = Ui.Button("Start", face, Lang.Get("setup.start"), SplatPalette.Go);
-        Band(start.GetComponent<RectTransform>(), 0.08f, 0.92f, top, FooterUnits);
+        Ui.Band(start.GetComponent<RectTransform>(), 0.08f, 0.92f, top, FooterUnits);
         start.onClick.AddListener(() => Started?.Invoke(_draft));
         var rules = Ui.Button("Rules", face, Lang.Get("setup.rules"), SplatPalette.Paper);
-        Band(rules.GetComponent<RectTransform>(), 0.08f, 0.48f, top + FooterUnits + FooterGapUnits, FooterUnits);
+        Ui.Band(rules.GetComponent<RectTransform>(), 0.08f, 0.48f, top + FooterUnits + FooterGapUnits, FooterUnits);
         rules.onClick.AddListener(() => RulesRequested?.Invoke());
         var learn = Ui.Button("LearnToPlay", face, Lang.Get("setup.learn"), SplatPalette.Paper);
-        Band(learn.GetComponent<RectTransform>(), 0.52f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
+        Ui.Band(learn.GetComponent<RectTransform>(), 0.52f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
         learn.onClick.AddListener(() => TutorialRequested?.Invoke());
-    }
-
-    // A band of the panel's face: between two fractions of its width, height units tall, top units below its top edge.
-    private static void Band(RectTransform rect, float minX, float maxX, float top, float height)
-    {
-        Ui.Anchored(rect, new Vector2(minX, 1f), new Vector2(maxX, 1f), new Vector2(0f, -(top + height)), new Vector2(0f, -top));
     }
 
     private void SetAi(int index, bool ai)
