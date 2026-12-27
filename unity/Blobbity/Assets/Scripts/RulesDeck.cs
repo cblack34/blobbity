@@ -31,6 +31,7 @@ internal sealed class RulesDeck
     private readonly Button _next;
     private readonly RectTransform _panel;
     private int _page;
+    private int _claimsToWin;
 
     public RulesDeck(RectTransform parent)
     {
@@ -88,8 +89,9 @@ internal sealed class RulesDeck
 
     private bool IsLastPage => _page == PageCount - 1;
 
-    public void Show()
+    public void Show(int claimsToWin)
     {
+        _claimsToWin = claimsToWin;
         _root.SetAsLastSibling();
         // Shown first: the cards measure their slots, and a slot under an inactive parent has no size to measure.
         _root.gameObject.SetActive(true);
@@ -119,7 +121,7 @@ internal sealed class RulesDeck
     {
         var number = _page + 1;
         _title.text = Lang.Get("rules.title." + number);
-        _body.text = Lang.Get("rules.body." + number, ("count", OrdinaryCatalog.ClaimsRequiredToWin));
+        _body.text = Lang.Get("rules.body." + number, ("win", Lang.Count("rules.win", _claimsToWin)));
         Ui.SetEnabled(_back, _page > 0);
         Ui.CaptionOf(_next).text = Lang.Get(IsLastPage ? "rules.done" : "rules.next");
         PaintDots();

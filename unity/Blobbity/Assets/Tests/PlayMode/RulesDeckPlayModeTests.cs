@@ -2,6 +2,7 @@ namespace Blobbity.Player.Tests
 {
 
 using Blobbity.Player;
+using Blobbity.Rules;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -72,6 +73,20 @@ public class RulesDeckPlayModeTests : TableSessionFixture
 
         LiveButton("RulesHelp").onClick.Invoke();
         Assert.That(Deck.Page, Is.EqualTo(1), "the deck reopens on the page last read");
+    }
+
+    [Test]
+    public void TheGoalPage_ShowsTheWinCountOfTheGameBeingPlayed()
+    {
+        var table = NewTable();
+        LiveButton("Rules").onClick.Invoke();
+        Assert.That(FindText("RulesBody").text, Does.Contain(Lang.Count("rules.win", OrdinaryCatalog.ClaimsRequiredToWin)), "from setup, the ordinary count");
+        LiveButton("CloseRules").onClick.Invoke();
+
+        LiveButton("LearnToPlay").onClick.Invoke();
+        table.ConfirmIncomingSeat();
+        LiveButton("RulesHelp").onClick.Invoke();
+        Assert.That(FindText("RulesBody").text, Does.Contain(Lang.Count("rules.win", 1)), "the lesson is won with one claim");
     }
 
     private static void SwipeBy(Swipe swipe, float shareOfWidth)
