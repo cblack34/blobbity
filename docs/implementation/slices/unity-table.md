@@ -75,7 +75,7 @@ Claim fixtures and the local session are on `main`. The build brief's next consu
 
 ## High-level approach
 
-Composition asks for the seat count, which seats are AI, and the first seat, then starts one `LocalSession` with the named deck. The turn loop reads the current seat's view. A human confirms before the hand is shown, then taps a highlighted slot. Quarter-turns 0 through 3 are part of that placement. An AI seat calls `AiPlayer.ChoosePlacement` with its view and the session preview, and the session places the result. Claimed blobbities render beside the lattice. Automated play uses a fixed deck order. A human session may shuffle that same deck in the player before start.
+Composition asks for the seat count, which seats are AI, and the first seat **[Superseded 2026-12-26: setup no longer asks for the first seat; seat 1 starts (#136)]**, then starts one `LocalSession` with the named deck. The turn loop reads the current seat's view. A human confirms before the hand is shown, then taps a highlighted slot. Quarter-turns 0 through 3 are part of that placement. An AI seat calls `AiPlayer.ChoosePlacement` with its view and the session preview, and the session places the result. Claimed blobbities render beside the lattice. Automated play uses a fixed deck order. A human session may shuffle that same deck in the player before start.
 
 The package build copies Release DLLs into `packages/com.blobbity.game`. Unity does not reference the App project.
 
