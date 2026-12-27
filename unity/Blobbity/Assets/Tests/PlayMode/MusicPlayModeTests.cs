@@ -38,6 +38,16 @@ public class MusicPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void WhileTheOutgoingSeatsRecapPlays_TheHandOffHasNoCoverYet_SoTheMusicStaysEarned()
+    {
+        var pending = new RecapItem[] { new RecapReshuffled(SeatOne) };
+
+        var mix = MusicMix.For(Snapshot(TableStatus.ToConfirm(SeatOne), 0, 3, recap: pending));
+
+        Assert.That((mix.Bed, mix.Pulse, mix.Sparkle, mix.Dip), Is.EqualTo((true, true, true, false)));
+    }
+
+    [Test]
     public void AWin_PlaysEveryLayerThenFinishes_AndAnEndedOrStoppedGameIsSilent()
     {
         var won = MusicMix.For(Snapshot(TableStatus.Won(SeatOne), 0, 4));
@@ -204,6 +214,27 @@ public class MusicPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void AFinaleThatCrossesATrackBoundary_KeepsFadingOut_InsteadOfStartingOver()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        var beforeTheEnd = music.TrackEnd - 100;
+        music.Step(5f, beforeTheEnd);
+        music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+        music.Step(3f, beforeTheEnd);
+        var fading = music.Sources[0].volume;
+        Assert.That(fading, Is.GreaterThan(0f).And.LessThan(MusicPlayer.DefaultMasterVolume), "the win is mid-fade");
+
+        music.Step(0.5f, music.TrackEnd + 0.1);
+        music.Step(0.5f, music.TrackEnd + 0.1);
+
+        Assert.That(music.Sources[0].volume, Is.LessThan(fading), "it kept fading across the boundary");
+        music.Step(1f, music.TrackEnd + 0.1);
+        Assert.That(music.Running, Is.False);
+    }
+
+    [Test]
     public void APressCountsAsInput_SoAViewOnlyMoveKeepsTheMusicFromFading_AndBringsItBackFromAFade()
     {
         var table = NewTable();
@@ -238,8 +269,11 @@ public class MusicPlayModeTests : TableSessionFixture
         yield return WithLiveInput<Mouse>(table, (camera, mouse) => PressAndCheck(music, mouse));
     }
 
+    // WithLiveInput's own renders reset the idle timer, so the quiet is set again here, right before the press.
     private static IEnumerator PressAndCheck(MusicPlayer music, Mouse mouse)
     {
+        music.Step(130f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f));
         yield return Hold(mouse, new Vector2(10f, 10f));
         music.Step(1.5f);
         Assert.That(music.Sources[0].volume, Is.GreaterThan(0f), "the press brought the music back");
@@ -282,7 +316,7 @@ public class MusicPlayModeTests : TableSessionFixture
     }
 
     // A table of two seats with the given claims each; the first seat is the viewer.
-    private static TableSnapshot Snapshot(TableStatus status, int firstClaims, int secondClaims, int claimsToWin = 4)
+    private static TableSnapshot Snapshot(TableStatus status, int firstClaims, int secondClaims, int claimsToWin = 4, RecapItem[] recap = null)
     {
         var seats = new[] { firstClaims, secondClaims }
             .Select((count, seat) => new SeatClaims(
@@ -302,7 +336,7 @@ public class MusicPlayModeTests : TableSessionFixture
             new TileId[0],
             claimsToWin,
             new SymbolId[0]);
-        return new TableSnapshot(view, false, false, true, new LegalPlacement[0], new PowerTargets[0], 0, status, TableNotice.None);
+        return new TableSnapshot(view, false, false, true, new LegalPlacement[0], new PowerTargets[0], 0, status, TableNotice.None, SeatOne, recap ?? new RecapItem[0]);
     }
 }
 }

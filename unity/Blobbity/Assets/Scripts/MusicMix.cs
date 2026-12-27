@@ -21,7 +21,7 @@ internal readonly struct MusicMix
 
     public bool Sparkle { get; }
 
-    // The pass-and-play hand-off: the music drops back to its base layer and sits lower.
+    // The pass-and-play hand-off cover, which waits for the outgoing player's recap: the music drops back to its base layer and sits lower.
     public bool Dip { get; }
 
     // A win: every layer plays, then the whole track fades out.
@@ -33,8 +33,9 @@ internal readonly struct MusicMix
         {
             case TableStatusKind.Won:
                 return Finale();
-            case TableStatusKind.ToConfirm:
+            case TableStatusKind.ToConfirm when snapshot.Recap.Count == 0:
                 return Handoff();
+            case TableStatusKind.ToConfirm:
             case TableStatusKind.ToAct:
                 var mostClaims = MostClaims(snapshot.View);
                 return Earned(mostClaims >= 1, mostClaims >= snapshot.View.ClaimsRequiredToWin - 1);

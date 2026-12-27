@@ -138,7 +138,14 @@ public sealed class MusicPlayer : MonoBehaviour
 
     internal void Hear(TableSnapshot snapshot)
     {
-        _mix = MusicMix.For(snapshot);
+        var next = MusicMix.For(snapshot);
+        if (next.FadesOut && !_mix.FadesOut && !_playing)
+        {
+            // The finale hold waits for the track the win starts, which is scheduled ahead.
+            _finaleSeconds = -(float)StartLeadSeconds;
+        }
+
+        _mix = next;
         _idleSeconds = 0f;
     }
 
@@ -155,7 +162,6 @@ public sealed class MusicPlayer : MonoBehaviour
         else if (!_playing && _mix.FadesOut)
         {
             // A win in the gap between tracks plays out over a track that starts now, not the next one in line.
-            _finaleSeconds = -(float)StartLeadSeconds;
             _running = StartNextTrack(now + StartLeadSeconds);
         }
         else if (!_playing && now + StartLeadSeconds >= _nextTrackAt)
