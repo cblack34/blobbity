@@ -11,11 +11,12 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(TableSession))]
 public sealed class MusicPlayer : MonoBehaviour
 {
-    public const float DefaultMasterVolume = 0.5f;
-
     private const string PlaylistFile = "Music/playlist";
     private const float LayerFadeSeconds = 1.5f;
     private const float DipVolume = 0.5f;
+    private const float SfxDuckVolume = 0.7f;
+    private const float SfxDuckAttackSeconds = 0.05f;
+    private const float SfxDuckReleaseSeconds = 0.3f;
     private const float FinaleHoldSeconds = 2f;
     private const float FinaleFadeSeconds = 4f;
     private const float IdleSeconds = 120f;
@@ -41,6 +42,9 @@ public sealed class MusicPlayer : MonoBehaviour
     private double _nextTrackAt;
     private MusicMix _mix;
     private float _dipVolume = 1f;
+    private float _sfxDuckVolume = 1f;
+    private float _sfxSeconds;
+    private double _sfxEnd;
     private float _fadeVolume = 1f;
     private float _otherAudioVolume = 1f;
     private float _otherAudioPollSeconds;
@@ -48,15 +52,13 @@ public sealed class MusicPlayer : MonoBehaviour
     private float _idleSeconds;
     private float _finaleSeconds;
 
-    // The settings screen's hook: 0 to 1, and a mute that keeps the music running underneath.
-    public float MasterVolume { get; set; } = DefaultMasterVolume;
-
-    public bool Muted { get; set; }
-
-    // Asked whether our own music is sounding; null when it cannot be told then.
+    // Asked whether our own audio, music or a sound effect, is sounding; null when it cannot be told then.
     internal System.Func<bool, bool?> OtherAudioPlaying { get; set; } = OtherAudio.IsPlaying;
 
     internal AudioSource[] Sources => _sources;
+
+    // True while another app's audio is believed to be playing, so the music is held silent.
+    internal bool OtherAudioMuting => _otherAudioPlaying;
 
     internal string CurrentTrack { get; private set; }
 
@@ -149,7 +151,7 @@ public sealed class MusicPlayer : MonoBehaviour
         _finaleSeconds = 0f;
         _running = true;
         _now = AudioSettings.dspTime;
-        _otherAudioPlaying = OtherAudioPlaying(false) ?? false;
+        _otherAudioPlaying = OtherAudioPlaying(OurAudioSounding) ?? _otherAudioPlaying;
         _otherAudioVolume = _otherAudioPlaying ? 0f : 1f;
         _otherAudioPollSeconds = 0f;
         _nextTrackAt = _now + StartLeadSeconds;
@@ -179,11 +181,19 @@ public sealed class MusicPlayer : MonoBehaviour
         if (startsThisStep || _otherAudioPollSeconds >= OtherAudioPollSeconds)
         {
             _otherAudioPollSeconds = 0f;
-            _otherAudioPlaying = OtherAudioPlaying(OurMusicSounding) ?? _otherAudioPlaying;
+            _otherAudioPlaying = OtherAudioPlaying(OurAudioSounding) ?? _otherAudioPlaying;
         }
     }
 
-    private bool OurMusicSounding => _playing && _now >= _trackStart;
+    // A sound effect counts until its end on the audio clock, not the frame countdown the duck uses, which can run out a frame early.
+    private bool OurAudioSounding => (_playing && _now >= _trackStart) || _sfxSeconds > 0f || AudioSettings.dspTime < _sfxEnd;
+
+    // A sound effect of this length starts: the music ducks under it, and counts it among our own audio.
+    internal void SfxStarted(float seconds)
+    {
+        _sfxSeconds = Mathf.Max(_sfxSeconds, seconds);
+        _sfxEnd = System.Math.Max(_sfxEnd, AudioSettings.dspTime + seconds);
+    }
 
     // Any press counts as input, even one that only previews a move and so draws no new snapshot.
     internal void Touched() => _idleSeconds = 0f;
@@ -272,10 +282,16 @@ public sealed class MusicPlayer : MonoBehaviour
 
         _otherAudioVolume = Mathf.MoveTowards(_otherAudioVolume, _otherAudioPlaying ? 0f : 1f, seconds / LayerFadeSeconds);
 
-        var master = Muted ? 0f : Mathf.Clamp01(MasterVolume);
+        // The duck is quick: it comes in over about 50 ms, since a sound effect is short, and goes out over about 300 ms.
+        _sfxSeconds = Mathf.Max(0f, _sfxSeconds - seconds);
+        // Silenced effects, muted or at zero mid-sound, release the music at once.
+        var ducking = _sfxSeconds > 0f && SoundSettings.SfxLevel > 0f;
+        _sfxDuckVolume = Mathf.MoveTowards(_sfxDuckVolume, ducking ? SfxDuckVolume : 1f, seconds * (1f - SfxDuckVolume) / (ducking ? SfxDuckAttackSeconds : SfxDuckReleaseSeconds));
+
+        var level = SoundSettings.MusicLevel;
         for (var i = 0; i < _sources.Length; i++)
         {
-            _sources[i].volume = _layerVolume[i] * _dipVolume * _fadeVolume * _otherAudioVolume * master;
+            _sources[i].volume = _layerVolume[i] * _dipVolume * _sfxDuckVolume * _fadeVolume * _otherAudioVolume * level;
         }
     }
 }

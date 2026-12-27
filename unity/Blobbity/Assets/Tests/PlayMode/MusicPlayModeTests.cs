@@ -168,7 +168,7 @@ public class MusicPlayModeTests : TableSessionFixture
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
         table.Begin(TableStart.PassAndPlayDraft());
-        var master = MusicPlayer.DefaultMasterVolume;
+        var master = SoundSettings.DefaultMusicVolume;
 
         music.Step(0.75f);
         Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(master * 0.5f), "the bed fades in, under the hand-off dip");
@@ -209,7 +209,7 @@ public class MusicPlayModeTests : TableSessionFixture
         Assert.That(music.CurrentTrack, Is.EqualTo(tracks[1 % tracks.Length]));
         music.Step(2.5f, inTheGap);
         Assert.That(music.Running, Is.True, "the win has not yet started to fade, as the track has only just begun");
-        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "the hold counts from the audible start");
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f), "the hold counts from the audible start");
         music.Step(1f, inTheGap);
         Assert.That(music.Sources.Select(source => source.volume), Is.All.GreaterThan(0f));
         music.Step(10f, inTheGap);
@@ -252,7 +252,7 @@ public class MusicPlayModeTests : TableSessionFixture
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
         table.Begin(TableStart.PassAndPlayDraft());
-        var master = MusicPlayer.DefaultMasterVolume;
+        var master = SoundSettings.DefaultMusicVolume;
 
         music.Hear(Snapshot(TableStatus.ToAct(SeatOne), 0, 1));
         music.Step(5f);
@@ -276,7 +276,7 @@ public class MusicPlayModeTests : TableSessionFixture
         music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
         music.Step(1.5f);
 
-        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "a win plays every layer");
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f), "a win plays every layer");
     }
 
     [Test]
@@ -289,7 +289,7 @@ public class MusicPlayModeTests : TableSessionFixture
         music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
         music.Step(2.5f);
 
-        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "the track is not audible yet, so the hold has not run out");
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f), "the track is not audible yet, so the hold has not run out");
     }
 
     [Test]
@@ -304,7 +304,7 @@ public class MusicPlayModeTests : TableSessionFixture
         music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
         music.Step(3f, beforeTheEnd);
         var fading = music.Sources[0].volume;
-        Assert.That(fading, Is.GreaterThan(0f).And.LessThan(MusicPlayer.DefaultMasterVolume), "the win is mid-fade");
+        Assert.That(fading, Is.GreaterThan(0f).And.LessThan(SoundSettings.DefaultMusicVolume), "the win is mid-fade");
 
         music.Step(0.5f, music.TrackEnd + 0.1);
         music.Step(0.5f, music.TrackEnd + 0.1);
@@ -327,7 +327,7 @@ public class MusicPlayModeTests : TableSessionFixture
         music.Step(100f);
         music.Touched();
         music.Step(100f);
-        Assert.That(music.Sources[0].volume, Is.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "200 s have passed, but a press came 100 s ago");
+        Assert.That(music.Sources[0].volume, Is.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f), "200 s have passed, but a press came 100 s ago");
 
         music.Step(30f);
         Assert.That(music.Sources[0].volume, Is.EqualTo(0f), "20 s past two quiet minutes");
@@ -362,7 +362,7 @@ public class MusicPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void TheSettingsHook_ScalesAndMutesTheMusic_WhileTwoQuietMinutesFadeItOutUntilTheNextSnapshot()
+    public void TheMusicSettings_ScaleAndMuteTheMusic_WhileTwoQuietMinutesFadeItOutUntilTheNextSnapshot()
     {
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
@@ -370,14 +370,14 @@ public class MusicPlayModeTests : TableSessionFixture
         table.ConfirmIncomingSeat();
         music.Step(5f);
 
-        music.MasterVolume = 0.2f;
+        SoundSettings.MusicVolume = 0.2f;
         music.Step(0f);
         Assert.That(music.Sources[0].volume, Is.EqualTo(0.2f).Within(0.001f));
 
-        music.Muted = true;
+        SoundSettings.MusicMuted = true;
         music.Step(0f);
         Assert.That(music.Sources[0].volume, Is.EqualTo(0f));
-        music.Muted = false;
+        SoundSettings.MusicMuted = false;
 
         music.Step(130f);
         Assert.That(music.Sources[0].volume, Is.EqualTo(0f), "no snapshot for two minutes fades it out");
@@ -424,10 +424,10 @@ public class MusicPlayModeTests : TableSessionFixture
         Assert.That(music.Sources[0].volume, Is.EqualTo(0f), "it is asked about once a second");
 
         music.Step(0.5f);
-        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(MusicPlayer.DefaultMasterVolume));
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(SoundSettings.DefaultMusicVolume));
 
         music.Step(5f);
-        Assert.That(music.Sources[0].volume, Is.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f));
+        Assert.That(music.Sources[0].volume, Is.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f));
     }
 
     [Test]
@@ -440,12 +440,12 @@ public class MusicPlayModeTests : TableSessionFixture
         table.Begin(TableStart.PassAndPlayDraft());
         table.ConfirmIncomingSeat();
         music.Step(5f);
-        Assert.That(music.Sources[0].volume, Is.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f));
+        Assert.That(music.Sources[0].volume, Is.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f));
         var track = music.CurrentTrack;
         other = true;
 
         music.Step(1f);
-        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(MusicPlayer.DefaultMasterVolume));
+        Assert.That(music.Sources[0].volume, Is.GreaterThan(0f).And.LessThan(SoundSettings.DefaultMusicVolume));
 
         music.Step(5f);
         Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f));
@@ -468,7 +468,7 @@ public class MusicPlayModeTests : TableSessionFixture
         music.Step(1f);
         music.Step(5f);
 
-        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f));
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f));
     }
 
     [Test]

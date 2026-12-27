@@ -57,7 +57,7 @@ The game has no sound. Music is the cheapest way to make it feel finished, and t
 ## Architecture and contracts
 
 - **Affected seams:** Unity player only. `TableSession` gains `GameStarted`, `SnapshotRendered` and `SetupShown`; `MusicPlayer` sits beside it on the scene's Table object and subscribes.
-- **Public contracts:** `MusicPlayer.MasterVolume` and `Muted` for #135.
+- **Public contracts:** `MusicPlayer.MasterVolume` and `Muted` for #135 (superseded by `SoundSettings`; see Amendments).
 - **Data and migration considerations:** none.
 
 ## High-level approach
@@ -93,13 +93,14 @@ Tracked in #133.
 
 ## Amendments
 
+- **2026-12-27:** `MusicPlayer.MasterVolume`, `Muted` and `DefaultMasterVolume` became `SoundSettings` (overall, music and sound-effect levels), and sound effects (#134) are counted as the game's own audio by the Android check. See `sound-effects.md`.
 - **2026-12-26:** the track list is a data file, `Music/playlist.txt`, not code, so songs can be added or swapped without a C# change.
 
 ## Delivery record
 
 Complete once when the final PR is ready for human merge. Do not use this section for WIP status.
 
-- **Outcome:** The player plays the playlist's tracks as described above. `MusicMix.For(snapshot)` picks the layers, `MusicPlayer` runs three scheduled streaming sources and the fades, and the settings hook is `MasterVolume` (default 0.5) and `Muted`.
+- **Outcome:** The player plays the playlist's tracks as described above. `MusicMix.For(snapshot)` picks the layers, `MusicPlayer` runs three scheduled streaming sources and the fades, and the settings hook is `MasterVolume` (default 0.5) and `Muted`, since moved to `SoundSettings` (see Amendments).
 - **Verification:** Rules 243, App 85, and `unity test unity/Blobbity --mode PlayMode` 127 passed, 0 failed, 16 capture-tour tests skipped as before. The new tests cover the mix and its sparkle threshold, the playlist parser, the missing-layer error, the import settings, three synced sources playing, the gap between tracks and the playlist wrap, the fades, the idle fade and presses as input, a win in the gap, during the start lead, after the idle fade and across a track boundary, stopping the music at the setup screen and after a win or an ended game, and keeping out of other audio (silent at game start, fading back when it stops, fading out when it starts mid-track, layers still earned underneath, Android's last answer holding while the music sounds, and other audio that starts just before a track still muting it).
 - **Deviations:** none.
 - **Unresolved gates or risks:** Sync after a pause, the silent switch, the phone speaker and the other-audio check were verified on the maintainer's iPhone at 33f2aaf. Nothing is verified on an Android device yet.
