@@ -98,7 +98,7 @@ The player ships only Baloo 2 so far, so its text role is still set in Baloo 2 R
 | Corners | Rounded and chunky; round buttons for single actions (Spin) |
 | Tile card | White face, Ink edge, hard shadow; a tile's tap target covers its whole 2 × 2 block |
 | Legal spot | Dashed Ink square with a "+" |
-| Ring | 16 units thick, just outside a tile's card; a ring highlights a tile, a tint never does |
+| Ring | 16 units thick, just outside a tile's card, or over its Ink edge when a board is too crowded for the gap; a ring highlights a tile, a tint never does |
 | Tap size | At least 120 units on the 1080-unit reference width, about 44 pt on a phone |
 
 Units are canvas units on a 1080-unit-wide portrait reference.
