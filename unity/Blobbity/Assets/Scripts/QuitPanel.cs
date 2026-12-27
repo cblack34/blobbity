@@ -25,6 +25,8 @@ internal sealed class QuitPanel
         dim.onClick.AddListener(Hide);
 
         var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, OutlineUnits, DropUnits);
+        // Catches taps inside the panel, so only the dim around it closes the confirm.
+        panel.raycastTarget = true;
         var rect = panel.rectTransform;
         rect.anchorMin = new Vector2(0.06f, 0.5f);
         rect.anchorMax = new Vector2(0.94f, 0.5f);

@@ -467,6 +467,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
 
         LiveButton("Quit").onClick.Invoke();
         Assert.That(LiveRect("QuitPanel"), Is.Not.Null, "Quit asks before ending the game");
+        Assert.That(LiveRect("QuitPanel").Find("Panel").GetComponent<Image>().raycastTarget, Is.True, "a tap inside the panel does not reach the dim");
         LiveButton("KeepPlaying").onClick.Invoke();
 
         Assert.That(LiveRect("QuitPanel"), Is.Null);
