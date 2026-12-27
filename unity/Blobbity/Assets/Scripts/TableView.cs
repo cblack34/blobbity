@@ -2,6 +2,7 @@ namespace Blobbity.Player
 {
 
 using Blobbity.App;
+using Blobbity.Rules;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -135,8 +136,8 @@ public sealed class TableView : MonoBehaviour
         _play.gameObject.SetActive(false);
         // Over both screens, so either can open it and it leaves them as they were.
         _rules = new RulesDeck(_safe);
-        _setupView.RulesRequested += _rules.Show;
-        _playView.RulesRequested += _rules.Show;
+        _setupView.RulesRequested += () => _rules.Show(OrdinaryCatalog.ClaimsRequiredToWin);
+        _playView.RulesRequested += () => _rules.Show(_rendered.View.ClaimsRequiredToWin);
     }
 
     private bool SafeAreaChanged() =>
