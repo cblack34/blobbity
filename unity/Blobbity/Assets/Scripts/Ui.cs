@@ -20,6 +20,8 @@ internal static class Ui
     // A toy box's default rim thickness and how far its hard shadow reaches down and right, in canvas units.
     private const float ToyOutlineUnits = 5f;
     private const float ToyDropUnits = 8f;
+    private const float ModalOutlineUnits = 8f;
+    private const float ModalDropUnits = 14f;
 
     // Where a toy box's face sits under its root, and what a disabled button's cover is called.
     private const string ToyFacePath = "Body/Face";
@@ -147,6 +149,21 @@ internal static class Ui
         Anchored(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(0f, dropUnits), new Vector2(-dropUnits, 0f));
         return root;
     }
+
+    // A dim over all of parent that takes taps, and above it a toy panel heightUnits tall, centred, marginX of the width in from each side.
+    // The panel takes no taps unless the caller sets raycastTarget. Returns the dim, for a caller that closes on a tap on it, and the panel.
+    public static (Button Dim, Image Panel) ModalPanel(Transform parent, float marginX, float heightUnits)
+    {
+        var dim = Tappable(Image("Dim", parent, SplatPalette.Overlay));
+        Stretch(dim.GetComponent<RectTransform>());
+        var panel = Toy("Panel", parent, SplatPalette.Paper, Rounded, ModalOutlineUnits, ModalDropUnits);
+        Anchored(panel.rectTransform, new Vector2(marginX, 0.5f), new Vector2(1f - marginX, 0.5f), new Vector2(0f, -heightUnits / 2f), new Vector2(0f, heightUnits / 2f));
+        return (dim, panel);
+    }
+
+    // A band of a face: between two fractions of its width, height units tall, top units below its top edge.
+    public static void Band(RectTransform rect, float minX, float maxX, float top, float height) =>
+        Anchored(rect, new Vector2(minX, 1f), new Vector2(maxX, 1f), new Vector2(0f, -(top + height)), new Vector2(0f, -top));
 
     // The face of a toy box, or of a button made by Button: the place to draw its content.
     public static RectTransform ToyFace(Component toy) => (RectTransform)toy.transform.Find(ToyFacePath);

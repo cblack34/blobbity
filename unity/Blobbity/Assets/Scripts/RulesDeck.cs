@@ -15,8 +15,6 @@ internal sealed class RulesDeck
 
     private const float PanelHeightUnits = 1320f;
     private const float ScreenMarginUnits = 40f;
-    private const float OutlineUnits = 8f;
-    private const float DropUnits = 14f;
     private const float ButtonUnits = 120f;
     private const float EdgeUnits = 36f;
     private const float DotUnits = 34f;
@@ -38,28 +36,23 @@ internal sealed class RulesDeck
         _root = Ui.Rect("RulesDeck", parent);
         Ui.Stretch(_root);
         // The dim takes taps so nothing under the deck does, but does not close it: a stray tap should not lose the reader's place.
-        var dim = Ui.Tappable(Ui.Image("Dim", _root, SplatPalette.Overlay));
-        Ui.Stretch(dim.GetComponent<RectTransform>());
-
-        var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, OutlineUnits, DropUnits);
+        var (_, panel) = Ui.ModalPanel(_root, 0.04f, PanelHeightUnits);
         panel.raycastTarget = true;
         _panel = panel.rectTransform;
-        _panel.anchorMin = new Vector2(0.04f, 0.5f);
-        _panel.anchorMax = new Vector2(0.96f, 0.5f);
         panel.gameObject.AddComponent<Swipe>().Swiped += direction => Turn(-direction);
         var face = Ui.ToyFace(panel);
 
         var close = Ui.Button("CloseRules", face, Lang.Get("rules.close"), SplatPalette.Paper);
-        Top(close.GetComponent<RectTransform>(), 0.66f, 0.95f, EdgeUnits, ButtonUnits);
+        Ui.Band(close.GetComponent<RectTransform>(), 0.66f, 0.95f, EdgeUnits, ButtonUnits);
         close.onClick.AddListener(Hide);
 
         _title = Ui.Label("RulesTitle", face, 64, SplatPalette.Ink, TextAnchor.MiddleCenter, FontWeight.ExtraBold);
-        Top(_title.rectTransform, 0.04f, 0.96f, 180f, 100f);
+        Ui.Band(_title.rectTransform, 0.04f, 0.96f, 180f, 100f);
         _picture = Ui.Rect("RulesPicture", face);
-        Top(_picture, 0.04f, 0.96f, 300f, 500f);
+        Ui.Band(_picture, 0.04f, 0.96f, 300f, 500f);
         _body = Ui.Label("RulesBody", face, 40, SplatPalette.Ink, TextAnchor.UpperCenter);
         _body.horizontalOverflow = HorizontalWrapMode.Wrap;
-        Top(_body.rectTransform, 0.07f, 0.93f, 820f, 300f);
+        Ui.Band(_body.rectTransform, 0.07f, 0.93f, 820f, 300f);
 
         _back = Ui.Button("RulesBack", face, Lang.Get("rules.back"), SplatPalette.Paper);
         Bottom(_back.GetComponent<RectTransform>(), 0.05f, 0.33f);
@@ -221,10 +214,6 @@ internal sealed class RulesDeck
         rect.anchoredPosition = new Vector2(left, 0f);
         rect.sizeDelta = new Vector2(side, side);
     }
-
-    // A band of the face: between two fractions of its width, height units tall, top units below its top edge.
-    private static void Top(RectTransform rect, float minX, float maxX, float top, float height) =>
-        Ui.Anchored(rect, new Vector2(minX, 1f), new Vector2(maxX, 1f), new Vector2(0f, -(top + height)), new Vector2(0f, -top));
 
     // The bottom row: one button tall, its bottom edge EdgeUnits above the face's.
     private static void Bottom(RectTransform rect, float minX, float maxX) =>

@@ -9,8 +9,6 @@ using UnityEngine.UI;
 internal sealed class QuitPanel
 {
     private const float PanelHeightUnits = 420f;
-    private const float OutlineUnits = 8f;
-    private const float DropUnits = 14f;
 
     private readonly RectTransform _root;
 
@@ -20,18 +18,10 @@ internal sealed class QuitPanel
     {
         _root = Ui.Rect("QuitPanel", play);
         Ui.Stretch(_root);
-        var dim = Ui.Tappable(Ui.Image("Dim", _root, SplatPalette.Overlay));
-        Ui.Stretch(dim.GetComponent<RectTransform>());
+        var (dim, panel) = Ui.ModalPanel(_root, 0.06f, PanelHeightUnits);
         dim.onClick.AddListener(Hide);
-
-        var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, OutlineUnits, DropUnits);
         // Catches taps inside the panel, so only the dim around it closes the confirm.
         panel.raycastTarget = true;
-        var rect = panel.rectTransform;
-        rect.anchorMin = new Vector2(0.06f, 0.5f);
-        rect.anchorMax = new Vector2(0.94f, 0.5f);
-        rect.offsetMin = new Vector2(0f, -PanelHeightUnits / 2f);
-        rect.offsetMax = new Vector2(0f, PanelHeightUnits / 2f);
         var face = Ui.ToyFace(panel);
 
         var title = Ui.Label("Title", face, 64, SplatPalette.Ink, TextAnchor.MiddleCenter, FontWeight.ExtraBold);
