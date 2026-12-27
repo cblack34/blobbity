@@ -202,6 +202,42 @@ To change the icon, edit the SVGs, run `art/export.sh`, then `unity run unity/Bl
 - Call the secret cards blobbities, and the game Blobbity.
 - Every sentence the player reads lives in `unity/Blobbity/Assets/Resources/Text/en.txt`.
 
+## Sound
+
+Music brief for every track:
+
+- Instrumental only: marimba, ukulele, pizzicato strings, glockenspiel, light brushed drums, soft bass.
+- 90–108 BPM, or down to about 80 for a slow track.
+- 2–3 minutes: a main part, a contrasting part, then a quieter return.
+- Avoid shrill leads, harsh synths and catchy jingle hooks.
+- MozartAI ignores its length setting, so ask for the length in the prompt.
+
+Each track is three layers of the same length to the sample, so they play in sync. The music quietly follows the game:
+
+| Layer | File | Instruments | Plays |
+| --- | --- | --- | --- |
+| Base | `bed.ogg` | bass, ukulele, strings, piano, keys | Always, from game start |
+| Rhythm | `pulse.ogg` | drums | After the first claim of the game |
+| Sparkle | `sparkle.ogg` | marimba, glockenspiel, flute | When any seat is one claim from winning |
+
+- At a pass-and-play hand-off only the base layer plays, about 6 dB lower. On a win every layer plays, then the music fades out.
+- Layers fade over about 1.5 seconds, by volume only; tempo and pitch never change.
+- Tracks play in playlist order with 10–20 seconds of silence between them. After 2 minutes with no input the music fades out.
+- When the player has other audio playing, such as their own music or a podcast, the game's music fades to silence and only theirs plays; it fades back when theirs stops. This is checked every second. Android cannot tell the player's audio from the game's, so there it is not checked while the game's music sounds, and a track that starts under other audio stays silent until the next one.
+
+| Track | Tempo and key | Length |
+| --- | --- | --- |
+| Sunny Splats (`sunny-splats`) | 100 BPM, C major | 1:48 |
+| Tiptoe Toys (`tiptoe-toys`) | 92 BPM, G major | 2:05 |
+
+To add a song, or swap the whole set:
+
+1. Put `bed.ogg`, `pulse.ogg` and `sparkle.ogg` in `unity/Blobbity/Assets/Audio/Resources/Music/<track>/`.
+2. In Unity, select each file and set Load Type to Streaming and Quality to 70% in the Inspector, then select Apply. Don't copy `.meta` files from another track: each one holds its asset's unique GUID.
+3. Add `<track>` as a line in `Music/playlist.txt`. The list order is the play order, and it loops. Blank lines and lines starting with `#` are ignored.
+
+To swap the set, edit `playlist.txt`. A missing layer logs an error naming the file.
+
 ## Originality
 
 Non-negotiable 4 in `AGENTS.md`: nothing from the physical game that inspired the rules ships in the repo or the player. That covers:
