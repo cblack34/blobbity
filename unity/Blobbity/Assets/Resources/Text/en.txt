@@ -5,7 +5,7 @@ seat.name = Seat {seat}
 
 setup.seats = Seats
 setup.human = Human
-setup.ai = AI
+setup.ai = Computer
 setup.start = Start
 
 heading.turn = {seat}’s turn!
@@ -26,7 +26,7 @@ notice.reshuffled = The draw deck ran out; the board was reshuffled.
 
 stop.OpenRuling = The game has not settled what happens here yet, so play stopped.
 stop.OutOfTiles = The draw deck and the board hold one tile between them, so play cannot continue.
-stop.AiStuck = The AI players got stuck, so play stopped.
+stop.AiStuck = The computer players got stuck, so play stopped.
 stop.Refused = The game refused its own move, so play stopped.
 
 cover.message = {seat}, confirm to see your blobbities.
