@@ -162,6 +162,9 @@ internal static class Ui
         return button;
     }
 
+    // The caption of a button made by Button, to change its words or colour.
+    public static Text CaptionOf(Button button) => ToyFace(button).Find("Label").GetComponent<Text>();
+
     // Turns a button on or off and shows it: a gray cover goes over its look (a toy button's face, or a plain button's first child), opaque
     // so nothing shows through it. Safe to call again with the other value.
     public static void SetEnabled(Button button, bool enabled)

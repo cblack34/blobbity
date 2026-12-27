@@ -55,6 +55,7 @@ internal sealed class TablePlayView
     public event Action PlayAgainRequested;
     public event Action NewSetupRequested;
     public event Action QuitRequested;
+    public event Action RulesRequested;
 
     // Raised with the items a finished recap showed.
     public event Action<IReadOnlyList<RecapItem>> RecapFinished;
@@ -67,6 +68,10 @@ internal sealed class TablePlayView
 
         _heading = Ui.Label("Heading", play, 76, SplatPalette.Ink, TextAnchor.MiddleCenter, FontWeight.ExtraBold);
         Band(_heading.rectTransform, HeadingTopUnits, HeadingUnits);
+        // The rules button mirrors Quit at the heading's other end. Its caption is the language file's, so a language can use its own symbol.
+        var rules = Ui.Button("RulesHelp", play, Lang.Get("rules.button"), SplatPalette.Paper, fontSize: 48);
+        Ui.Anchored(rules.GetComponent<RectTransform>(), new Vector2(0.02f, 1f), new Vector2(0.20f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
+        rules.onClick.AddListener(() => RulesRequested?.Invoke());
         _quit = Ui.Button("Quit", play, Lang.Get("quit.button"), SplatPalette.Paper, fontSize: 30);
         Ui.Anchored(_quit.GetComponent<RectTransform>(), new Vector2(0.80f, 1f), new Vector2(0.98f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
         _status = Ui.Label("Status", play, 34, SplatPalette.Ink, TextAnchor.UpperCenter);
