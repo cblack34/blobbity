@@ -34,7 +34,9 @@ public sealed class MusicPlayer : MonoBehaviour
     private int _nextTrack;
     private bool _running;
     private bool _playing;
+    private double _trackStart;
     private double _trackEnd;
+    private double _now;
     private double _nextTrackAt;
     private MusicMix _mix;
     private float _dipVolume = 1f;
@@ -89,6 +91,7 @@ public sealed class MusicPlayer : MonoBehaviour
 
     internal void Step(float seconds, double now)
     {
+        _now = now;
         if (_running)
         {
             Advance(now);
@@ -124,6 +127,11 @@ public sealed class MusicPlayer : MonoBehaviour
         }
 
         _playlist = file == null ? new string[0] : Playlist.Parse(file.text);
+        if (file != null && _playlist.Length == 0)
+        {
+            Debug.LogError("Resources/" + PlaylistFile + ".txt lists no tracks.");
+        }
+
         Stop();
         _mix = MusicMix.For(first);
         System.Array.Clear(_layerVolume, 0, _layerVolume.Length);
@@ -132,17 +140,18 @@ public sealed class MusicPlayer : MonoBehaviour
         _idleSeconds = 0f;
         _finaleSeconds = 0f;
         _running = true;
-        _nextTrackAt = AudioSettings.dspTime + StartLeadSeconds;
-        Advance(AudioSettings.dspTime);
+        _now = AudioSettings.dspTime;
+        _nextTrackAt = _now + StartLeadSeconds;
+        Advance(_now);
     }
 
     internal void Hear(TableSnapshot snapshot)
     {
         var next = MusicMix.For(snapshot);
-        if (next.FadesOut && !_mix.FadesOut && !_playing)
+        if (next.FadesOut && !_mix.FadesOut)
         {
-            // The finale hold waits for the track the win starts, which is scheduled ahead.
-            _finaleSeconds = -(float)StartLeadSeconds;
+            // The finale hold waits for the audio, which is scheduled ahead: the running track's start, or the one a win in the gap starts now.
+            _finaleSeconds = -Mathf.Max(0f, (float)(_playing ? _trackStart - _now : StartLeadSeconds));
         }
 
         _mix = next;
@@ -159,9 +168,10 @@ public sealed class MusicPlayer : MonoBehaviour
             _playing = false;
             _nextTrackAt = _trackEnd + Random.Range(MinGapSeconds, MaxGapSeconds);
         }
-        else if (!_playing && _mix.FadesOut)
+        else if (!_playing && _mix.FadesOut && _finaleSeconds < 0f)
         {
-            // A win in the gap between tracks plays out over a track that starts now, not the next one in line.
+            // A win in the gap between tracks plays out over a track that starts now, not the next one in line; a finale that is already running
+            // when its track ends has a hold at or past 0 and just keeps fading.
             _running = StartNextTrack(now + StartLeadSeconds);
         }
         else if (!_playing && now + StartLeadSeconds >= _nextTrackAt)
@@ -190,6 +200,7 @@ public sealed class MusicPlayer : MonoBehaviour
             }
 
             CurrentTrack = track;
+            _trackStart = startAt;
             _trackEnd = startAt + (double)clips[0].samples / clips[0].frequency;
             _playing = true;
             return true;
@@ -230,7 +241,7 @@ public sealed class MusicPlayer : MonoBehaviour
         _idleSeconds += seconds;
         _finaleSeconds = _mix.FadesOut ? _finaleSeconds + seconds : 0f;
         var fadingOut = _idleSeconds >= IdleSeconds || _finaleSeconds >= FinaleHoldSeconds;
-        _fadeVolume = Mathf.MoveTowards(_fadeVolume, fadingOut ? 0f : 1f, seconds / (_mix.FadesOut ? FinaleFadeSeconds : IdleFadeSeconds));
+        _fadeVolume = Mathf.MoveTowards(_fadeVolume, fadingOut ? 0f : 1f, seconds / (_mix.FadesOut ? (fadingOut ? FinaleFadeSeconds : LayerFadeSeconds) : IdleFadeSeconds));
 
         var master = Muted ? 0f : Mathf.Clamp01(MasterVolume);
         for (var i = 0; i < _sources.Length; i++)

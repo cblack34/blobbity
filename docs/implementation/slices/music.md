@@ -96,7 +96,7 @@ Tracked in #133.
 Complete once when the final PR is ready for human merge. Do not use this section for WIP status.
 
 - **Outcome:** The player plays the playlist's tracks as described above. `MusicMix.For(snapshot)` picks the layers, `MusicPlayer` runs three scheduled streaming sources and the fades, and the settings hook is `MasterVolume` (default 0.5) and `Muted`.
-- **Verification:** Rules 243, App 85, and `unity test unity/Blobbity --mode PlayMode` 112 passed, 0 failed, 16 capture-tour tests skipped as before. Eleven tests cover the mix, the playlist parser, the missing-layer error, the import settings, three synced sources playing, the fades, and stopping the music at the setup screen and after a win or an ended game.
+- **Verification:** Rules 243, App 85, and `unity test unity/Blobbity --mode PlayMode` 121 passed, 0 failed, 16 capture-tour tests skipped as before. The new tests cover the mix and its sparkle threshold, the playlist parser, the missing-layer error, the import settings, three synced sources playing, the gap between tracks and the playlist wrap, the fades, the idle fade and presses as input, a win in the gap, during the start lead, after the idle fade and across a track boundary, and stopping the music at the setup screen and after a win or an ended game.
 - **Deviations:** none.
 - **Unresolved gates or risks:** Sync, the silent switch and the user's own music are not yet heard on a device.
 - **Refactor and handoff receipt:** In the PR body and on issue #133.

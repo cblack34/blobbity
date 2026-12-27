@@ -24,6 +24,8 @@ public class MusicPlayModeTests : TableSessionFixture
         AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 0, 1), bed: true, pulse: true, sparkle: false);
         AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 2, 0), bed: true, pulse: true, sparkle: false);
         AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 0, 3), bed: true, pulse: true, sparkle: true);
+        AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 0, 0, claimsToWin: 1), bed: true, pulse: false, sparkle: true);
+        AssertMix(Snapshot(TableStatus.ToAct(SeatOne), 1, 0, claimsToWin: 2), bed: true, pulse: true, sparkle: true);
     }
 
     [Test]
@@ -207,10 +209,87 @@ public class MusicPlayModeTests : TableSessionFixture
         Assert.That(music.CurrentTrack, Is.EqualTo(tracks[1 % tracks.Length]));
         music.Step(2.5f, inTheGap);
         Assert.That(music.Running, Is.True, "the win has not yet started to fade, as the track has only just begun");
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "the hold counts from the audible start");
         music.Step(1f, inTheGap);
         Assert.That(music.Sources.Select(source => source.volume), Is.All.GreaterThan(0f));
         music.Step(10f, inTheGap);
         Assert.That(music.Running, Is.False, "then it fades out and stops");
+    }
+
+    [Test]
+    public void AfterATrackEnds_TheNextOneStartsOnceTheGapHasPassed_AndThePlaylistWraps()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        var tracks = Playlist.Parse(Resources.Load<TextAsset>("Music/playlist").text);
+        table.Begin(TableStart.PassAndPlayDraft());
+
+        for (var played = 1; played <= tracks.Length; played++)
+        {
+            var end = music.TrackEnd;
+            music.Step(1f, end + 5);
+            var now = end + 8.8;
+            music.Step(1f, now);
+            Assert.That(music.Playing, Is.False, "the gap is 10 s or more, and the next track is scheduled 1 s ahead");
+            while (!music.Playing && now < end + 21)
+            {
+                now += 0.1;
+                music.Step(0.1f, now);
+            }
+
+            Assert.That(music.Playing, Is.True, "the gap is under 20 s");
+            Assert.That(music.CurrentTrack, Is.EqualTo(tracks[played % tracks.Length]));
+            var clip = MusicPlayer.LoadTrack(music.CurrentTrack)[0];
+            var start = music.TrackEnd - clip.samples / (double)clip.frequency;
+            Assert.That(start, Is.InRange(end + 10, end + 20));
+            Assert.That(start - now, Is.InRange(0.85, 1.001), "scheduled a second ahead at its place in the gap, not for when it was noticed");
+        }
+    }
+
+    [Test]
+    public void APulseEarnedAlone_PlaysThePulseLayer_AndASparkleEarnedTooPlaysTheSparkleLayer()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        var master = MusicPlayer.DefaultMasterVolume;
+
+        music.Hear(Snapshot(TableStatus.ToAct(SeatOne), 0, 1));
+        music.Step(5f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.EqualTo(new[] { master, master, 0f }).Within(0.001f));
+
+        music.Hear(Snapshot(TableStatus.ToAct(SeatOne), 0, 3));
+        music.Step(5f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(master).Within(0.001f));
+    }
+
+    [Test]
+    public void AWinAfterTheIdleFade_StillPlaysEveryLayerAtFullVolume()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+        music.Step(5f);
+        music.Step(130f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f));
+
+        music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+        music.Step(1.5f);
+
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "a win plays every layer");
+    }
+
+    [Test]
+    public void AWinWhileTheFirstTrackIsStillScheduledAhead_HoldsFromTheAudibleStart()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft());
+
+        music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+        music.Step(2.5f);
+
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(MusicPlayer.DefaultMasterVolume).Within(0.001f), "the track is not audible yet, so the hold has not run out");
     }
 
     [Test]
@@ -219,6 +298,7 @@ public class MusicPlayModeTests : TableSessionFixture
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
         table.Begin(TableStart.PassAndPlayDraft());
+        var playing = music.CurrentTrack;
         var beforeTheEnd = music.TrackEnd - 100;
         music.Step(5f, beforeTheEnd);
         music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
@@ -230,6 +310,7 @@ public class MusicPlayModeTests : TableSessionFixture
         music.Step(0.5f, music.TrackEnd + 0.1);
 
         Assert.That(music.Sources[0].volume, Is.LessThan(fading), "it kept fading across the boundary");
+        Assert.That(music.CurrentTrack, Is.EqualTo(playing), "and no next track started under it");
         music.Step(1f, music.TrackEnd + 0.1);
         Assert.That(music.Running, Is.False);
     }
