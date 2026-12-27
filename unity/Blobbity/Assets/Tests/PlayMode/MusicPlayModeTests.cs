@@ -486,6 +486,26 @@ public class MusicPlayModeTests : TableSessionFixture
         Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "asked at the track's start, not again while it sounds");
     }
 
+    [Test]
+    public void WhereOtherAudioCannotBeToldWhileTheMusicSounds_AudioThatStartsJustBeforeTheTrackStillMutesIt()
+    {
+        var other = false;
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.OtherAudioPlaying = ourMusicSounding => ourMusicSounding ? (bool?)null : other;
+        table.Begin(TableStart.PassAndPlayDraft());
+        table.ConfirmIncomingSeat();
+        var clip = MusicPlayer.LoadTrack(music.CurrentTrack)[0];
+        var start = music.TrackEnd - clip.samples / (double)clip.frequency;
+        music.Step(0.5f, start - 0.5);
+        other = true;
+
+        music.Step(0.4f, start - 0.1);
+        music.Step(5f, start + 5);
+
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "asked once more as the track starts, as it cannot be asked after");
+    }
+
     private static void AssertMix(TableSnapshot snapshot, bool bed, bool pulse, bool sparkle)
     {
         var mix = MusicMix.For(snapshot);

@@ -13,7 +13,7 @@ A game plays background music that heats up as it goes.
 - At a pass-and-play hand-off only the bed plays, about 6 dB lower. A win plays every layer, then fades out.
 - Tracks play in the order of `Music/playlist.txt`, looping, with 10–20 seconds of silence between them.
 - The music is quiet by default and fades out after 2 minutes with no input.
-- When the player has other audio playing, such as their own music or a podcast, the game's music fades to silence and only theirs plays. iOS asks `AVAudioSession.secondaryAudioShouldBeSilencedHint` through a small native plugin every second. Android asks `AudioManager.isMusicActive()` every second while the game's music is silent, since it also counts the game's own; a track that starts under other audio stays silent to its end. The music's layers, timing and sync run on underneath. Sound effects (#134) are not gated.
+- When the player has other audio playing, such as their own music or a podcast, the game's music fades to silence and only theirs plays. iOS asks `AVAudioSession.secondaryAudioShouldBeSilencedHint` through a small native plugin every second. Android asks `AudioManager.isMusicActive()` every second while the game's music is silent, and once more just before a track starts, since it also counts the game's own; a track that starts under other audio stays silent to its end. The music's layers, timing and sync run on underneath. Sound effects (#134) are not gated.
 - Adding a song is a folder of three `.ogg` files and one line in the playlist; swapping the set is editing that file.
 
 ## Why this slice is next
@@ -69,14 +69,14 @@ Keep the choice of layers a pure function of the snapshot, and the `MonoBehaviou
 - `dotnet test rules/Blobbity.Rules.sln --configuration Release`
 - `dotnet test app/Blobbity.App.sln --configuration Release`
 - `unity test unity/Blobbity --mode PlayMode` on freshly copied Release DLLs.
-- The maintainer's listen on a phone speaker: the silent switch, the user's own music, and the layers coming in.
-- Device check with other audio: on iOS, start Apple Music or a podcast first, then open the game (it should stay silent), then start the audio mid-game (it should fade out in about a second) and stop it (it should fade back). On Android, the same with a music app, where the change takes effect at the next track.
+- The maintainer's listen on a phone speaker: the silent switch, the user's own music, and the layers coming in. Verified on the maintainer's iPhone at 33f2aaf; not yet on Android.
+- Device check with other audio: on iOS, start Apple Music or a podcast first, then open the game (it should stay silent), then start the audio mid-game (it should fade out in about a second) and stop it (it should fade back). Verified on the maintainer's iPhone at 33f2aaf. On Android, the same with a music app, where the change takes effect at the next track; not yet checked on a device.
 
 ## Risks and stop conditions
 
 - Stop if the layers drift apart on a device.
 - iOS `Mute Other Audio Sources` is documented as unreliable in some Unity versions; check on a device that the player's own music keeps playing.
-- The other-audio check is unproven on a device. iOS only reports other apps' non-mixable audio (Apple Music, Spotify and podcasts do; a mixable app does not). On Android, `isMusicActive()` may briefly still count the game's own music just after `Stop()`, which would silence the next game's first track.
+- The other-audio check is unproven on Android. iOS only reports other apps' non-mixable audio (Apple Music, Spotify and podcasts do; a mixable app does not). On Android, `isMusicActive()` may briefly still count the game's own music just after `Stop()`, which would silence the next game's first track.
 
 ## Execution issues
 
@@ -100,8 +100,8 @@ Tracked in #133.
 Complete once when the final PR is ready for human merge. Do not use this section for WIP status.
 
 - **Outcome:** The player plays the playlist's tracks as described above. `MusicMix.For(snapshot)` picks the layers, `MusicPlayer` runs three scheduled streaming sources and the fades, and the settings hook is `MasterVolume` (default 0.5) and `Muted`.
-- **Verification:** Rules 243, App 85, and `unity test unity/Blobbity --mode PlayMode` 126 passed, 0 failed, 16 capture-tour tests skipped as before. The new tests cover the mix and its sparkle threshold, the playlist parser, the missing-layer error, the import settings, three synced sources playing, the gap between tracks and the playlist wrap, the fades, the idle fade and presses as input, a win in the gap, during the start lead, after the idle fade and across a track boundary, stopping the music at the setup screen and after a win or an ended game, and keeping out of other audio (silent at game start, fading back when it stops, fading out when it starts mid-track, layers still earned underneath, and Android's last answer holding while the music sounds).
+- **Verification:** Rules 243, App 85, and `unity test unity/Blobbity --mode PlayMode` 127 passed, 0 failed, 16 capture-tour tests skipped as before. The new tests cover the mix and its sparkle threshold, the playlist parser, the missing-layer error, the import settings, three synced sources playing, the gap between tracks and the playlist wrap, the fades, the idle fade and presses as input, a win in the gap, during the start lead, after the idle fade and across a track boundary, stopping the music at the setup screen and after a win or an ended game, and keeping out of other audio (silent at game start, fading back when it stops, fading out when it starts mid-track, layers still earned underneath, Android's last answer holding while the music sounds, and other audio that starts just before a track still muting it).
 - **Deviations:** none.
-- **Unresolved gates or risks:** Sync, the silent switch, the user's own music and the other-audio check are not yet heard on a device.
+- **Unresolved gates or risks:** Sync after a pause, the silent switch, the phone speaker and the other-audio check were verified on the maintainer's iPhone at 33f2aaf. Nothing is verified on an Android device yet.
 - **Refactor and handoff receipt:** In the PR body and on issue #133.
 - **Final PR:** see the PR linked from issue #133.

@@ -169,12 +169,14 @@ public sealed class MusicPlayer : MonoBehaviour
         _idleSeconds = 0f;
     }
 
-    // The music stays out of other audio: it is asked for at each track start, and, where it can be told, every second, so the music fades away
-    // when the other audio begins and back when it ends. The layers, the timing and the sync carry on silent underneath.
+    // The music stays out of other audio: it is asked every second, and once more in the step before a track starts, the last time it can be told
+    // where it cannot be asked while the music sounds. The music fades away when the other audio begins and back when it ends. The layers, the
+    // timing and the sync carry on silent underneath.
     private void Listen(float seconds)
     {
         _otherAudioPollSeconds += seconds;
-        if (_otherAudioPollSeconds >= OtherAudioPollSeconds)
+        var startsThisStep = _playing && _now < _trackStart && _now + seconds >= _trackStart;
+        if (startsThisStep || _otherAudioPollSeconds >= OtherAudioPollSeconds)
         {
             _otherAudioPollSeconds = 0f;
             _otherAudioPlaying = OtherAudioPlaying(OurMusicSounding) ?? _otherAudioPlaying;
