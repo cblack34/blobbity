@@ -1,7 +1,9 @@
 namespace Blobbity.Player.Tests
 {
 
+using System;
 using System.Collections;
+using System.Linq;
 using Blobbity.Player;
 using NUnit.Framework;
 using UnityEngine;
@@ -12,6 +14,14 @@ using UnityEngine.UI;
 
 public class AboutPanelPlayModeTests : TableSessionFixture
 {
+    private Action<string> _openUrl;
+
+    [SetUp]
+    public void KeepOpener() => _openUrl = AboutPanel.OpenUrl;
+
+    [TearDown]
+    public void RestoreOpener() => AboutPanel.OpenUrl = _openUrl;
+
     private AboutPanel Panel => _root.GetComponent<TableView>().About;
 
     [Test]
@@ -28,6 +38,43 @@ public class AboutPanelPlayModeTests : TableSessionFixture
         LiveButton("AboutClose").onClick.Invoke();
         Assert.That(Panel.IsOpen, Is.False);
         Assert.That(LiveButton("Start"), Is.Not.Null, "setup is still there");
+    }
+
+    [Test]
+    public void TheAboutPanel_CreditsNeitherTheMusicNorTheSoundEffects()
+    {
+        NewTable();
+        LiveButton("About").onClick.Invoke();
+
+        var texts = LiveRect("AboutPanel").GetComponentsInChildren<Text>(false).Select(text => text.text).ToArray();
+
+        Assert.That(texts, Has.None.Contains("MozartAI"));
+        Assert.That(texts, Has.None.Contains("ElevenLabs"));
+        Assert.That(texts, Has.Some.Contains("Baloo 2"), "the font notice stays");
+    }
+
+    [Test]
+    public void ThePrivacyButton_IsATapTall_OpensThePolicy_AndFitsAboveCloseInsideThePanel()
+    {
+        string opened = null;
+        AboutPanel.OpenUrl = url => opened = url;
+        NewTable();
+        LiveButton("About").onClick.Invoke();
+        Canvas.ForceUpdateCanvases();
+
+        LiveButton("AboutPrivacy").onClick.Invoke();
+
+        Assert.That(opened, Is.EqualTo("https://cblack34.github.io/blobbity/privacy.html"));
+        Assert.That(LiveRect("AboutPrivacy").rect.height, Is.GreaterThanOrEqualTo(120f));
+        Assert.That(FindText("Label", LiveRect("AboutPrivacy")).text, Is.EqualTo("Privacy policy"));
+        var panel = new Vector3[4];
+        var privacy = new Vector3[4];
+        var close = new Vector3[4];
+        LiveRect("AboutPanel").Find("Panel").GetComponent<RectTransform>().GetWorldCorners(panel);
+        LiveRect("AboutPrivacy").GetWorldCorners(privacy);
+        LiveRect("AboutClose").GetWorldCorners(close);
+        Assert.That(privacy[0].y, Is.GreaterThanOrEqualTo(close[1].y), "Privacy policy sits above Close, not over it");
+        Assert.That(close[0].y, Is.GreaterThanOrEqualTo(panel[0].y), "Close is inside the panel");
     }
 
     [Test]
