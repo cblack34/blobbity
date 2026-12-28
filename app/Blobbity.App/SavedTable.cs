@@ -1,0 +1,197 @@
+namespace Blobbity.App;
+
+using System.Globalization;
+using System.Text;
+using Blobbity.Rules;
+
+// A game in progress as text: its start and seed, then every human input that moved it on. The table is deterministic, so replaying the
+// inputs on a fresh table rebuilds the deck, hands, board, claims and turn exactly, and every move is checked by the rules again on the way.
+public static class SavedTable
+{
+    internal const string Confirm = "C";
+    internal const string Acknowledge = "A";
+
+    private const string Version = "blobbity-save 1";
+    private const string End = "end ";
+
+    // Null when there is nothing to resume: a table dealt from a given setup, or a game that is over or stopped.
+    public static string? Write(Table table)
+    {
+        if (table is null)
+        {
+            throw new ArgumentNullException(nameof(table));
+        }
+
+        if (table.Inputs is not { } inputs || !table.IsStarted || table.Snapshot.Status.Kind is TableStatusKind.Won or TableStatusKind.Ended or TableStatusKind.Stopped)
+        {
+            return null;
+        }
+
+        var start = table.StartedFrom;
+        var text = new StringBuilder();
+        text.Append(Version).Append('\n');
+        text.Append(Join(start.SeatCount, Flags(start), start.FirstSeatIndex, start.Shuffle ? Number(table.ShuffleSeed ?? 0) : "-")).Append('\n');
+        foreach (var input in inputs)
+        {
+            text.Append(input).Append('\n');
+        }
+
+        text.Append(End).Append(Fingerprint(table));
+        return text.ToString();
+    }
+
+    // Null for anything that does not replay to the table it was written from: another format, a damaged file, or a deck that has changed since.
+    public static Table? Read(string? text)
+    {
+        if (text is null)
+        {
+            return null;
+        }
+
+        var lines = text.Split('\n');
+        if (lines.Length < 3 || lines[0] != Version || !lines[lines.Length - 1].StartsWith(End, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        try
+        {
+            if (Start(lines[1]) is not { } table)
+            {
+                return null;
+            }
+
+            for (var i = 2; i < lines.Length - 1; i++)
+            {
+                if (!Replay(table, lines[i]))
+                {
+                    return null;
+                }
+            }
+
+            return lines[lines.Length - 1].Substring(End.Length) == Fingerprint(table) ? table : null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    internal static string? Line(GameAction action) => action switch
+    {
+        Place place => Join("P", place.TileX, place.TileY, place.QuarterTurnsClockwise),
+        UseRotate rotate => Join("R", rotate.TileX, rotate.TileY, rotate.QuarterTurnsClockwise),
+        UseBounce bounce => Join("B", bounce.TileX, bounce.TileY),
+        _ => null,
+    };
+
+    private static Table? Start(string header)
+    {
+        var parts = header.Split(' ');
+        if (parts.Length != 4 || !TryNumber(parts[0], out var seats) || !TryNumber(parts[2], out var first) || parts[1].Length != seats)
+        {
+            return null;
+        }
+
+        var ai = new bool[seats];
+        for (var i = 0; i < seats; i++)
+        {
+            ai[i] = parts[1][i] == 'A';
+        }
+
+        var shuffled = parts[3] != "-";
+        int? seed = null;
+        if (shuffled)
+        {
+            if (!TryNumber(parts[3], out var value))
+            {
+                return null;
+            }
+
+            seed = value;
+        }
+
+        var table = new Table(new LocalSession(), new TableStart(seats, ai, first, shuffled), seed);
+        table.Start();
+        return table;
+    }
+
+    private static bool Replay(Table table, string line)
+    {
+        if (line == Confirm)
+        {
+            if (!table.Snapshot.ConcealVisible)
+            {
+                return false;
+            }
+
+            table.Confirm();
+            return true;
+        }
+
+        if (line == Acknowledge)
+        {
+            table.AcknowledgeRecap();
+            return true;
+        }
+
+        return Action(line) is { } action && table.Submit(action).IsAccepted;
+    }
+
+    private static GameAction? Action(string line)
+    {
+        var parts = line.Split(' ');
+        var numbers = new int[parts.Length - 1];
+        for (var i = 0; i < numbers.Length; i++)
+        {
+            if (!TryNumber(parts[i + 1], out numbers[i]))
+            {
+                return null;
+            }
+        }
+
+        return (parts[0], numbers.Length) switch
+        {
+            ("P", 3) => new Place(numbers[0], numbers[1], numbers[2]),
+            ("R", 3) => new UseRotate(numbers[0], numbers[1], numbers[2]),
+            ("B", 2) => new UseBounce(numbers[0], numbers[1]),
+            _ => null,
+        };
+    }
+
+    // What a replay has to land on: whose turn it is and every cell on the board. A deck changed by an update replays to another board.
+    private static string Fingerprint(Table table)
+    {
+        var view = table.Snapshot.View;
+        var text = new StringBuilder(view.CurrentSeat.Value);
+        foreach (var cell in view.Board.Cells)
+        {
+            text.Append(' ').Append(Number(cell.CellX)).Append(',').Append(Number(cell.CellY)).Append('=').Append(cell.Value);
+        }
+
+        return text.ToString();
+    }
+
+    private static string Flags(TableStart start)
+    {
+        var flags = new char[start.SeatCount];
+        for (var i = 0; i < flags.Length; i++)
+        {
+            flags[i] = start.IsAi(i) ? 'A' : 'H';
+        }
+
+        return new string(flags);
+    }
+
+    private static string Join(params object[] parts) =>
+        string.Join(" ", parts.Select(part => part is int number ? Number(number) : part));
+
+    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static bool TryNumber(string text, out int value) =>
+        int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
+}

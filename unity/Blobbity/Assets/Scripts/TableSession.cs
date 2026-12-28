@@ -9,10 +9,12 @@ using UnityEngine;
 
 // Forwards the view's input to the App table and draws its snapshot. It starts games, and builds the next game's start from the last
 // (same seats, the first seat moved on); it never decides a move. In the guided first game it offers and takes only the lesson's taught move,
-// as the App's Tutorial names it.
+// as the App's Tutorial names it. An ordinary game in progress is saved on the device after every input, and offered again at the next launch.
 [DefaultExecutionOrder(-100)]
 public sealed class TableSession : MonoBehaviour
 {
+    internal const string SaveFile = "game.txt";
+
     private Table _table;
     private TableStart _start;
     private TableView _view;
@@ -68,6 +70,26 @@ public sealed class TableSession : MonoBehaviour
         _view.Sound.SampleRequested += () => SoundSampleRequested?.Invoke();
         _view.SetupView.Started += Begin;
         _view.SetupView.TutorialRequested += BeginTutorial;
+        OfferSavedGame();
+    }
+
+    // A save that does not read back to a game, from an older version or a damaged file, is dropped and setup shows as usual.
+    private void OfferSavedGame()
+    {
+        var saved = SavedTable.Read(DeviceFile.Read(SaveFile));
+        if (saved is null)
+        {
+            DeviceFile.Delete(SaveFile);
+            return;
+        }
+
+        _view.Resume.Resumed += () => Adopt(saved.StartedFrom, saved);
+        _view.Resume.NewGameChosen += () =>
+        {
+            DeviceFile.Delete(SaveFile);
+            _view.ShowSetup(saved.StartedFrom);
+        };
+        _view.Resume.Show();
     }
 
     // The shuffle seed is drawn here, at the edge, so the App table stays deterministic.
@@ -108,6 +130,7 @@ public sealed class TableSession : MonoBehaviour
     {
         if (_start is not null)
         {
+            DeviceFile.Delete(SaveFile);
             _teaching = false;
             _view.ShowSetup(_start);
             SetupShown?.Invoke();
@@ -142,15 +165,35 @@ public sealed class TableSession : MonoBehaviour
         }
     });
 
+    // A resumed table arrives started; a new one starts here.
     private void Adopt(TableStart start, Table table, bool teaching = false)
     {
-        table.Start();
+        if (!table.IsStarted)
+        {
+            table.Start();
+        }
+
         _table = table;
         _start = start;
         _summary = null;
         _teaching = teaching;
         _view.RenderNewGame(Shown(_table.Snapshot), LessonOf(_table.Snapshot));
+        Save();
         GameStarted?.Invoke(_table.Snapshot);
+    }
+
+    // The lesson restarts rather than resumes, and a game that is over, or dealt from a given setup, leaves nothing to resume.
+    private void Save()
+    {
+        var text = _teaching ? null : SavedTable.Write(_table);
+        if (text is null)
+        {
+            DeviceFile.Delete(SaveFile);
+        }
+        else
+        {
+            DeviceFile.Write(SaveFile, text);
+        }
     }
 
     private bool IsTaught(GameAction action) => !_teaching || Tutorial.Allows(_table.Snapshot, action);
@@ -190,6 +233,7 @@ public sealed class TableSession : MonoBehaviour
         }
 
         act();
+        Save();
         _view.Render(Shown(_table.Snapshot), _summary, LessonOf(_table.Snapshot));
         SnapshotRendered?.Invoke(_table.Snapshot);
     }

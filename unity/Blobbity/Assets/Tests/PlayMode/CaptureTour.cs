@@ -390,6 +390,13 @@ public class CaptureTour : TableSessionFixture
         Shoot("setup");
     }
 
+    [UnityTest] public IEnumerator ResumeChoice()
+    {
+        yield return Frame(true);
+        _view.Resume.Show();
+        Shoot("resume-choice");
+    }
+
     [UnityTest] public IEnumerator SetupSound()
     {
         yield return Frame(true);

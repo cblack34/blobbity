@@ -26,9 +26,13 @@ public sealed class Table
     private Random? _reshuffleRandom;
     private TableNotice _notice;
 
+    // Every human input that moved an ordinary table on, as SavedTable writes it; null for a table dealt from a given setup, which cannot be saved.
+    private readonly List<string>? _inputs;
+
     public Table(ISession session, TableStart start, int? shuffleSeed = null)
         : this(session, start, OrdinarySetup(start, shuffleSeed), start.Shuffle ? shuffleSeed : null)
     {
+        _inputs = [];
     }
 
     public Table(ISession session, TableStart start, GameSetup setup, int? reshuffleSeed = null)
@@ -47,6 +51,13 @@ public sealed class Table
     public TableSnapshot Snapshot =>
         _snapshot ?? throw new InvalidOperationException("The table has not started.");
 
+    public TableStart StartedFrom => _start;
+
+    // An ordinary table's seed is its reshuffle seed: both are the shuffled deal's, and an unshuffled table has neither.
+    internal int? ShuffleSeed => _reshuffleSeed;
+
+    internal IReadOnlyList<string>? Inputs => _inputs;
+
     public void Start()
     {
         var started = _session.Start(_setup);
@@ -60,6 +71,7 @@ public sealed class Table
         _stop = null;
         _holder = null;
         _notice = TableNotice.None;
+        _inputs?.Clear();
         _recap.Reset();
         _reshuffleRandom = _reshuffleSeed is int seed ? new Random(seed ^ ReshuffleSeedSalt) : null;
         _conceal = IsHuman(_session.CurrentSeat);
@@ -85,6 +97,7 @@ public sealed class Table
         var result = Apply(_session.CurrentSeat, action);
         if (result.IsAccepted)
         {
+            Log(SavedTable.Line(action));
             RunAutomatedSeats();
         }
 
@@ -105,6 +118,7 @@ public sealed class Table
 
         _conceal = false;
         _holder = _session.CurrentSeat;
+        Log(SavedTable.Confirm);
         Refresh();
     }
 
@@ -113,7 +127,17 @@ public sealed class Table
     {
         if (IsStarted && _holder is { } holder && _recap.Acknowledge(holder))
         {
+            Log(SavedTable.Acknowledge);
             Refresh();
+        }
+    }
+
+    // A move SavedTable has no line for leaves the log short, so its replay no longer matches and the save is dropped.
+    private void Log(string? input)
+    {
+        if (input is not null)
+        {
+            _inputs?.Add(input);
         }
     }
 
