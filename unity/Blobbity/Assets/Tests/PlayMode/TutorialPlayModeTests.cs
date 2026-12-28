@@ -72,6 +72,10 @@ public class TutorialPlayModeTests : TableSessionFixture
         Assert.That(LiveButtons("Target"), Is.Empty, hint);
         var taught = Tutorial.Narrow(table.Snapshot).LegalPlacements.Single();
         Assert.That(taught.Kind, Is.EqualTo(kind), hint);
+        if (kind == PlacementKind.OnTop)
+        {
+            AssertLessonRing(LiveButtons("Highlight").Single(), hint);
+        }
         var other = table.Snapshot.LegalPlacements.First(spot => spot != taught);
         var before = table.Snapshot;
         table.Place(other.TileX, other.TileY);
@@ -87,13 +91,18 @@ public class TutorialPlayModeTests : TableSessionFixture
         Assert.That(Status(), Is.EqualTo(Lang.Get(hint)));
         Assert.That(LiveButtons("Highlight"), Is.Empty, hint + ": placing waits for the power");
         Assert.That(LiveButtons("Target").Length, Is.EqualTo(1), hint + ": one tile is ringed");
-        var ring = LiveButtons("Target").Single().transform.Find("Ring").GetComponent<Image>();
-        Assert.That((ring.sprite, ring.color), Is.EqualTo((Ui.LessonRing, SplatPalette.LessonRing)), hint + ": the lesson's ring");
+        AssertLessonRing(LiveButtons("Target").Single(), hint);
         var target = Tutorial.Narrow(table.Snapshot).LegalTargets.Single(t => t.Power.Equals(power)).Targets.Single();
         table.Submit(action(target.TileX, target.TileY));
         Assert.That(table.Snapshot.LegalTargets.Where(t => t.Power.Equals(power)).SelectMany(t => t.Targets), Is.Empty, hint + ": the power is used");
     }
 
-    private string Status() => FindRect("Status").GetComponent<Text>().text;
+    private static void AssertLessonRing(Button tile, string hint)
+    {
+        var ring = tile.transform.Find("Ring").GetComponent<Image>();
+        Assert.That((ring.sprite, ring.color), Is.EqualTo((Ui.LessonRing, SplatPalette.LessonRing)), hint + ": the lesson's ring");
+    }
+
+        private string Status() => FindRect("Status").GetComponent<Text>().text;
 }
 }
