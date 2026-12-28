@@ -34,6 +34,9 @@ public sealed class TableSession : MonoBehaviour
     // The drawn tile's quarter-turns changed, by the table's own acceptance.
     public event Action QuarterTurnsChanged;
 
+    // The player turned a board tile a quarter with the rotate power, before confirming it.
+    public event Action PowerTurned;
+
     // The setup screen was shown after a game.
     public event Action SetupShown;
 
@@ -63,6 +66,7 @@ public sealed class TableSession : MonoBehaviour
         play.Confirmed += ConfirmIncomingSeat;
         play.QuarterTurnsSelected += SetQuarterTurns;
         play.PowerRequested += Submit;
+        play.PreviewTurned += () => PowerTurned?.Invoke();
         play.PlayAgainRequested += PlayAgain;
         play.NewSetupRequested += NewSetup;
         play.QuitRequested += NewSetup;

@@ -8,7 +8,7 @@ using Blobbity.Rules;
 using UnityEngine;
 
 // Plays a short sound for what the table shows. A recap item sounds as it starts playing, and the acting player's own move is replayed in their
-// recap too, so every move sounds here once and nowhere else. The drawn tile's spin sounds the moment the table takes it, and each power splash
+// recap too, so every move sounds here once and nowhere else. The drawn tile's spin, and each turn of a board tile before a rotate is confirmed, sound the moment they are taken, and each power splash
 // sounds as it starts, with a voice saying the power's name: the first time each power shows in a game, every time in the tutorial.
 // A sound goes only with something on screen: no reshuffle or menu has one, bar the sample the sound panel plays.
 [RequireComponent(typeof(TableSession))]
@@ -83,6 +83,7 @@ public sealed class SfxPlayer : MonoBehaviour
 
         var session = GetComponent<TableSession>();
         session.QuarterTurnsChanged += () => Play("rotate");
+        session.PowerTurned += () => Play("rotate");
         session.RecapItemStarted += (items, index) => Play(NameFor(items, index));
         session.GameStarted += _ => _heard.Clear();
         session.SplashStarted += power =>
