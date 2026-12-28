@@ -45,8 +45,6 @@ internal sealed class ResumePanel
         Hide();
     }
 
-    public bool IsOpen => _root.gameObject.activeSelf;
-
     public void Show() => _root.gameObject.SetActive(true);
 
     public void Hide() => _root.gameObject.SetActive(false);

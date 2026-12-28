@@ -26,8 +26,8 @@ public sealed class Table
     private Random? _reshuffleRandom;
     private TableNotice _notice;
 
-    // Every human input that moved an ordinary table on, as SavedTable writes it; null for a table dealt from a given setup, which cannot be saved.
-    private readonly List<string>? _inputs;
+    // Every human input that moved an ordinary table on, in order; null for a table dealt from a given setup, which cannot be saved.
+    private readonly List<TableInput>? _inputs;
 
     public Table(ISession session, TableStart start, int? shuffleSeed = null)
         : this(session, start, OrdinarySetup(start, shuffleSeed), start.Shuffle ? shuffleSeed : null)
@@ -56,7 +56,7 @@ public sealed class Table
     // An ordinary table's seed is its reshuffle seed: both are the shuffled deal's, and an unshuffled table has neither.
     internal int? ShuffleSeed => _reshuffleSeed;
 
-    internal IReadOnlyList<string>? Inputs => _inputs;
+    internal IReadOnlyList<TableInput>? Inputs => _inputs;
 
     public void Start()
     {
@@ -97,7 +97,7 @@ public sealed class Table
         var result = Apply(_session.CurrentSeat, action);
         if (result.IsAccepted)
         {
-            Log(SavedTable.Line(action));
+            _inputs?.Add(new TableInput(TableInputKind.Action, action));
             RunAutomatedSeats();
         }
 
@@ -118,7 +118,7 @@ public sealed class Table
 
         _conceal = false;
         _holder = _session.CurrentSeat;
-        Log(SavedTable.Confirm);
+        _inputs?.Add(new TableInput(TableInputKind.Confirm, null));
         Refresh();
     }
 
@@ -127,17 +127,8 @@ public sealed class Table
     {
         if (IsStarted && _holder is { } holder && _recap.Acknowledge(holder))
         {
-            Log(SavedTable.Acknowledge);
+            _inputs?.Add(new TableInput(TableInputKind.Acknowledge, null));
             Refresh();
-        }
-    }
-
-    // A move SavedTable has no line for leaves the log short, so its replay no longer matches and the save is dropped.
-    private void Log(string? input)
-    {
-        if (input is not null)
-        {
-            _inputs?.Add(input);
         }
     }
 
@@ -462,3 +453,12 @@ public sealed class Table
         return players;
     }
 }
+
+internal enum TableInputKind
+{
+    Action,
+    Confirm,
+    Acknowledge,
+}
+
+internal readonly record struct TableInput(TableInputKind Kind, GameAction? Action);

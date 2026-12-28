@@ -8,13 +8,14 @@ using Blobbity.Rules;
 // inputs on a fresh table rebuilds the deck, hands, board, claims and turn exactly, and every move is checked by the rules again on the way.
 public static class SavedTable
 {
-    internal const string Confirm = "C";
-    internal const string Acknowledge = "A";
+    private const string Confirm = "C";
+    private const string Acknowledge = "A";
 
     private const string Version = "blobbity-save 1";
     private const string End = "end ";
 
     // Null when there is nothing to resume: a table dealt from a given setup, or a game that is over or stopped.
+    // An action with no line here (a reshuffle, which only the table submits) makes the table unsaveable rather than saved short.
     public static string? Write(Table table)
     {
         if (table is null)
@@ -30,10 +31,15 @@ public static class SavedTable
         var start = table.StartedFrom;
         var text = new StringBuilder();
         text.Append(Version).Append('\n');
-        text.Append(Join(start.SeatCount, Flags(start), start.FirstSeatIndex, start.Shuffle ? Number(table.ShuffleSeed ?? 0) : "-")).Append('\n');
+        text.Append(Join(start.SeatCount, Flags(start), start.FirstSeatIndex, table.ShuffleSeed is int seed ? Number(seed) : "-")).Append('\n');
         foreach (var input in inputs)
         {
-            text.Append(input).Append('\n');
+            if (LineOf(input) is not { } line)
+            {
+                return null;
+            }
+
+            text.Append(line).Append('\n');
         }
 
         text.Append(End).Append(Fingerprint(table));
@@ -81,7 +87,14 @@ public static class SavedTable
         }
     }
 
-    internal static string? Line(GameAction action) => action switch
+    private static string? LineOf(TableInput input) => input.Kind switch
+    {
+        TableInputKind.Confirm => Confirm,
+        TableInputKind.Acknowledge => Acknowledge,
+        _ => input.Action is { } action ? Line(action) : null,
+    };
+
+    private static string? Line(GameAction action) => action switch
     {
         Place place => Join("P", place.TileX, place.TileY, place.QuarterTurnsClockwise),
         UseRotate rotate => Join("R", rotate.TileX, rotate.TileY, rotate.QuarterTurnsClockwise),
@@ -163,11 +176,22 @@ public static class SavedTable
         };
     }
 
-    // What a replay has to land on: whose turn it is and every cell on the board. A deck changed by an update replays to another board.
+    // What a replay has to land on: whose turn it is, that seat's hand, every claim, and every cell on the board.
+    // A deck changed by an update deals or draws differently, so it misses.
     private static string Fingerprint(Table table)
     {
         var view = table.Snapshot.View;
         var text = new StringBuilder(view.CurrentSeat.Value);
+        foreach (var card in view.UnclaimedBlobbities)
+        {
+            text.Append(' ').Append(card.Id.Value);
+        }
+
+        foreach (var claims in view.Claims)
+        {
+            text.Append(' ').Append(claims.Seat.Value).Append(':').Append(string.Join("/", claims.Blobbities.Select(card => card.Id.Value)));
+        }
+
         foreach (var cell in view.Board.Cells)
         {
             text.Append(' ').Append(Number(cell.CellX)).Append(',').Append(Number(cell.CellY)).Append('=').Append(cell.Value);
