@@ -8,7 +8,7 @@ using UnityEngine;
 
 // Plays a short sound for what the table shows. A recap item sounds as it starts playing, and the acting player's own move is replayed in their
 // recap too, so every move sounds here once and nowhere else. The drawn tile's spin sounds the moment the table takes it. A sound goes only with
-// something on screen: no power splash, reshuffle or menu has one.
+// something on screen: no power splash, reshuffle or menu has one, bar the sample the sound panel plays.
 [RequireComponent(typeof(TableSession))]
 public sealed class SfxPlayer : MonoBehaviour
 {
@@ -86,6 +86,8 @@ public sealed class SfxPlayer : MonoBehaviour
         var session = GetComponent<TableSession>();
         session.QuarterTurnsChanged += () => Play("rotate");
         session.RecapItemStarted += (items, index) => Play(NameFor(items, index));
+        // The sound panel plays a sound as the sound-effect level is set, so the player hears it.
+        session.SoundSampleRequested += () => Play("place");
     }
 
     // A change to the sound-effect volume or mute reaches sounds already playing, such as the three-second win.

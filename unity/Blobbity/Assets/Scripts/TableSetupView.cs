@@ -28,6 +28,8 @@ internal sealed class TableSetupView
 
     public event Action RulesRequested;
 
+    public event Action SoundRequested;
+
     public event Action TutorialRequested;
 
     public TableSetupView(RectTransform root)
@@ -44,7 +46,7 @@ internal sealed class TableSetupView
     {
         Ui.Clear(_root);
         var seatRowsUnits = _draft.SeatCount * (SeatRowUnits + SeatRowGapUnits);
-        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
+        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
         var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, PanelOutlineUnits, PanelDropUnits);
         Ui.Anchored(panel.rectTransform, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.5f), new Vector2(0f, -height / 2f), new Vector2(0f, height / 2f));
         var face = Ui.ToyFace(panel);
@@ -74,7 +76,7 @@ internal sealed class TableSetupView
         for (var count = 2; count <= 4; count++)
         {
             var chosen = count;
-            var button = Choice("Seats" + count, face, count.ToString(), chosen == _draft.SeatCount);
+            var button = Ui.Choice("Seats" + count, face, count.ToString(), chosen == _draft.SeatCount);
             var x = 0.42f + ((count - 2) * 0.16f);
             Ui.Band(button.GetComponent<RectTransform>(), x, x + 0.14f, top, ChoiceRowUnits);
             button.onClick.AddListener(() => ReplaceDraft(chosen, ClampFlags(chosen)));
@@ -89,24 +91,12 @@ internal sealed class TableSetupView
         var label = Ui.Label("Seat" + i, face, 36, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.SemiBold);
         Ui.Band(label.rectTransform, 0.125f, 0.29f, top, SeatRowUnits);
         label.text = Seats.NameOf(_draft.SeatAt(i));
-        var human = Choice("Human" + i, face, Lang.Get("setup.human"), !_draft.IsAi(i));
+        var human = Ui.Choice("Human" + i, face, Lang.Get("setup.human"), !_draft.IsAi(i));
         Ui.Band(human.GetComponent<RectTransform>(), 0.31f, 0.61f, top, SeatRowUnits);
         human.onClick.AddListener(() => SetAi(i, false));
-        var ai = Choice("Ai" + i, face, Lang.Get("setup.ai"), _draft.IsAi(i));
+        var ai = Ui.Choice("Ai" + i, face, Lang.Get("setup.ai"), _draft.IsAi(i));
         Ui.Band(ai.GetComponent<RectTransform>(), 0.62f, 0.92f, top, SeatRowUnits);
         ai.onClick.AddListener(() => SetAi(i, true));
-    }
-
-    // A chosen option is solid ink with a white caption, an unchosen one white.
-    private static Button Choice(string name, Transform face, string caption, bool chosen)
-    {
-        var button = Ui.Button(name, face, caption, chosen ? SplatPalette.Ink : SplatPalette.Paper);
-        if (chosen)
-        {
-            Ui.CaptionOf(button).color = SplatPalette.Paper;
-        }
-
-        return button;
     }
 
     private void PaintFooter(Transform face, float top)
@@ -120,6 +110,9 @@ internal sealed class TableSetupView
         var learn = Ui.Button("LearnToPlay", face, Lang.Get("setup.learn"), SplatPalette.Paper);
         Ui.Band(learn.GetComponent<RectTransform>(), 0.52f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
         learn.onClick.AddListener(() => TutorialRequested?.Invoke());
+        var sound = Ui.Button("Sound", face, Lang.Get("setup.sound"), SplatPalette.Paper);
+        Ui.Band(sound.GetComponent<RectTransform>(), 0.08f, 0.92f, top + (2f * (FooterUnits + FooterGapUnits)), FooterUnits);
+        sound.onClick.AddListener(() => SoundRequested?.Invoke());
     }
 
     private void SetAi(int index, bool ai)

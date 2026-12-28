@@ -22,6 +22,9 @@ internal static class Ui
     private const float ToyDropUnits = 8f;
     private const float ModalOutlineUnits = 8f;
     private const float ModalDropUnits = 14f;
+    private const float SliderTrackUnits = 48f;
+    private const float SliderFillUnits = SliderTrackUnits - (2f * ToyOutlineUnits);
+    private const float SliderHandleUnits = 100f;
 
     // Where a toy box's face sits under its root, and what a disabled button's cover is called.
     private const string ToyFacePath = "Body/Face";
@@ -37,6 +40,9 @@ internal static class Ui
 
     // A white rounded rectangle that keeps its corner radius at any size (nine-sliced), for buttons, boxes and panels.
     public static Sprite Rounded { get; } = RoundedSprite(128, 52);
+
+    // A white pill, as round at the ends as it is tall when 48 units high (nine-sliced), for the slider's track and fill.
+    public static Sprite Pill { get; } = RoundedSprite(48, 24);
 
     public static Sprite Splat { get; } = LoadSprite("Splat");
 
@@ -179,6 +185,20 @@ internal static class Ui
         return button;
     }
 
+    // A choice button: a chosen one is solid ink with a paper caption, an unchosen one paper with an ink caption.
+    public static Button Choice(string name, Transform parent, string caption, bool chosen)
+    {
+        var button = Button(name, parent, caption, SplatPalette.Paper);
+        PaintChoice(button, chosen);
+        return button;
+    }
+
+    public static void PaintChoice(Button button, bool chosen)
+    {
+        ToyFace(button).GetComponent<Image>().color = chosen ? SplatPalette.Ink : SplatPalette.Paper;
+        CaptionOf(button).color = chosen ? SplatPalette.Paper : SplatPalette.Ink;
+    }
+
     // The caption of a button made by Button, to change its words or colour.
     public static Text CaptionOf(Button button) => ToyFace(button).Find("Label").GetComponent<Text>();
 
@@ -214,6 +234,34 @@ internal static class Ui
             copy.name = DisabledName;
             copy.GetComponent<Image>().color = SplatPalette.Gray;
         }
+    }
+
+    // A horizontal slider from 0 to 1 in the toy look: an ink-rimmed track filled in fill up to a round handle. The whole root, as tall as the
+    // caller makes it, takes the touch, so the thin track is easy to grab. Set the value with SetValueWithoutNotify.
+    public static (Slider Slider, Image Fill) Slider(string name, Transform parent)
+    {
+        var root = Image(name, parent, Color.clear);
+        root.raycastTarget = true;
+        var track = Outlined("Track", root.transform, SplatPalette.Ink, SplatPalette.Paper, ToyOutlineUnits, Pill);
+        Anchored(track.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -SliderTrackUnits / 2f), new Vector2(0f, SliderTrackUnits / 2f));
+        // A Slider stretches its fill and handle to the full height of the area they sit in and sets only their width, so each gets an area of its own height.
+        // The handle's centre runs along its area, and the fill ends there, starting at the track's edge under the handle.
+        var fillArea = Rect("FillArea", root.transform);
+        Anchored(fillArea, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(SliderHandleUnits / 2f, -SliderFillUnits / 2f), new Vector2(-SliderHandleUnits / 2f, SliderFillUnits / 2f));
+        var fill = Image("Fill", fillArea, SplatPalette.Ink, Pill);
+        Anchored(fill.rectTransform, Vector2.zero, Vector2.one, new Vector2(-SliderHandleUnits / 2f, 0f), Vector2.zero);
+        var handleArea = Rect("HandleArea", root.transform);
+        Anchored(handleArea, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(SliderHandleUnits / 2f, -SliderHandleUnits / 2f), new Vector2(-SliderHandleUnits / 2f, SliderHandleUnits / 2f));
+        var handle = Outlined("Handle", handleArea, SplatPalette.Ink, SplatPalette.Paper, ToyOutlineUnits, Circle);
+        Anchored(handle.rectTransform, Vector2.zero, Vector2.one, new Vector2(-SliderHandleUnits / 2f, 0f), new Vector2(SliderHandleUnits / 2f, 0f));
+        var slider = root.gameObject.AddComponent<Slider>();
+        slider.fillRect = fill.rectTransform;
+        slider.handleRect = handle.rectTransform;
+        slider.transition = Selectable.Transition.None;
+        var nav = Navigation.defaultNavigation;
+        nav.mode = Navigation.Mode.None;
+        slider.navigation = nav;
+        return (slider, fill);
     }
 
     // Makes an image tappable: it takes raycasts, shows no transition, and is not reachable by keyboard navigation.

@@ -56,7 +56,8 @@ public class TutorialPlayModeTests : TableSessionFixture
         var table = NewTable();
         table.BeginTutorial();
 
-        LiveButton("Quit").onClick.Invoke();
+        LiveButton("Menu").onClick.Invoke();
+        LiveButton("MenuQuit").onClick.Invoke();
         LiveButton("ConfirmQuit").onClick.Invoke();
 
         Assert.That(table.IsTeaching, Is.False);

@@ -279,7 +279,7 @@ public abstract class TableSessionFixture
     protected Color ButtonFace(string name) => Ui.ToyFace(LiveButton(name)).GetComponent<Image>().color;
 
     // Seat 1 is first, human, and places a tile that finishes its only claim needed to win.
-    protected TableSession BeginFinishedGame(TableStart start)
+    protected TableSession BeginFinishedGame(TableStart start, System.Action beforeWinning = null)
     {
         var purple = Cell.Color(OrdinaryCatalog.Purple);
         var seats = start.SeatsInTurnOrder();
@@ -295,6 +295,7 @@ public abstract class TableSessionFixture
         var table = NewTable();
         table.Begin(start, setup);
         table.ConfirmIncomingSeat();
+        beforeWinning?.Invoke();
         table.Place(1, 0);
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
         return table;
