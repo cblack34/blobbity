@@ -36,6 +36,9 @@ public sealed class TableSession : MonoBehaviour
     // An item of a recap began to play: the recap's items and the index of the one on screen.
     public event Action<IReadOnlyList<RecapItem>, int> RecapItemStarted;
 
+    // The sound panel asks for a sound at the sound-effect level the player just set.
+    public event Action SoundSampleRequested;
+
     public bool IsStarted => _table != null && _table.IsStarted;
 
     public TableSnapshot Snapshot => _table.Snapshot;
@@ -58,6 +61,7 @@ public sealed class TableSession : MonoBehaviour
         play.QuitRequested += NewSetup;
         play.RecapFinished += FinishRecap;
         _view.Recap.RecapItemStarted += (items, index) => RecapItemStarted?.Invoke(items, index);
+        _view.Sound.SampleRequested += () => SoundSampleRequested?.Invoke();
         _view.SetupView.Started += Begin;
         _view.SetupView.TutorialRequested += BeginTutorial;
     }

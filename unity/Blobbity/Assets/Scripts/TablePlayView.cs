@@ -28,7 +28,7 @@ internal sealed class TablePlayView
     private readonly Text _notice;
     private readonly SeatBar _seatBar;
     private readonly ClaimsPanel _claimsPanel;
-    private readonly Button _quit;
+    private readonly Button _menu;
     private readonly QuitPanel _quitPanel;
     private readonly BoardPanel _board;
     private readonly TurnTray _tray;
@@ -61,6 +61,7 @@ internal sealed class TablePlayView
     public event Action NewSetupRequested;
     public event Action QuitRequested;
     public event Action RulesRequested;
+    public event Action MenuRequested;
 
     // Raised with the items a finished recap showed.
     public event Action<IReadOnlyList<RecapItem>> RecapFinished;
@@ -73,12 +74,12 @@ internal sealed class TablePlayView
 
         _heading = Ui.Label("Heading", play, 76, SplatPalette.Ink, TextAnchor.MiddleCenter, FontWeight.ExtraBold);
         Band(_heading.rectTransform, HeadingTopUnits, HeadingUnits);
-        // The rules button mirrors Quit at the heading's other end. Its caption is the language file's, so a language can use its own symbol.
+        // The rules button mirrors Menu at the heading's other end. Its caption is the language file's, so a language can use its own symbol.
         var rules = Ui.Button("RulesHelp", play, Lang.Get("rules.button"), SplatPalette.Paper, fontSize: 48);
         Ui.Anchored(rules.GetComponent<RectTransform>(), new Vector2(0.02f, 1f), new Vector2(0.20f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
         rules.onClick.AddListener(() => RulesRequested?.Invoke());
-        _quit = Ui.Button("Quit", play, Lang.Get("quit.button"), SplatPalette.Paper, fontSize: 30);
-        Ui.Anchored(_quit.GetComponent<RectTransform>(), new Vector2(0.80f, 1f), new Vector2(0.98f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
+        _menu = Ui.Button("Menu", play, Lang.Get("menu.button"), SplatPalette.Paper);
+        Ui.Anchored(_menu.GetComponent<RectTransform>(), new Vector2(0.80f, 1f), new Vector2(0.98f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
         _status = Ui.Label("Status", play, StatusFontSize, SplatPalette.Ink, TextAnchor.UpperCenter);
         // Stop rulings are long sentences. Only this label wraps; captions and buttons stay on one line.
         _status.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -113,7 +114,7 @@ internal sealed class TablePlayView
         _claimsPanel = new ClaimsPanel(play);
         _seatBar.SeatTapped += _claimsPanel.Show;
         _quitPanel = new QuitPanel(play);
-        _quit.onClick.AddListener(_quitPanel.Show);
+        _menu.onClick.AddListener(() => MenuRequested?.Invoke());
         _quitPanel.Quit += () => QuitRequested?.Invoke();
 
         // After the claims panel, so it draws over everything and takes every tap while a recap plays.
@@ -130,6 +131,8 @@ internal sealed class TablePlayView
     }
 
     internal RecapPlayer Recap => _recap;
+
+    public void AskToQuit() => _quitPanel.Show();
 
     // Starts what the snapshot has pending, if nothing is playing: its recap, or else the splashes for the drawn tile the holder has not yet been
     // told about. The caller has rendered the snapshot first.
@@ -197,7 +200,7 @@ internal sealed class TablePlayView
         // What the panel shows may be out of date after any action, so a render closes it.
         _claimsPanel.Hide();
         // A finished game already offers New setup in the tray.
-        _quit.gameObject.SetActive(snapshot.Status.Kind is not (TableStatusKind.Won or TableStatusKind.Ended));
+        _menu.gameObject.SetActive(snapshot.Status.Kind is not (TableStatusKind.Won or TableStatusKind.Ended));
         _tray.Paint(snapshot, heading);
         PaintBoard();
     }

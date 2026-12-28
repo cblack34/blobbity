@@ -25,6 +25,7 @@ public sealed class TableView : MonoBehaviour
     private TablePlayView _playView;
     private TableSetupView _setupView;
     private RulesDeck _rules;
+    private SoundPanel _sound;
     private TableSnapshot _rendered;
     private string _summary;
     private TutorialStep? _lesson;
@@ -39,6 +40,8 @@ public sealed class TableView : MonoBehaviour
 
     internal RulesDeck Rules => _rules;
 
+    internal SoundPanel Sound => _sound;
+
     private void Awake()
     {
         PaintCamera();
@@ -51,15 +54,29 @@ public sealed class TableView : MonoBehaviour
     private void Update()
     {
         _playView?.Tick(Time.unscaledDeltaTime);
-        // Android's Back button arrives as Escape: it closes the rules, since a tap on the dim does not.
-        if (_rules != null && _rules.IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            _rules.Hide();
-        }
+        CloseTopModalOnBack();
 
         if (_safe != null && SafeAreaChanged())
         {
             ApplySafeArea();
+        }
+    }
+
+    // Android's Back button arrives as Escape: it closes the rules, or else the sound panel, since a tap on the dim does not close the rules.
+    private void CloseTopModalOnBack()
+    {
+        if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            return;
+        }
+
+        if (_rules.IsOpen)
+        {
+            _rules.Hide();
+        }
+        else if (_sound.IsOpen)
+        {
+            _sound.Hide();
         }
     }
 
@@ -91,6 +108,7 @@ public sealed class TableView : MonoBehaviour
     {
         _playView.CancelRecap();
         _playView.NewGame();
+        _sound.Hide();
         Render(snapshot, null, lesson);
     }
 
@@ -101,6 +119,12 @@ public sealed class TableView : MonoBehaviour
         _rendered = snapshot;
         _summary = summary;
         _lesson = lesson;
+        // A finished game has no Menu button, so the menu does not stay open over it.
+        if (snapshot.Status.Kind is TableStatusKind.Won or TableStatusKind.Ended)
+        {
+            _sound.Hide();
+        }
+
         _setup.gameObject.SetActive(false);
         _play.gameObject.SetActive(true);
         _playView.Render(snapshot, summary, lesson);
@@ -138,6 +162,11 @@ public sealed class TableView : MonoBehaviour
         _rules = new RulesDeck(_safe);
         _setupView.RulesRequested += () => _rules.Show(OrdinaryCatalog.ClaimsRequiredToWin);
         _playView.RulesRequested += () => _rules.Show(_rendered.View.ClaimsRequiredToWin);
+        // Also over both screens: Sound from setup, Menu from a game, which can go on to ask about quitting.
+        _sound = new SoundPanel(_safe);
+        _setupView.SoundRequested += _sound.ShowSetup;
+        _playView.MenuRequested += _sound.ShowMenu;
+        _sound.QuitRequested += _playView.AskToQuit;
     }
 
     private bool SafeAreaChanged() =>

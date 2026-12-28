@@ -416,7 +416,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
         Assert.That(LiveButton("Spin"), Is.Null);
         Assert.That(LiveButton("PlayAgain"), Is.Not.Null);
         Assert.That(LiveButton("NewSetup"), Is.Not.Null);
-        Assert.That(LiveButton("Quit"), Is.Null, "a finished game offers New setup, not Quit");
+        Assert.That(LiveButton("Menu"), Is.Null, "a finished game offers New setup, not Menu");
         Assert.That(HighlightedSeats(), Is.EqualTo(new[] { "Seat1" }), "the winner is highlighted, not the seat that would be next");
         Assert.That(_root.GetComponentsInChildren<Text>(false).Any(text => text.text == "Pending tile" || text.text == "Blobbities hidden"), Is.False);
     }
@@ -465,7 +465,8 @@ public class TableSessionPlayModeTests : TableSessionFixture
         var table = BeginHumanTable(LongRowSetup());
         var before = table.Snapshot;
 
-        LiveButton("Quit").onClick.Invoke();
+        LiveButton("Menu").onClick.Invoke();
+        LiveButton("MenuQuit").onClick.Invoke();
         Assert.That(LiveRect("QuitPanel"), Is.Not.Null, "Quit asks before ending the game");
         Assert.That(LiveRect("QuitPanel").Find("Panel").GetComponent<Image>().raycastTarget, Is.True, "a tap inside the panel does not reach the dim");
         LiveButton("KeepPlaying").onClick.Invoke();
@@ -483,7 +484,8 @@ public class TableSessionPlayModeTests : TableSessionFixture
         var shown = false;
         table.SetupShown += () => shown = true;
 
-        LiveButton("Quit").onClick.Invoke();
+        LiveButton("Menu").onClick.Invoke();
+        LiveButton("MenuQuit").onClick.Invoke();
         LiveButton("ConfirmQuit").onClick.Invoke();
 
         AssertSetupShows(seats: 3, ai: new[] { false, true, false });

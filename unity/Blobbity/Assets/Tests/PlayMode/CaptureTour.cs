@@ -241,8 +241,18 @@ public class CaptureTour : TableSessionFixture
     [UnityTest] public IEnumerator QuitConfirm()
     {
         yield return Try(true, 11, () => PlayUntil(s => s.View.Board.Tiles.Count >= 20 && Plain(s)));
-        LiveButton("Quit").onClick.Invoke();
+        LiveButton("Menu").onClick.Invoke();
+        LiveButton("MenuQuit").onClick.Invoke();
         Shoot("quit-confirm");
+    }
+
+    [UnityTest] public IEnumerator Menu()
+    {
+        yield return Try(true, 11, () => PlayUntil(s => s.View.Board.Tiles.Count >= 20 && Plain(s)));
+        SoundSettings.MusicVolume = 0.3f;
+        SoundSettings.SfxMuted = true;
+        LiveButton("Menu").onClick.Invoke();
+        Shoot("menu");
     }
 
     [UnityTest] public IEnumerator BoardScrolled()
@@ -378,6 +388,16 @@ public class CaptureTour : TableSessionFixture
     {
         yield return Frame(true);
         Shoot("setup");
+    }
+
+    [UnityTest] public IEnumerator SetupSound()
+    {
+        yield return Frame(true);
+        SoundSettings.OverallVolume = 0.8f;
+        SoundSettings.MusicVolume = 0.3f;
+        SoundSettings.SfxMuted = true;
+        LiveButton("Sound").onClick.Invoke();
+        Shoot("setup-sound");
     }
 
     [UnityTest] public IEnumerator TutorialFirstPlace()

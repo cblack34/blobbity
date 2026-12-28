@@ -24,7 +24,7 @@ Each colour has one job. The **Code name** column is the `SplatPalette` field.
 | Name | Hex | Code name | Job |
 | --- | --- | --- | --- |
 | Ink | `#1d1d1b` | `Ink`, `CardEdge` | Every outline, hard shadow and line of text; a chosen setup option's fill |
-| Paper | `#ffffff` | `Paper`, `CardFace` | Faces of cards, tiles, panels and plain buttons (Spin, Cancel, New setup, Quit, Keep playing, Rules, Learn to play, and the rules deck's Close, Back and Next) |
+| Paper | `#ffffff` | `Paper`, `CardFace` | Faces of cards, tiles, panels and plain buttons (Spin, Cancel, New setup, Menu, Keep playing, Quit game, Rules, Learn to play, Sound, Done, and the rules deck's Close, Back and Next) |
 | Page | `#f2f7ff` | `Background` | The table behind everything |
 | Muted | `#4a5b6b` | `Muted` | Secondary text: notices, claim counts, empty states |
 | Gray | `#adb5bd` | `Gray` | Spent or disabled: a used power badge, a button that cannot be pressed |
@@ -239,7 +239,7 @@ To swap the set, edit `playlist.txt`. A missing layer logs an error naming the f
 
 ### Sound effects
 
-Seven short sounds, each with something to see: none for a power splash, a reshuffle, idle or a menu. Warm, low-mid, round and cartoonish, like bubbles and toys; made with ElevenLabs `eleven_text_to_sound_v3` at prompt influence 0.7, then trimmed, loudness-matched with the claim and win loudest, and encoded with `oggenc -q 5`. The claim and win use only notes shared by C major and G major, the keys of the two tracks.
+Seven short sounds, each with something to see: none for a power splash, a reshuffle, idle or a menu (bar the sample in the sound settings). Warm, low-mid, round and cartoonish, like bubbles and toys; made with ElevenLabs `eleven_text_to_sound_v3` at prompt influence 0.7, then trimmed, loudness-matched with the claim and win loudest, and encoded with `oggenc -q 5`. The claim and win use only notes shared by C major and G major, the keys of the two tracks.
 
 | Sound | File | Moment | Prompt |
 | --- | --- | --- | --- |
@@ -254,6 +254,14 @@ Seven short sounds, each with something to see: none for a power splash, a reshu
 - A sound plays as the move it belongs to is shown, so a move sounds once for each player who watches it, and the player's own move sounds as their recap starts. The spin sounds when the table takes it.
 - The files live in `unity/Blobbity/Assets/Audio/Resources/Sfx/`. They load fully into memory (Load Type Decompress On Load, Preload Audio Data on) since they are short and overlap. Don't copy `.meta` files from another asset.
 - The levels are `SoundSettings`, saved across launches: an overall volume (default 1) for the music and sound effects together, then a volume and a mute for each. The music defaults to 0.5 and the sound effects to 1, so the effects sit above the music.
+
+### Sound settings
+
+- Setup's **Sound** button (a third, full-width row under Rules and Learn to play) opens the panel, titled Sound, closed by Done. In a game the top-right button reads **Menu** and opens the same panel titled Menu, with Keep playing and Quit game; Quit game asks "Quit this game?" first. A tap on the dim or Escape closes it. A finished game hides Menu, as it hid Quit.
+- Three rows: All sound (a slider), then Music and Sounds, each with an On | Off pair like setup's Human | Computer (the current state is solid ink with a paper caption, the other is paper; tapping the current one does nothing) and a slider. Changes apply and save at once; there is no Save button.
+- A channel that is Off shows its bar in gray and keeps its level. Moving its slider turns it on.
+- Releasing the Sounds or All sound slider, or turning Sounds on, plays the place sound at the new level. This is the one sound a menu makes.
+- Sliders are an ink-rimmed pill filled in ink up to a round paper handle: 120 units tall to touch (about 44 pt), handle 100 units.
 - While a sound effect plays the music ducks to 70%: down over about 50 ms, back over about 300 ms after the sound ends. A muted sound effect does not duck it.
 
 ## Originality

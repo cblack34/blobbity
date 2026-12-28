@@ -71,12 +71,23 @@ shape.row = a row
 shape.square = a square
 shape.l = an L
 
-quit.button = Quit
+menu.button = Menu
+menu.title = Menu
+menu.keep = Keep playing
+menu.quit = Quit game
 quit.title = Quit this game?
 quit.keep = Keep playing
 quit.confirm = Quit
 
 setup.rules = Rules
+setup.sound = Sound
+sound.title = Sound
+sound.all = All sound
+sound.music = Music
+sound.effects = Sounds
+sound.on = On
+sound.off = Off
+sound.done = Done
 rules.button = ?
 rules.close = Close
 rules.back = Back
