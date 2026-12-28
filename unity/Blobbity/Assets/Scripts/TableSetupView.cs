@@ -50,7 +50,8 @@ internal sealed class TableSetupView
     {
         Ui.Clear(_root);
         var seatRowsUnits = _draft.SeatCount * (SeatRowUnits + SeatRowGapUnits);
-        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
+        var levelRowUnits = HasComputerSeat() ? ChoiceRowUnits + SeatRowGapUnits : 0f;
+        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + levelRowUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
         var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, PanelOutlineUnits, PanelDropUnits);
         Ui.Anchored(panel.rectTransform, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.5f), new Vector2(0f, -height / 2f), new Vector2(0f, height / 2f));
         var face = Ui.ToyFace(panel);
@@ -69,6 +70,12 @@ internal sealed class TableSetupView
         {
             PaintSeatRow(face, i, top);
             top += SeatRowUnits + SeatRowGapUnits;
+        }
+
+        if (HasComputerSeat())
+        {
+            PaintLevel(face, top);
+            top += ChoiceRowUnits + SeatRowGapUnits;
         }
 
         top += SectionGapUnits;
@@ -106,6 +113,19 @@ internal sealed class TableSetupView
         ai.onClick.AddListener(() => SetAi(i, true));
     }
 
+    private void PaintLevel(Transform face, float top)
+    {
+        var label = Ui.Label("Level", face, 40, SplatPalette.Ink, TextAnchor.MiddleLeft, FontWeight.SemiBold);
+        Ui.Band(label.rectTransform, 0.08f, 0.40f, top, ChoiceRowUnits);
+        label.text = Lang.Get("setup.level");
+        var easy = Ui.Choice("LevelEasy", face, Lang.Get("setup.easy"), _draft.Level == ComputerLevel.Easy);
+        Ui.Band(easy.GetComponent<RectTransform>(), 0.42f, 0.66f, top, ChoiceRowUnits);
+        easy.onClick.AddListener(() => SetLevel(ComputerLevel.Easy));
+        var normal = Ui.Choice("LevelNormal", face, Lang.Get("setup.normal"), _draft.Level == ComputerLevel.Normal);
+        Ui.Band(normal.GetComponent<RectTransform>(), 0.68f, 0.92f, top, ChoiceRowUnits);
+        normal.onClick.AddListener(() => SetLevel(ComputerLevel.Normal));
+    }
+
     private void PaintFooter(Transform face, float top)
     {
         var start = Ui.Button("Start", face, Lang.Get("setup.start"), SplatPalette.Go);
@@ -129,10 +149,29 @@ internal sealed class TableSetupView
         ReplaceDraft(_draft.SeatCount, flags);
     }
 
+    private void SetLevel(ComputerLevel level)
+    {
+        ComputerLevelSettings.Level = level;
+        ReplaceDraft(_draft.SeatCount, CopyFlags(_draft));
+    }
+
+    private bool HasComputerSeat()
+    {
+        for (var i = 0; i < _draft.SeatCount; i++)
+        {
+            if (_draft.IsAi(i))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void ReplaceDraft(int seatCount, bool[] flags)
     {
-        // The deck is always shuffled and seat 1 always goes first from setup, whatever Show was given.
-        _draft = new TableStart(seatCount, flags, 0, shuffle: true);
+        // The deck is always shuffled and seat 1 always goes first from setup, and the computer level is the saved one: the setting owns it, the draft only carries it.
+        _draft = new TableStart(seatCount, flags, 0, shuffle: true, ComputerLevelSettings.Level);
         Rebuild();
     }
 

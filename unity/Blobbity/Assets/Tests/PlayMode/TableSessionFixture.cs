@@ -29,7 +29,11 @@ public abstract class TableSessionFixture
     private InputDevice _device;
 
     [SetUp]
-    public void ResetSound() => SoundSettings.Reset();
+    public void ResetSettings()
+    {
+        SoundSettings.Reset();
+        ComputerLevelSettings.Reset();
+    }
 
     [TearDown]
     public void TearDown()
@@ -41,6 +45,7 @@ public abstract class TableSessionFixture
         }
 
         SoundSettings.Reset();
+        ComputerLevelSettings.Reset();
     }
 
     // The view alone, with no session: a test that renders snapshots into it by hand, to change the game under a preview without the view's Place.

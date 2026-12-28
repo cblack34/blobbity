@@ -91,7 +91,7 @@ public sealed class TableSession : MonoBehaviour
     // The start the current game began from; New setup pre-fills from it.
     internal TableStart CurrentStart => _start;
 
-    // Same seats and choices, the first seat moved on, and always shuffled so each game is a fresh deal,
+    // Same seats, the first seat moved on, the saved computer level, and always shuffled so each game is a fresh deal,
     // even after a game that began unshuffled.
     public void PlayAgain()
     {
@@ -100,7 +100,7 @@ public sealed class TableSession : MonoBehaviour
             return;
         }
 
-        Begin(new TableStart(_start.SeatCount, _start.AiSeats, (_start.FirstSeatIndex + 1) % _start.SeatCount, shuffle: true));
+        Begin(new TableStart(_start.SeatCount, _start.AiSeats, (_start.FirstSeatIndex + 1) % _start.SeatCount, shuffle: true, ComputerLevelSettings.Level));
     }
 
     // Setup comes back filled with the last game's choices, after a finished game or a quit one.

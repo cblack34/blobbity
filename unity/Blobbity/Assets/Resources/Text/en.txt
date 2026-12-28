@@ -6,6 +6,9 @@ seat.name = Seat {seat}
 setup.seats = Seats
 setup.human = Human
 setup.ai = Computer
+setup.level = Level
+setup.easy = Easy
+setup.normal = Normal
 setup.start = Start
 
 heading.turn = {seat}’s turn!
