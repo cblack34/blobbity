@@ -20,6 +20,7 @@ internal sealed class TableSetupView
     private const float SeatRowGapUnits = 14f;
     private const float FooterUnits = 120f;
     private const float FooterGapUnits = 24f;
+    private const int SecondaryCaptionSize = 30;
 
     private readonly RectTransform _root;
     private TableStart _draft;
@@ -46,7 +47,7 @@ internal sealed class TableSetupView
     {
         Ui.Clear(_root);
         var seatRowsUnits = _draft.SeatCount * (SeatRowUnits + SeatRowGapUnits);
-        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
+        var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
         var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, PanelOutlineUnits, PanelDropUnits);
         Ui.Anchored(panel.rectTransform, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.5f), new Vector2(0f, -height / 2f), new Vector2(0f, height / 2f));
         var face = Ui.ToyFace(panel);
@@ -104,14 +105,14 @@ internal sealed class TableSetupView
         var start = Ui.Button("Start", face, Lang.Get("setup.start"), SplatPalette.Go);
         Ui.Band(start.GetComponent<RectTransform>(), 0.08f, 0.92f, top, FooterUnits);
         start.onClick.AddListener(() => Started?.Invoke(_draft));
-        var rules = Ui.Button("Rules", face, Lang.Get("setup.rules"), SplatPalette.Paper);
-        Ui.Band(rules.GetComponent<RectTransform>(), 0.08f, 0.48f, top + FooterUnits + FooterGapUnits, FooterUnits);
+        var rules = Ui.Button("Rules", face, Lang.Get("setup.rules"), SplatPalette.Paper, fontSize: SecondaryCaptionSize);
+        Ui.Band(rules.GetComponent<RectTransform>(), 0.08f, 0.3467f, top + FooterUnits + FooterGapUnits, FooterUnits);
         rules.onClick.AddListener(() => RulesRequested?.Invoke());
-        var learn = Ui.Button("LearnToPlay", face, Lang.Get("setup.learn"), SplatPalette.Paper);
-        Ui.Band(learn.GetComponent<RectTransform>(), 0.52f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
+        var learn = Ui.Button("LearnToPlay", face, Lang.Get("setup.learn"), SplatPalette.Paper, fontSize: SecondaryCaptionSize);
+        Ui.Band(learn.GetComponent<RectTransform>(), 0.3667f, 0.6333f, top + FooterUnits + FooterGapUnits, FooterUnits);
         learn.onClick.AddListener(() => TutorialRequested?.Invoke());
-        var sound = Ui.Button("Sound", face, Lang.Get("setup.sound"), SplatPalette.Paper);
-        Ui.Band(sound.GetComponent<RectTransform>(), 0.08f, 0.92f, top + (2f * (FooterUnits + FooterGapUnits)), FooterUnits);
+        var sound = Ui.Button("Sound", face, Lang.Get("setup.sound"), SplatPalette.Paper, fontSize: SecondaryCaptionSize);
+        Ui.Band(sound.GetComponent<RectTransform>(), 0.6533f, 0.92f, top + FooterUnits + FooterGapUnits, FooterUnits);
         sound.onClick.AddListener(() => SoundRequested?.Invoke());
     }
 
