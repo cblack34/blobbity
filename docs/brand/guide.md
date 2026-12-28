@@ -159,7 +159,7 @@ Every badge is a disc with an Ink rim. Each power icon shows one action done to 
 
 The **power bar** is a fixed row of the Rotate, Stack and Bounce badges in the turn tray, under Spin. A power is lit (its own colour, full strength) while the drawn tile gives it and it is unused. Otherwise its badge is Gray and dimmed to 40%. The bar is display only: it takes no taps, and powers are still used from the board.
 
-A power cell on a tile is plain gray, the same as a blank: a power's badge is never drawn on a tile, drawn or placed. A power tile's splash pops up from the power's cell, spins out to the middle of the table, then shrinks into the power's slot on the bar over about a second, and the slot lights as it lands. A splash that is skipped, fails to draw or never plays (instant play) leaves the slot lit at once.
+A power cell on a tile draws nothing, the same as a blank cell: a power's badge is never drawn on a tile, drawn or placed. A power tile's splash pops up from the power's cell, spins out to the middle of the table, then shrinks into the power's slot on the bar over about a second, and the slot lights as it lands. A splash that is skipped, fails to draw or never plays (instant play) leaves the slot lit at once.
 
 ## Do and don't
 
