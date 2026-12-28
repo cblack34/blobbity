@@ -24,7 +24,7 @@ Each colour has one job. The **Code name** column is the `SplatPalette` field.
 | Name | Hex | Code name | Job |
 | --- | --- | --- | --- |
 | Ink | `#1d1d1b` | `Ink`, `CardEdge` | Every outline, hard shadow and line of text; a chosen setup option's fill |
-| Paper | `#ffffff` | `Paper`, `CardFace` | Faces of cards, tiles, panels and plain buttons (Spin, Cancel, New setup, Menu, Keep playing, Quit game, Rules, Learn to play, Sound, Done, and the rules deck's Close, Back and Next) |
+| Paper | `#ffffff` | `Paper`, `CardFace` | Faces of cards, tiles, panels and plain buttons (Spin, Cancel, New setup, Menu, Keep playing, Quit game, Rules, Learn to play, Sound, Done, About, and the Close, Back and Next of the rules deck and About) |
 | Page | `#f2f7ff` | `Background` | The table behind everything |
 | Muted | `#4a5b6b` | `Muted` | Secondary text: notices, claim counts, empty states |
 | Gray | `#adb5bd` | `Gray` | Spent or disabled: a used power badge, a button that cannot be pressed |
@@ -283,6 +283,11 @@ A friendly voice says a power's name as its splash pops up, so children who cann
 - Releasing the Sounds or All sound slider, or turning Sounds on, plays the place sound at the new level. This is the one sound a menu makes.
 - Sliders are an ink-rimmed pill filled in ink up to a round paper handle: 120 units tall to touch (about 44 pt), handle 100 units.
 - While a sound effect plays the music ducks to 70%: down over about 50 ms, back over about 300 ms after the sound ends. A muted sound effect does not duck it.
+
+### About
+
+- A plain paper **About** button sits in the top-right corner of the setup panel, beside the wordmark, 120 units tall. It opens a panel over a dimmed screen: the app name and version (`Application.version`), who made the game, the music (MozartAI) and sound effects (ElevenLabs), and the Baloo 2 font notice (SIL Open Font License 1.1; the full text ships in `Resources/Fonts/OFL.txt`). Close, a tap on the dim, or Escape closes it.
+- The privacy policy link and the music licence credit are added when they are settled.
 
 ## Originality
 

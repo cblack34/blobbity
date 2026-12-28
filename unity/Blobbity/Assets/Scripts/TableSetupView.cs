@@ -21,6 +21,7 @@ internal sealed class TableSetupView
     private const float FooterUnits = 120f;
     private const float FooterGapUnits = 24f;
     private const int SecondaryCaptionSize = 30;
+    private const float AboutButtonUnits = 120f;
 
     private readonly RectTransform _root;
     private TableStart _draft;
@@ -30,6 +31,8 @@ internal sealed class TableSetupView
     public event Action RulesRequested;
 
     public event Action SoundRequested;
+
+    public event Action AboutRequested;
 
     public event Action TutorialRequested;
 
@@ -56,6 +59,9 @@ internal sealed class TableSetupView
         var title = Ui.Image("Title", face, Color.white, Ui.Wordmark);
         title.preserveAspect = true;
         Ui.Band(title.rectTransform, 0.05f, 0.95f, top, TitleUnits);
+        var about = Ui.Button("About", face, Lang.Get("setup.about"), SplatPalette.Paper);
+        Ui.Band(about.GetComponent<RectTransform>(), 0.80f, 0.95f, top, AboutButtonUnits);
+        about.onClick.AddListener(() => AboutRequested?.Invoke());
         top += TitleUnits + SectionGapUnits;
         PaintSeatCount(face, top);
         top += ChoiceRowUnits + SectionGapUnits;

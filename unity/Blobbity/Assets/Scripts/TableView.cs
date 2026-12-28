@@ -26,6 +26,7 @@ public sealed class TableView : MonoBehaviour
     private TableSetupView _setupView;
     private RulesDeck _rules;
     private SoundPanel _sound;
+    private AboutPanel _about;
     private TableSnapshot _rendered;
     private string _summary;
     private TutorialStep? _lesson;
@@ -41,6 +42,8 @@ public sealed class TableView : MonoBehaviour
     internal RulesDeck Rules => _rules;
 
     internal SoundPanel Sound => _sound;
+
+    internal AboutPanel About => _about;
 
     private void Awake()
     {
@@ -62,7 +65,7 @@ public sealed class TableView : MonoBehaviour
         }
     }
 
-    // Android's Back button arrives as Escape: it closes the rules, or else the sound panel, since a tap on the dim does not close the rules.
+    // Android's Back button arrives as Escape: it closes the rules (whose dim does not), or else the sound panel, or else About.
     private void CloseTopModalOnBack()
     {
         if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -77,6 +80,10 @@ public sealed class TableView : MonoBehaviour
         else if (_sound.IsOpen)
         {
             _sound.Hide();
+        }
+        else if (_about.IsOpen)
+        {
+            _about.Hide();
         }
     }
 
@@ -167,6 +174,8 @@ public sealed class TableView : MonoBehaviour
         _setupView.SoundRequested += _sound.ShowSetup;
         _playView.MenuRequested += _sound.ShowMenu;
         _sound.QuitRequested += _playView.AskToQuit;
+        _about = new AboutPanel(_safe);
+        _setupView.AboutRequested += _about.Show;
     }
 
     private bool SafeAreaChanged() =>
