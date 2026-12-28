@@ -27,10 +27,26 @@ public class SoundPanelPlayModeTests : TableSessionFixture
 
     private Slider SliderOf(string name) => LiveRect(name).GetComponent<Slider>();
 
+    private Image FillOf(string name) => SliderOf(name).fillRect.GetComponent<Image>();
+
     private string CaptionOf(string name) => Ui.CaptionOf(LiveButton(name)).text;
 
     private static void Release(Slider slider) =>
         ExecuteEvents.Execute(slider.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerUpHandler);
+
+    // The finger lands on the handle, so the slider does not jump to it.
+    private static void Press(Slider slider) =>
+        ExecuteEvents.Execute(slider.gameObject, new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, slider.handleRect.position) }, ExecuteEvents.pointerDownHandler);
+
+    // A press on the track at this fraction of the slider's width, which the Slider answers by moving the value to it.
+    private static void PressTrack(Slider slider, float fraction)
+    {
+        Canvas.ForceUpdateCanvases();
+        var corners = new Vector3[4];
+        slider.GetComponent<RectTransform>().GetWorldCorners(corners);
+        var point = Vector3.Lerp(corners[0], corners[3], fraction);
+        ExecuteEvents.Execute(slider.gameObject, new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, point) }, ExecuteEvents.pointerDownHandler);
+    }
 
     private void TapDim() => LiveRect("SoundPanel").Find("Dim").GetComponent<Button>().onClick.Invoke();
 
@@ -225,6 +241,216 @@ public class SoundPanelPlayModeTests : TableSessionFixture
         Assert.That(ButtonFace("EffectsOn"), Is.EqualTo(SplatPalette.Ink));
         Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.8f));
         Assert.That(SoundSettings.SfxVolume, Is.EqualTo(0.6f));
+    }
+
+    [Test]
+    public void DraggingAChannelToZero_TurnsItOff_AndKeepsTheVolumeAtZero()
+    {
+        NewTable();
+        LiveButton("Sound").onClick.Invoke();
+
+        SliderOf("MusicSlider").value = 0f;
+        SliderOf("EffectsSlider").value = 0f;
+
+        Assert.That(SoundSettings.MusicMuted, Is.True);
+        Assert.That(SoundSettings.SfxMuted, Is.True);
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0f));
+        Assert.That(ButtonFace("MusicOff"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("EffectsOff"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("MusicOn"), Is.EqualTo(SplatPalette.Paper));
+        Assert.That(FillOf("MusicSlider").color, Is.EqualTo(SplatPalette.Gray));
+    }
+
+    [Test]
+    public void TurningOnAChannelAtZero_RestoresTheLastAudibleLevel()
+    {
+        NewTable();
+        LiveButton("Sound").onClick.Invoke();
+        SliderOf("MusicSlider").value = 0.7f;
+        SliderOf("EffectsSlider").value = 0.4f;
+        Press(SliderOf("MusicSlider"));
+        Press(SliderOf("EffectsSlider"));
+        SliderOf("MusicSlider").value = 0f;
+        SliderOf("EffectsSlider").value = 0f;
+        _played.Clear();
+
+        LiveButton("MusicOn").onClick.Invoke();
+        LiveButton("EffectsOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.7f).Within(0.001f));
+        Assert.That(SoundSettings.SfxVolume, Is.EqualTo(0.4f).Within(0.001f));
+        Assert.That(SoundSettings.MusicMuted, Is.False);
+        Assert.That(SoundSettings.SfxMuted, Is.False);
+        Assert.That(SliderOf("MusicSlider").value, Is.EqualTo(0.7f).Within(0.001f));
+        Assert.That(SliderOf("EffectsSlider").value, Is.EqualTo(0.4f).Within(0.001f));
+        Assert.That(ButtonFace("MusicOn"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(_played, Is.EqualTo(new[] { "place" }), "the sample plays on turning the effects on");
+    }
+
+    [Test]
+    public void ADragDownToZero_ThenOn_RestoresTheLevelFromBeforeTheDrag()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+        var music = SliderOf("MusicSlider");
+
+        Press(music);
+        foreach (var value in new[] { 0.5f, 0.2f, 0.05f, 0.01f, 0f })
+        {
+            music.value = value;
+        }
+
+        Release(music);
+        Assert.That(ButtonFace("MusicOff"), Is.EqualTo(SplatPalette.Ink));
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.8f).Within(0.001f));
+        Assert.That(SoundSettings.MusicMuted, Is.False);
+        Assert.That(music.value, Is.EqualTo(0.8f).Within(0.001f));
+    }
+
+    [Test]
+    public void AJumpToZeroWithNoPress_ThenOn_RestoresTheLevelTheChannelHadOnOpening()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+
+        SliderOf("MusicSlider").value = 0f;
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.8f));
+    }
+
+    [Test]
+    public void ATrackTapAtZero_ThenOn_RestoresTheLevelBeforeTheTap()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+        var music = SliderOf("MusicSlider");
+        Press(music);
+        music.value = 0.6f;
+        Release(music);
+
+        PressTrack(music, 0f);
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0f), "the tap moved the slider to zero");
+        Release(music);
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.6f).Within(0.001f));
+    }
+
+    [Test]
+    public void ATrackPressNearZero_ThenADragToZero_ThenOn_RestoresTheLevelBeforeThePress()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+        var music = SliderOf("MusicSlider");
+
+        PressTrack(music, 0.25f);
+        Assert.That(SoundSettings.MusicVolume, Is.InRange(0.01f, 0.3f), "the press moved the slider near zero");
+        music.value = 0f;
+        Release(music);
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.8f).Within(0.001f));
+    }
+
+    [Test]
+    public void ReopeningAtZero_ThenOn_RestoresTheDefault_NotALevelFromTheEarlierOpening()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+        SliderOf("MusicSlider").value = 0f;
+        LiveButton("SoundDone").onClick.Invoke();
+
+        LiveButton("Sound").onClick.Invoke();
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(SoundSettings.DefaultMusicVolume));
+    }
+
+    [Test]
+    public void RaisingASavedZeroVolume_TurnsTheChannelOn_AndRepaintsIt()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0f;
+        SoundSettings.SfxVolume = 0f;
+        LiveButton("Sound").onClick.Invoke();
+        Assert.That(ButtonFace("MusicOff"), Is.EqualTo(SplatPalette.Ink));
+
+        SliderOf("MusicSlider").value = 0.4f;
+        SliderOf("EffectsSlider").value = 0.9f;
+
+        Assert.That(ButtonFace("MusicOn"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("MusicOff"), Is.EqualTo(SplatPalette.Paper));
+        Assert.That(FillOf("MusicSlider").color, Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("EffectsOn"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("EffectsOff"), Is.EqualTo(SplatPalette.Paper));
+        Assert.That(FillOf("EffectsSlider").color, Is.EqualTo(SplatPalette.Ink));
+    }
+
+    [Test]
+    public void TurningOnAChannelAtZeroWithNoEarlierLevel_RestoresItsDefault()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0f;
+        SoundSettings.SfxVolume = 0f;
+        LiveButton("Sound").onClick.Invoke();
+
+        LiveButton("MusicOn").onClick.Invoke();
+        LiveButton("EffectsOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(SoundSettings.DefaultMusicVolume));
+        Assert.That(SoundSettings.SfxVolume, Is.EqualTo(SoundSettings.DefaultSfxVolume));
+        Assert.That(SoundSettings.MusicLevel, Is.GreaterThan(0f));
+        Assert.That(SoundSettings.SfxLevel, Is.GreaterThan(0f));
+    }
+
+    [Test]
+    public void MovingAChannelUpFromZero_TurnsItBackOn()
+    {
+        NewTable();
+        LiveButton("Sound").onClick.Invoke();
+        SliderOf("MusicSlider").value = 0f;
+
+        SliderOf("MusicSlider").value = 0.3f;
+
+        Assert.That(SoundSettings.MusicMuted, Is.False);
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.3f));
+        Assert.That(ButtonFace("MusicOn"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(FillOf("MusicSlider").color, Is.EqualTo(SplatPalette.Ink));
+    }
+
+    [Test]
+    public void OpeningWithASavedVolumeOfZero_ShowsOff_EvenWhenNotMuted()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0f;
+        SoundSettings.MusicMuted = false;
+
+        LiveButton("Sound").onClick.Invoke();
+
+        Assert.That(ButtonFace("MusicOff"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("MusicOn"), Is.EqualTo(SplatPalette.Paper));
+        Assert.That(FillOf("MusicSlider").color, Is.EqualTo(SplatPalette.Gray));
+    }
+
+    [Test]
+    public void TheAllSoundSlider_AtZero_ChangesNoChannel()
+    {
+        NewTable();
+        LiveButton("Sound").onClick.Invoke();
+
+        SliderOf("AllSlider").value = 0f;
+
+        Assert.That(SoundSettings.MusicMuted, Is.False);
+        Assert.That(SoundSettings.SfxMuted, Is.False);
+        Assert.That(ButtonFace("MusicOn"), Is.EqualTo(SplatPalette.Ink));
     }
 
     [Test]
