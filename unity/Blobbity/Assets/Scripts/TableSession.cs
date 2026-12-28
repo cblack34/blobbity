@@ -174,7 +174,8 @@ public sealed class TableSession : MonoBehaviour
     // A resumed table arrives started; a new one starts here.
     private void Adopt(TableStart start, Table table, bool teaching = false)
     {
-        if (!table.IsStarted)
+        var fresh = !table.IsStarted;
+        if (fresh)
         {
             table.Start();
         }
@@ -183,6 +184,11 @@ public sealed class TableSession : MonoBehaviour
         _start = start;
         _summary = null;
         _teaching = teaching;
+        if (fresh && !_teaching && IsWon)
+        {
+            CountWin();
+        }
+
         _view.RenderNewGame(Shown(_table.Snapshot), LessonOf(_table.Snapshot));
         Save();
         GameStarted?.Invoke(_table.Snapshot);

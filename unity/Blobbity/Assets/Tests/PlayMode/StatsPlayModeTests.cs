@@ -49,6 +49,19 @@ public class StatsPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void ATableOfComputersThatEndsWhileStarting_StillCounts()
+    {
+        var computers = new TableStart(2, new[] { true, true }, 0, true);
+        var purple = Cell.Color(OrdinaryCatalog.Purple);
+        var table = NewTable();
+
+        table.Begin(computers, OneClaimSetup(computers, new Tile(new TileId("start"), purple, purple, purple, purple), new Tile(new TileId("next"), purple, purple, purple, purple), BlankTile("pad")));
+
+        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
+        Assert.That(table.Stats, Is.EqualTo(new GameStats(1, 0, 0)));
+    }
+
+    [Test]
     public void AGameCountsOnce_HoweverManyInputsFollowItsWin()
     {
         var table = BeginFinishedGame(HumansOnly);

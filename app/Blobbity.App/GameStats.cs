@@ -42,6 +42,6 @@ public sealed record GameStats(int Played, int WonAgainstComputer, int PassAndPl
             return None;
         }
 
-        return new GameStats(played, won, passAndPlay);
+        return won + passAndPlay > played ? None : new GameStats(played, won, passAndPlay);
     }
 }
