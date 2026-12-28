@@ -78,6 +78,9 @@ menu.quit = Quit game
 quit.title = Quit this game?
 quit.keep = Keep playing
 quit.confirm = Quit
+resume.title = Resume your game?
+resume.new = New game
+resume.resume = Resume
 
 setup.rules = Rules
 setup.sound = Sound
