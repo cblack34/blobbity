@@ -318,6 +318,20 @@ public class SfxPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void ASplashThatCannotBeDrawn_IsSilent()
+    {
+        var table = NewTable();
+        _root.GetComponent<TableView>().Recap.BeginSplash = _ => throw new System.InvalidOperationException("cannot draw this");
+        LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("cannot draw this"));
+        table.Begin(TableStart.PassAndPlayDraft(), StackSetup());
+
+        table.ConfirmIncomingSeat();
+
+        Assert.That(_root.GetComponent<TableView>().Recap.IsPlaying, Is.True, "held briefly, unseen");
+        Assert.That(_played, Is.Empty);
+    }
+
+    [Test]
     public void NoSoundForTheSetupScreen()
     {
         var table = BeginHumanTable(SetupWith(BlankTile("lid")));
@@ -551,6 +565,5 @@ public class SfxPlayModeTests : TableSessionFixture
         var max = new Vector3(180f, 180f);
         _root.GetComponent<TableView>().Recap.PlaySplashes(powers.Select(power => new PowerSpot(power, min, max)).ToArray());
     }
-}
 }
 }
