@@ -93,6 +93,7 @@ public class SfxPlayModeTests : TableSessionFixture
     {
         var table = BeginHumanTable(StackSetup());
         SkipTheWholeRecap();
+        _played.Clear();
 
         table.Place(0, 0);
 
@@ -145,7 +146,8 @@ public class SfxPlayModeTests : TableSessionFixture
     {
         var table = BeginHumanTable(RotateSetup());
         SkipTheWholeRecap();
-        Assert.That(_played, Is.Empty, "the power splash is silent");
+        Assert.That(_played, Is.EqualTo(new[] { "power-reveal" }), "only the splash has sounded");
+        _played.Clear();
         var target = table.Snapshot.LegalTargets.Single(power => power.Power.Equals(OrdinaryCatalog.Rotate)).Targets.Single();
 
         table.Submit(new UseRotate(target.TileX, target.TileY, 1));
@@ -252,7 +254,7 @@ public class SfxPlayModeTests : TableSessionFixture
         var items = table.Snapshot.Recap;
         SkipTheWholeRecap();
         Assert.That(items.Count, Is.EqualTo(2), "your tile, then the opponent's");
-        Assert.That(_played, Is.EqualTo(items.Select((item, i) => SfxPlayer.NameFor(items, i))), "one sound for each, once");
+        Assert.That(_played, Is.EqualTo(items.Select((item, i) => SfxPlayer.NameFor(items, i)).Append("power-reveal")), "one sound for each, once, then the next tile's splash");
         Assert.That(_played[0], Is.EqualTo("place"));
         _played.Clear();
 
@@ -263,11 +265,62 @@ public class SfxPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void NoSoundAtGameStart_ForTheSetupScreen_OrAPowerTilesSplash()
+    public void APowerTilesSplash_SoundsTheReveal_AsItStarts_AndOnlyOnce()
     {
-        var table = BeginHumanTable(StackSetup());
+        BeginHumanTable(StackSetup());
 
         Assert.That(_root.GetComponent<TableView>().Recap.IsPlaying, Is.True, "the splash is showing");
+        Assert.That(_played, Is.EqualTo(new[] { "power-reveal" }));
+        SkipTheWholeRecap();
+        Assert.That(_played, Is.EqualTo(new[] { "power-reveal" }), "ending the splash adds nothing");
+    }
+
+    [Test]
+    public void TwoSplashes_SoundTwoReveals_EachAsItStarts()
+    {
+        BeginHumanTable(SetupWith(BlankTile("lid")));
+        SkipTheWholeRecap();
+
+        PlaySplashes(OrdinaryCatalog.Rotate, OrdinaryCatalog.Bounce);
+
+        Assert.That(_played, Is.EqualTo(new[] { "power-reveal" }), "the second waits for its splash");
+        LiveButton("RecapSkip").onClick.Invoke();
+        Assert.That(_played, Is.EqualTo(new[] { "power-reveal", "power-reveal" }));
+        LiveButton("RecapSkip").onClick.Invoke();
+        Assert.That(_played, Is.EqualTo(new[] { "power-reveal", "power-reveal" }), "nothing is left behind when the last ends");
+    }
+
+    [Test]
+    public void ASplashWithSoundsMuted_IsSilent_AndDoesNotDuckTheMusic()
+    {
+        var music = MusicAtRest();
+        var steady = music.Sources[0].volume;
+        SoundSettings.SfxMuted = true;
+
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        music.Step(0.1f);
+
+        Assert.That(_root.GetComponent<TableView>().Recap.IsPlaying, Is.True, "the splash is showing");
+        Assert.That(_played, Is.Empty);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(steady).Within(0.001f));
+    }
+
+    [Test]
+    public void ASplash_DucksTheMusicLikeAnyOtherEffect()
+    {
+        var music = MusicAtRest();
+        var steady = music.Sources[0].volume;
+
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        music.Step(0.1f);
+
+        Assert.That(music.Sources[0].volume, Is.EqualTo(steady * 0.7f).Within(steady * 0.01f));
+    }
+
+    [Test]
+    public void NoSoundForTheSetupScreen()
+    {
+        var table = BeginHumanTable(SetupWith(BlankTile("lid")));
         SkipTheWholeRecap();
         table.NewSetup();
 
@@ -478,5 +531,26 @@ public class SfxPlayModeTests : TableSessionFixture
             new Tile(new TileId("next"), purple, purple, purple, purple),
             BlankTile("pad"));
     }
+
+    // A game whose music has settled and whose first splash is over and forgotten.
+    private MusicPlayer MusicAtRest()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        table.Begin(TableStart.PassAndPlayDraft(), StackSetup());
+        table.ConfirmIncomingSeat();
+        SkipTheWholeRecap();
+        music.Step(5f);
+        _played.Clear();
+        return music;
+    }
+
+    private void PlaySplashes(params SymbolId[] powers)
+    {
+        var min = new Vector3(100f, 100f);
+        var max = new Vector3(180f, 180f);
+        _root.GetComponent<TableView>().Recap.PlaySplashes(powers.Select(power => new PowerSpot(power, min, max)).ToArray());
+    }
+}
 }
 }

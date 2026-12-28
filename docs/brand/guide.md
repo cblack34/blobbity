@@ -241,7 +241,7 @@ To swap the set, edit `playlist.txt`. A missing layer logs an error naming the f
 
 ### Sound effects
 
-Seven short sounds, each with something to see: none for a power splash, a reshuffle, idle or a menu (bar the sample in the sound settings). Warm, low-mid, round and cartoonish, like bubbles and toys; made with ElevenLabs `eleven_text_to_sound_v3` at prompt influence 0.7, then trimmed, loudness-matched with the claim and win loudest, and encoded with `oggenc -q 5`. The claim and win use only notes shared by C major and G major, the keys of the two tracks.
+Eight short sounds, each with something to see: none for a reshuffle, idle or a menu (bar the sample in the sound settings). Warm, low-mid, round and cartoonish, like bubbles and toys; made with ElevenLabs `eleven_text_to_sound_v3` at prompt influence 0.7, then trimmed, loudness-matched with the claim and win loudest, and encoded with `oggenc -q 5`. The claim and win use only notes shared by C major and G major, the keys of the two tracks.
 
 | Sound | File | Moment | Prompt |
 | --- | --- | --- | --- |
@@ -251,9 +251,11 @@ Seven short sounds, each with something to see: none for a power splash, a reshu
 | Bounce | `bounce.ogg` | The bounce power lifts a tile | "Cartoon soft springy boing, a round bubble bouncing away, playful mobile puzzle game UI sound, warm low-mid pitch" (0.6 s) |
 | Rotate power | `rotate-power.ogg` | The rotate power turns a board tile | "Cartoon wobbly spin, a round bubble twirling around with a soft wobble, playful mobile puzzle game UI sound, warm low-mid pitch" (0.7 s) |
 | Claim | `claim.ogg` | A blobbity claimed; several claimed together sound once. Retuned -10 cents | "Warm cartoon marimba chime, three quick rising notes C E G in C major, cheerful mobile puzzle game reward sound, soft and round" (1.0 s) |
+| Power reveal | `power-reveal.ogg` | A power tile's splash pops up, one for each splash. Placeholder, redone in #187 | "Cartoon magic sparkle twinkle, a soft quick rising shimmer of tiny chimes, playful mobile puzzle game power-up reveal sound, warm and gentle, not bright" (0.8 s requested, 0.47 s kept; generation `OLctDWnV3xmoGgOg5cZq` in flow `9Wvvf9dRgUHYQ2f7G7Cn`; mean -22 dB; mostly C and G, about 12% off the shared notes, mostly a faint F) |
 | Win | `win.ogg` | The game won, in place of the claim | "Playful cartoon victory tune, bouncy pizzicato strings and soft toy horns playing a short happy melody that ends on a warm C major chord, gentle mobile puzzle game win jingle" (3.0 s) |
 
-- A sound plays as the move it belongs to is shown, so a move sounds once for each player who watches it, and the player's own move sounds as their recap starts. The spin sounds when the table takes it.
+- Making the power reveal: ElevenLabs `creative_generate_in_flow`, node type `sfx`, `eleven_text_to_sound_v3`, prompt influence 0.7, 2 takes (the first, `ofCW6EVTQUQdy7I7kRcJ`, was mostly C#, so it was dropped). Processing as for the others: `silenceremove` at -50 dB, `areverse`, `silenceremove`, `areverse`; gain to the target mean; 5 ms fade in and 40 ms fade out; `alimiter` at 0.89; `oggenc -q 5`.
+- A sound plays as the move it belongs to is shown, so a move sounds once for each player who watches it, and the player's own move sounds as their recap starts. The spin sounds when the table takes it. A power splash sounds its reveal as it starts, so a tile with two powers sounds two.
 - The files live in `unity/Blobbity/Assets/Audio/Resources/Sfx/`. They load fully into memory (Load Type Decompress On Load, Preload Audio Data on) since they are short and overlap. Don't copy `.meta` files from another asset.
 - The levels are `SoundSettings`, saved across launches: an overall volume (default 1) for the music and sound effects together, then a volume and a mute for each. The music defaults to 0.5 and the sound effects to 1, so the effects sit above the music.
 

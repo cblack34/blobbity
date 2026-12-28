@@ -7,8 +7,8 @@ using Blobbity.App;
 using UnityEngine;
 
 // Plays a short sound for what the table shows. A recap item sounds as it starts playing, and the acting player's own move is replayed in their
-// recap too, so every move sounds here once and nowhere else. The drawn tile's spin sounds the moment the table takes it. A sound goes only with
-// something on screen: no power splash, reshuffle or menu has one, bar the sample the sound panel plays.
+// recap too, so every move sounds here once and nowhere else. The drawn tile's spin sounds the moment the table takes it, and each power splash
+// sounds as it starts. A sound goes only with something on screen: no reshuffle or menu has one, bar the sample the sound panel plays.
 [RequireComponent(typeof(TableSession))]
 public sealed class SfxPlayer : MonoBehaviour
 {
@@ -16,7 +16,7 @@ public sealed class SfxPlayer : MonoBehaviour
     private const int Voices = 4;
 
     // Every sound this plays, by file name under Resources/Sfx.
-    internal static readonly string[] Names = { "place", "rotate", "stack", "bounce", "rotate-power", "claim", "win" };
+    internal static readonly string[] Names = { "place", "rotate", "stack", "bounce", "rotate-power", "claim", "win", "power-reveal" };
 
     private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
     private AudioSource[] _voices;
@@ -86,6 +86,7 @@ public sealed class SfxPlayer : MonoBehaviour
         var session = GetComponent<TableSession>();
         session.QuarterTurnsChanged += () => Play("rotate");
         session.RecapItemStarted += (items, index) => Play(NameFor(items, index));
+        session.SplashStarted += _ => Play("power-reveal");
         // The sound panel plays a sound as the sound-effect level is set, so the player hears it.
         session.SoundSampleRequested += () => Play("place");
     }
