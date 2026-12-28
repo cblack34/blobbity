@@ -4,7 +4,7 @@ using Blobbity.Rules;
 
 public sealed class TableStart
 {
-    public TableStart(int seatCount, IReadOnlyList<bool> aiSeats, int firstSeatIndex, bool shuffle)
+    public TableStart(int seatCount, IReadOnlyList<bool> aiSeats, int firstSeatIndex, bool shuffle, ComputerLevel level = ComputerLevel.Normal)
     {
         if (seatCount is < 2 or > 4)
         {
@@ -36,6 +36,7 @@ public sealed class TableStart
         AiSeats = flags;
         FirstSeatIndex = firstSeatIndex;
         Shuffle = shuffle;
+        Level = level;
     }
 
     public int SeatCount { get; }
@@ -45,6 +46,8 @@ public sealed class TableStart
     public int FirstSeatIndex { get; }
 
     public bool Shuffle { get; }
+
+    public ComputerLevel Level { get; }
 
     public static TableStart PassAndPlayDraft() => new(2, new[] { false, false }, 0, true);
 

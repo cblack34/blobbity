@@ -390,6 +390,14 @@ public class CaptureTour : TableSessionFixture
         Shoot("setup");
     }
 
+    [UnityTest] public IEnumerator SetupComputer()
+    {
+        yield return Frame(true);
+        LiveButton("Ai1").onClick.Invoke();
+        LiveButton("LevelEasy").onClick.Invoke();
+        Shoot("setup-computer");
+    }
+
     [UnityTest] public IEnumerator ResumeChoice()
     {
         yield return Frame(true);

@@ -30,9 +30,10 @@ public abstract class TableSessionFixture
 
     // A game left saved by one test would open the next test's table on the resume choice.
     [SetUp]
-    public void ResetSound()
+    public void ResetSettings()
     {
         SoundSettings.Reset();
+        ComputerLevelSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
     }
 
@@ -46,6 +47,7 @@ public abstract class TableSessionFixture
         }
 
         SoundSettings.Reset();
+        ComputerLevelSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
     }
 

@@ -12,7 +12,7 @@ public static class SavedTable
     private const string Acknowledge = "A";
     private const string Spin = "S";
 
-    private const string Version = "blobbity-save 1";
+    private const string Version = "blobbity-save 2";
     private const string End = "end ";
 
     // Null when there is nothing to resume: a table dealt from a given setup, or a game that is over or stopped.
@@ -32,7 +32,7 @@ public static class SavedTable
         var start = table.StartedFrom;
         var text = new StringBuilder();
         text.Append(Version).Append('\n');
-        text.Append(Join(start.SeatCount, Flags(start), start.FirstSeatIndex, table.ShuffleSeed is int seed ? Number(seed) : "-")).Append('\n');
+        text.Append(Join(start.SeatCount, Flags(start), start.FirstSeatIndex, table.ShuffleSeed is int seed ? Number(seed) : "-", start.Level == ComputerLevel.Easy ? "E" : "N")).Append('\n');
         foreach (var input in inputs)
         {
             if (LineOf(input) is not { } line)
@@ -108,7 +108,7 @@ public static class SavedTable
     private static Table? Start(string header)
     {
         var parts = header.Split(' ');
-        if (parts.Length != 4 || !TryNumber(parts[0], out var seats) || !TryNumber(parts[2], out var first) || parts[1].Length != seats)
+        if (parts.Length != 5 || parts[4] is not ("E" or "N") || !TryNumber(parts[0], out var seats) || !TryNumber(parts[2], out var first) || parts[1].Length != seats)
         {
             return null;
         }
@@ -131,7 +131,7 @@ public static class SavedTable
             seed = value;
         }
 
-        var table = new Table(new LocalSession(), new TableStart(seats, ai, first, shuffled), seed);
+        var table = new Table(new LocalSession(), new TableStart(seats, ai, first, shuffled, parts[4] == "E" ? ComputerLevel.Easy : ComputerLevel.Normal), seed);
         table.Start();
         return table;
     }

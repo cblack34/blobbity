@@ -17,12 +17,25 @@ public class SavedTableTests
                      new TableStart(3, new[] { false, true, false }, 1, true),
                      new TableStart(4, new[] { true, false, true, false }, 0, true),
                      TableStart.HumanThenAi(),
+                     new TableStart(3, new[] { false, true, false }, 1, true, ComputerLevel.Easy),
                  })
         {
             PlayRoundTripping(start, 1, seen);
         }
 
         Assert.That(seen, Is.SupersetOf(new[] { "rotate", "bounce", "stack", "claim", "reshuffle", "confirm", "acknowledge" }));
+    }
+
+    [TestCase(ComputerLevel.Easy)]
+    [TestCase(ComputerLevel.Normal)]
+    public void ASavedGame_KeepsTheComputersLevel(ComputerLevel level)
+    {
+        var table = new Table(new LocalSession(), new TableStart(2, new[] { false, true }, 0, true, level), 5);
+        table.Start();
+
+        var restored = SavedTable.Read(SavedTable.Write(table));
+
+        Assert.That(restored!.StartedFrom.Level, Is.EqualTo(level));
     }
 
     [Test]
@@ -79,13 +92,15 @@ public class SavedTableTests
     [TestCase(null)]
     [TestCase("")]
     [TestCase("not a save")]
+    [TestCase("blobbity-save 2\n2 HH 0 5 X\nend 1")]
+    [TestCase("blobbity-save 1\n2 HH 0 5\nend 1")]
     [TestCase("blobbity-save 0\n2 HH 0 5\nend 1")]
-    [TestCase("blobbity-save 1\n5 HHHHH 0 5\nend 1")]
-    [TestCase("blobbity-save 1\n2 HH 0 x\nend 1")]
-    [TestCase("blobbity-save 1\n2 HH 0 5\nP 99 99 0\nend 1")]
-    [TestCase("blobbity-save 1\n2 HH 0 5\nQ 1 0\nend 1")]
-    [TestCase("blobbity-save 1\n2 HH 0 5\nC\nC\nend 1")]
-    [TestCase("blobbity-save 1\n2 HH 0 5\nS 4\nend 1")]
+    [TestCase("blobbity-save 2\n5 HHHHH 0 5 N\nend 1")]
+    [TestCase("blobbity-save 2\n2 HH 0 x N\nend 1")]
+    [TestCase("blobbity-save 2\n2 HH 0 5 N\nP 99 99 0\nend 1")]
+    [TestCase("blobbity-save 2\n2 HH 0 5 N\nQ 1 0\nend 1")]
+    [TestCase("blobbity-save 2\n2 HH 0 5 N\nC\nC\nend 1")]
+    [TestCase("blobbity-save 2\n2 HH 0 5 N\nS 4\nend 1")]
     public void ADamagedOrForeignSave_ReadsAsNothing(string? text) =>
         Assert.That(SavedTable.Read(text), Is.Null);
 
