@@ -1,6 +1,6 @@
 # Store privacy answers
 
-Copy these into the consoles by hand. Policy URL for both: <https://cblack34.github.io/blobbity/privacy.html>.
+Copy these into the consoles by hand. Policy URL for both: <https://cblack34.github.io/blobbity-site/privacy.html>.
 
 The game has no network code. Checked on 2026-12-28:
 
