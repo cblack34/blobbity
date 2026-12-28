@@ -248,7 +248,7 @@ Eight short sounds, each with something to see: none for a reshuffle, idle or a 
 | Sound | File | Moment | Prompt |
 | --- | --- | --- | --- |
 | Place | `place.ogg` | A tile placed beside others | "Cartoon bubble pop, soft and round, playful mobile puzzle game UI sound, warm low-mid pitch" (0.6 s) |
-| Rotate | `rotate.ogg` | The drawn tile turned a quarter before it is placed | "Cartoon quick swish, short and soft, playful mobile puzzle game UI turn sound, warm low-mid pitch" (0.5 s) |
+| Rotate | `rotate.ogg` | The drawn tile, or a board tile selected for the rotate power, turned a quarter | "Cartoon quick swish, short and soft, playful mobile puzzle game UI turn sound, warm low-mid pitch" (0.5 s) |
 | Stack | `stack.ogg` | A tile placed on top of another | "Cartoon soft squishy plop, a round bubble landing on top of another, playful mobile puzzle game UI sound, warm low pitch" (0.6 s) |
 | Bounce | `bounce.ogg` | The bounce power lifts a tile | "Cartoon soft springy boing, a round bubble bouncing away, playful mobile puzzle game UI sound, warm low-mid pitch" (0.6 s) |
 | Rotate power | `rotate-power.ogg` | The rotate power turns a board tile | "Cartoon wobbly spin, a round bubble twirling around with a soft wobble, playful mobile puzzle game UI sound, warm low-mid pitch" (0.7 s) |
@@ -257,7 +257,7 @@ Eight short sounds, each with something to see: none for a reshuffle, idle or a 
 | Win | `win.ogg` | The game won, in place of the claim | "Playful cartoon victory tune, bouncy pizzicato strings and soft toy horns playing a short happy melody that ends on a warm C major chord, gentle mobile puzzle game win jingle" (3.0 s) |
 
 - Making the power reveal: ElevenLabs `creative_generate_in_flow`, node type `sfx`, `eleven_text_to_sound_v3`, prompt influence 0.7, 2 takes (the first, `ofCW6EVTQUQdy7I7kRcJ`, was mostly C#, so it was dropped). Processing as for the others: `silenceremove` at -50 dB, `areverse`, `silenceremove`, `areverse`; gain to the target mean; 5 ms fade in and 40 ms fade out; `alimiter` at 0.89; `oggenc -q 5`.
-- A sound plays as the move it belongs to is shown, so a move sounds once for each player who watches it, and the player's own move sounds as their recap starts. The spin sounds when the table takes it. A power splash sounds its reveal as it starts, so a tile with two powers sounds two.
+- A sound plays as the move it belongs to is shown, so a move sounds once for each player who watches it, and the player's own move sounds as their recap starts. The spin sounds when the table takes it, and the rotate power's turn button sounds it on each tap. A power splash sounds its reveal as it starts, so a tile with two powers sounds two.
 - The files live in `unity/Blobbity/Assets/Audio/Resources/Sfx/`. They load fully into memory (Load Type Decompress On Load, Preload Audio Data on) since they are short and overlap. Don't copy `.meta` files from another asset.
 - The levels are `SoundSettings`, saved across launches: an overall volume (default 1) for the music and sound effects together, then a volume and a mute for each. The music defaults to 0.5 and the sound effects to 1, so the effects sit above the music.
 

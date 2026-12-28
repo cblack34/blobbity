@@ -132,6 +132,25 @@ public class SfxPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void TurningASelectedBoardTile_ForTheRotatePower_SoundsRotate_OnEachTap_AndIsSilentWhenMuted()
+    {
+        var table = BeginHumanTable(RotateSetup());
+        SkipTheWholeRecap();
+        _played.Clear();
+        LiveButton("Target0_0").onClick.Invoke();
+        Assert.That(_played, Is.Empty, "selecting the tile is silent");
+
+        LiveButton("Turn").onClick.Invoke();
+        LiveButton("Turn").onClick.Invoke();
+        Assert.That(_played, Is.EqualTo(new[] { "rotate", "rotate" }));
+
+        _played.Clear();
+        SoundSettings.SfxMuted = true;
+        LiveButton("Turn").onClick.Invoke();
+        Assert.That(_played, Is.Empty);
+    }
+
+    [Test]
     public void ATurnWhileARecapPlays_IsRefusedAndSilent()
     {
         var table = BeginHumanTable(SetupWith(BlankTile("lid")));

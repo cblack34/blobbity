@@ -57,6 +57,9 @@ internal sealed class TablePlayView
     public event Action<GameAction> PowerRequested;
     public event Action Confirmed;
     public event Action<int> QuarterTurnsSelected;
+
+    // The player turned the selected board tile a quarter, before confirming a rotate.
+    public event Action PreviewTurned;
     public event Action PlayAgainRequested;
     public event Action NewSetupRequested;
     public event Action QuitRequested;
@@ -266,6 +269,7 @@ internal sealed class TablePlayView
         {
             _preview = rotate.Turned();
             Repaint();
+            PreviewTurned?.Invoke();
         }
     }
 
