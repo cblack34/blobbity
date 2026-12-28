@@ -6,7 +6,7 @@ using Blobbity.App;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Plays the playlist's tracks one after another while a game runs. A track is three layers (bed, pulse, sparkle) started together, so they stay in
+// Plays the playlist's tracks one after another from the moment the game loads: the bed alone at setup and the resume choice, then the layers a game earns. A track is three layers (bed, pulse, sparkle) started together, so they stay in
 // sync; the layers the game has not earned yet play at volume 0, and a layer comes in by fading its volume up. Pitch and tempo never change.
 [RequireComponent(typeof(TableSession))]
 public sealed class MusicPlayer : MonoBehaviour
@@ -22,8 +22,8 @@ public sealed class MusicPlayer : MonoBehaviour
     private const float IdleSeconds = 120f;
     private const float IdleFadeSeconds = 3f;
     private const float OtherAudioPollSeconds = 1f;
-    private const float MinGapSeconds = 10f;
-    private const float MaxGapSeconds = 20f;
+    private const float MinGapSeconds = 5f;
+    private const float MaxGapSeconds = 13f;
 
     // A scheduled start needs time ahead for the streams to open and buffer.
     private const double StartLeadSeconds = 1.0;
@@ -36,6 +36,7 @@ public sealed class MusicPlayer : MonoBehaviour
     private int _nextTrack;
     private bool _running;
     private bool _playing;
+    private bool _atSetup;
     private double _trackStart;
     private double _trackEnd;
     private double _now;
@@ -83,7 +84,8 @@ public sealed class MusicPlayer : MonoBehaviour
         var session = GetComponent<TableSession>();
         session.GameStarted += StartGame;
         session.SnapshotRendered += Hear;
-        session.SetupShown += Stop;
+        session.SetupShown += StartSetup;
+        StartSetup();
     }
 
     private void Update()
@@ -127,8 +129,22 @@ public sealed class MusicPlayer : MonoBehaviour
         }
     }
 
-    // A new game starts the next track in the playlist, with only the base layer earned.
+    private void StartSetup() => Begin(MusicMix.Setup(), atSetup: true);
+
+    // A game that opens on the setup music carries on with its track; any other new game starts the next track in the playlist.
     private void StartGame(TableSnapshot first)
+    {
+        if (_atSetup && _running)
+        {
+            _atSetup = false;
+            Hear(first);
+            return;
+        }
+
+        Begin(MusicMix.For(first), atSetup: false);
+    }
+
+    private void Begin(MusicMix mix, bool atSetup)
     {
         var file = Resources.Load<TextAsset>(PlaylistFile);
         if (file == null)
@@ -143,7 +159,8 @@ public sealed class MusicPlayer : MonoBehaviour
         }
 
         Stop();
-        _mix = MusicMix.For(first);
+        _atSetup = atSetup;
+        _mix = mix;
         System.Array.Clear(_layerVolume, 0, _layerVolume.Length);
         _dipVolume = 1f;
         _fadeVolume = 1f;

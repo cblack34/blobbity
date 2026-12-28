@@ -100,12 +100,11 @@ public class MusicPlayModeTests : TableSessionFixture
     {
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
-        Assert.That(music.CurrentTrack, Is.Null, "no music before a game");
         var tracks = Playlist.Parse(Resources.Load<TextAsset>("Music/playlist").text);
 
         table.Begin(TableStart.PassAndPlayDraft());
 
-        Assert.That(music.CurrentTrack, Is.EqualTo(tracks[0]));
+        Assert.That(music.CurrentTrack, Is.EqualTo(tracks[0]), "the game carries on with the track that opened at setup");
         Assert.That(music.Sources.Length, Is.EqualTo(3));
         Assert.That(music.Sources.Select(source => source.clip.name), Is.EqualTo(new[] { "bed", "pulse", "sparkle" }));
         yield return new WaitForSecondsRealtime(1.5f);
@@ -119,21 +118,95 @@ public class MusicPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void ShowingTheSetupScreenAfterAGame_StopsTheMusic_AndTheNextGameStartsItAgain()
+    public void TheGameLoadingOnSetup_PlaysTheBedAloneAtItsNormalLevel()
+    {
+        NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+
+        Assert.That(music.Running && music.Playing, Is.True);
+        music.Step(5f);
+
+        Assert.That(music.Sources.Select(source => source.volume), Is.EqualTo(new[] { SoundSettings.DefaultMusicVolume, 0f, 0f }).Within(0.001f));
+    }
+
+    [Test]
+    public void TheGameLoadingOnTheResumeChoice_PlaysTheBedAlone()
+    {
+        var table = NewTable();
+        table.Begin(TableStart.PassAndPlayDraft());
+        Object.DestroyImmediate(_root);
+        NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        Assert.That(LiveButton("Resume"), Is.Not.Null, "the resume choice is showing");
+
+        music.Step(5f);
+
+        Assert.That(music.Running && music.Playing, Is.True);
+        Assert.That(music.Sources.Select(source => source.volume), Is.EqualTo(new[] { SoundSettings.DefaultMusicVolume, 0f, 0f }).Within(0.001f));
+    }
+
+    [Test]
+    public void StartingAGameFromSetup_DoesNotRestartTheTrack_AndTheLayersComeInAsEarned()
+    {
+        var table = NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        var track = music.CurrentTrack;
+        var end = music.TrackEnd;
+        music.Step(5f);
+
+        table.Begin(TableStart.PassAndPlayDraft());
+
+        Assert.That((music.CurrentTrack, music.TrackEnd), Is.EqualTo((track, end)));
+        music.Step(5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(SoundSettings.DefaultMusicVolume * 0.5f).Within(0.001f), "the hand-off dips the bed");
+        table.ConfirmIncomingSeat();
+        music.Hear(Snapshot(TableStatus.ToAct(SeatOne), 0, 3));
+        music.Step(5f);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f));
+    }
+
+    [Test]
+    public void ReturningToSetupAfterAWin_OrAQuit_BringsTheBedBack()
     {
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
         table.Begin(TableStart.PassAndPlayDraft());
-        Assert.That(music.Running, Is.True);
+        music.Step(5f);
+        music.Hear(Snapshot(TableStatus.Won(SeatOne), 0, 4));
+        music.Step(13f);
+        Assert.That(music.Running, Is.False, "the win has faded out");
 
         table.NewSetup();
+        music.Step(5f);
 
-        Assert.That(music.Running, Is.False);
-        Assert.That(music.Sources.Select(source => source.isPlaying), Is.All.False);
+        Assert.That(music.Running && music.Playing, Is.True);
+        Assert.That(music.Sources.Select(source => source.volume), Is.EqualTo(new[] { SoundSettings.DefaultMusicVolume, 0f, 0f }).Within(0.001f));
 
         table.PlayAgain();
+        music.Hear(Snapshot(TableStatus.ToAct(SeatOne), 0, 3));
+        music.Step(5f);
+        table.NewSetup();
+        music.Step(5f);
 
+        Assert.That(music.Sources.Select(source => source.volume), Is.EqualTo(new[] { SoundSettings.DefaultMusicVolume, 0f, 0f }).Within(0.001f));
+    }
+
+    [Test]
+    public void MutedMusicStaysSilentOnSetup_AndTwoQuietMinutesFadeItOut()
+    {
+        SoundSettings.MusicMuted = true;
+        NewTable();
+        var music = _root.AddComponent<MusicPlayer>();
+        music.Step(5f);
         Assert.That(music.Running, Is.True);
+        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f));
+
+        SoundSettings.MusicMuted = false;
+        music.Step(5f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(SoundSettings.DefaultMusicVolume).Within(0.001f));
+
+        music.Step(130f);
+        Assert.That(music.Sources[0].volume, Is.EqualTo(0f), "setup is idle too");
     }
 
     [Test]
@@ -227,21 +300,21 @@ public class MusicPlayModeTests : TableSessionFixture
         for (var played = 1; played <= tracks.Length; played++)
         {
             var end = music.TrackEnd;
-            music.Step(1f, end + 5);
-            var now = end + 8.8;
+            music.Step(1f, end + 0.5);
+            var now = end + 3.8;
             music.Step(1f, now);
-            Assert.That(music.Playing, Is.False, "the gap is 10 s or more, and the next track is scheduled 1 s ahead");
-            while (!music.Playing && now < end + 21)
+            Assert.That(music.Playing, Is.False, "the gap is 5 s or more, and the next track is scheduled 1 s ahead");
+            while (!music.Playing && now < end + 14)
             {
                 now += 0.1;
                 music.Step(0.1f, now);
             }
 
-            Assert.That(music.Playing, Is.True, "the gap is under 20 s");
+            Assert.That(music.Playing, Is.True, "the gap is under 13 s");
             Assert.That(music.CurrentTrack, Is.EqualTo(tracks[played % tracks.Length]));
             var clip = MusicPlayer.LoadTrack(music.CurrentTrack)[0];
             var start = music.TrackEnd - clip.samples / (double)clip.frequency;
-            Assert.That(start, Is.InRange(end + 10, end + 20));
+            Assert.That(start, Is.InRange(end + 5, end + 13));
             Assert.That(start - now, Is.InRange(0.85, 1.001), "scheduled a second ahead at its place in the gap, not for when it was noticed");
         }
     }
@@ -390,7 +463,7 @@ public class MusicPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void WhenOtherAudioIsPlayingAtGameStart_TheMusicStaysSilent_ButKeepsItsTrackRunning()
+    public void WhenOtherAudioIsPlaying_TheMusicStaysSilent_ButKeepsItsTrackRunning()
     {
         var other = true;
         var table = NewTable();
@@ -399,9 +472,7 @@ public class MusicPlayModeTests : TableSessionFixture
 
         table.Begin(TableStart.PassAndPlayDraft());
         table.ConfirmIncomingSeat();
-        music.Step(0.75f);
-        Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "asked at the start, not a second in");
-
+        music.Step(1f);
         music.Step(5f);
 
         Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f));
@@ -479,9 +550,12 @@ public class MusicPlayModeTests : TableSessionFixture
         music.OtherAudioPlaying = ourMusicSounding => ourMusicSounding ? (bool?)null : true;
         table.Begin(TableStart.PassAndPlayDraft());
         table.ConfirmIncomingSeat();
+        var clip = MusicPlayer.LoadTrack(music.CurrentTrack)[0];
+        var start = music.TrackEnd - clip.samples / (double)clip.frequency;
 
-        music.Step(5f, music.TrackEnd - 100);
-        music.Step(5f, music.TrackEnd - 90);
+        music.Step(0.6f, start - 0.5);
+        music.Step(5f, start + 5);
+        music.Step(5f, start + 10);
 
         Assert.That(music.Sources.Select(source => source.volume), Is.All.EqualTo(0f), "asked at the track's start, not again while it sounds");
     }
