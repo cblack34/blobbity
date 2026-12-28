@@ -427,11 +427,16 @@ public sealed class Table
             if (start.IsAi(i))
             {
                 var seat = start.SeatAt(i);
-                players[i] = new GreedyAiPlayer(
-                    seat,
-                    quarterTurns => session.LegalPlacements(seat, quarterTurns),
-                    power => session.LegalTargets(seat, power),
-                    action => session.Preview(seat, action));
+                players[i] = start.Level == ComputerLevel.Easy
+                    ? new AiPlayer(
+                        seat,
+                        quarterTurns => session.LegalPlacements(seat, quarterTurns),
+                        action => session.Preview(seat, action))
+                    : new GreedyAiPlayer(
+                        seat,
+                        quarterTurns => session.LegalPlacements(seat, quarterTurns),
+                        power => session.LegalTargets(seat, power),
+                        action => session.Preview(seat, action));
             }
         }
 

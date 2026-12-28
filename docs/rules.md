@@ -85,7 +85,7 @@ A tile may show more than one cell of the same power. Each rotate or bounce cell
 
 ## AI
 
-The AI seat has its own two secret blobbities. It does not observe any other seat's blobbities, human or AI. It must play a legal placement. It looks one move ahead: it takes a claim when one is on offer, otherwise the placement that brings its own blobbities closest to complete, and it uses rotate, stack, or bounce only when that makes a better move possible. Search with hidden information is out of scope.
+The AI seat has its own two secret blobbities. It does not observe any other seat's blobbities, human or AI. It must play a legal placement. It looks one move ahead: it takes a claim when one is on offer, otherwise the placement that brings its own blobbities closest to complete, and it uses rotate, stack, or bounce only when that makes a better move possible. On the Easy level, chosen on setup when a seat is a computer, it takes the first claim or the first placement and never uses a power. Search with hidden information is out of scope.
 
 ## What the photographs do not decide
 
