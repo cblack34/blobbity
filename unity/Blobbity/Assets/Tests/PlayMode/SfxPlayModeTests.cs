@@ -589,7 +589,7 @@ public class SfxPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void OurOwnSoundEffects_CountAsOurAudio_SoTheAndroidOtherAudioCheckIsNotAskedAtTheGameStartOrWhileTheyPlay()
+    public void OurOwnSoundEffects_CountAsOurAudio_SoTheAndroidOtherAudioCheckIsNotAskedWhileTheyPlayOrAtANewGamesStart()
     {
         var table = NewTable();
         var music = _root.AddComponent<MusicPlayer>();
@@ -601,7 +601,7 @@ public class SfxPlayModeTests : TableSessionFixture
         };
         table.Begin(TableStart.PassAndPlayDraft(), SetupWith(BlankTile("lid")));
         music.Step(1.1f);
-        Assert.That(asked, Is.EqualTo(new[] { false, false }), "silent, the game start and the poll ask");
+        Assert.That(asked, Is.EqualTo(new[] { false }), "silent, the poll asks");
 
         table.SetQuarterTurns(1);
         music.Step(1.1f, AudioSettings.dspTime);
@@ -619,7 +619,8 @@ public class SfxPlayModeTests : TableSessionFixture
         var music = _root.AddComponent<MusicPlayer>();
         music.OtherAudioPlaying = ourAudioSounding => ourAudioSounding ? (bool?)null : true;
         table.Begin(TableStart.PassAndPlayDraft(), SetupWith(BlankTile("lid")));
-        Assert.That(music.OtherAudioMuting, Is.True, "silent, the game start hears the other app");
+        music.Step(1.1f);
+        Assert.That(music.OtherAudioMuting, Is.True, "silent, the poll hears the other app");
 
         table.SetQuarterTurns(1);
         table.PlayAgain();

@@ -8,10 +8,10 @@
 
 ## Outcome
 
-A game plays background music that heats up as it goes.
+The game plays background music from the moment it loads, the bed alone on the setup and resume screens, and it heats up as a game goes.
 - Each track is three layers (bed, pulse, sparkle) that start together and stay in sync. The bed always plays, the pulse joins after the first claim, and the sparkle joins when any seat is one claim from winning.
 - At a pass-and-play hand-off only the bed plays, about 6 dB lower. A win plays every layer, then fades out.
-- Tracks play in the order of `Music/playlist.txt`, looping, with 10–20 seconds of silence between them.
+- Tracks play in the order of `Music/playlist.txt`, looping, with a random 5–13 seconds of silence between them.
 - The music is quiet by default and fades out after 2 minutes with no input.
 - When the player has other audio playing, such as their own music or a podcast, the game's music fades to silence and only theirs plays. iOS asks `AVAudioSession.secondaryAudioShouldBeSilencedHint` through a small native plugin every second. Android asks `AudioManager.isMusicActive()` every second while the game's music is silent, and once more just before a track starts, since it also counts the game's own; a track that starts under other audio stays silent to its end. The music's layers, timing and sync run on underneath. Sound effects (#134) are not gated.
 - Adding a song is a folder of three `.ogg` files and one line in the playlist; swapping the set is editing that file.

@@ -27,6 +27,9 @@ internal readonly struct MusicMix
     // A win: every layer plays, then the whole track fades out.
     public bool FadesOut { get; }
 
+    // The setup and resume screens: the bed alone, at its normal level.
+    public static MusicMix Setup() => Earned(false, false);
+
     public static MusicMix For(TableSnapshot snapshot)
     {
         switch (snapshot.Status.Kind)

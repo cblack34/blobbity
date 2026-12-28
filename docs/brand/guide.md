@@ -223,13 +223,14 @@ Each track is three layers of the same length to the sample, so they play in syn
 
 | Layer | File | Instruments | Plays |
 | --- | --- | --- | --- |
-| Base | `bed.ogg` | bass, ukulele, strings, piano, keys | Always, from game start |
+| Base | `bed.ogg` | bass, ukulele, strings, piano, keys | Always, from the moment the game loads |
 | Rhythm | `pulse.ogg` | drums | After the first claim of the game |
 | Sparkle | `sparkle.ogg` | marimba, glockenspiel, flute | When any seat is one claim from winning |
 
+- The music starts as soon as the game loads, on the setup screen or the resume choice, with the base layer alone at its normal level. Starting a game keeps the track playing; the other layers come in as earned. Back at setup, after a win or a quit, the base layer starts again.
 - At a pass-and-play hand-off only the base layer plays, about 6 dB lower. On a win every layer plays, then the music fades out.
 - Layers fade over about 1.5 seconds, by volume only; tempo and pitch never change.
-- Tracks play in playlist order with 10–20 seconds of silence between them. After 2 minutes with no input the music fades out.
+- Tracks play in playlist order with a random 5–13 seconds of silence between them. After 2 minutes with no input the music fades out.
 - When the player has other audio playing, such as their own music or a podcast, the game's music fades to silence and only theirs plays; it fades back when theirs stops. This is checked every second. Android cannot tell the player's audio from the game's, so there it is not checked while the game's music or a sound effect sounds, and a track that starts under other audio stays silent until the next one.
 
 | Track | Tempo and key | Length |
