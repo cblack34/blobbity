@@ -2,33 +2,6 @@ namespace Blobbity.Rules;
 
 internal static class PatternSearch
 {
-    private static readonly (int X, int Y)[][] Rows =
-    [
-        [(0, 0), (1, 0), (2, 0), (3, 0)],
-        [(0, 0), (0, 1), (0, 2), (0, 3)],
-        [(0, 0), (1, 1), (2, 2), (3, 3)],
-        [(0, 0), (1, -1), (2, -2), (3, -3)],
-    ];
-
-    private static readonly (int X, int Y)[][] Squares =
-    [
-        [(0, 0), (1, 0), (0, 1), (1, 1)],
-    ];
-
-    // Length-3 arm with a foot on one end. Eight rotations and reflections.
-    // A T, a skew, and a square are not here.
-    private static readonly (int X, int Y)[][] Ls =
-    [
-        [(0, 0), (0, 1), (0, 2), (1, 0)],
-        [(0, 0), (0, 1), (1, 1), (2, 1)],
-        [(0, 2), (1, 0), (1, 1), (1, 2)],
-        [(0, 0), (1, 0), (2, 0), (2, 1)],
-        [(0, 0), (1, 0), (1, 1), (1, 2)],
-        [(0, 0), (0, 1), (1, 0), (2, 0)],
-        [(0, 0), (0, 1), (0, 2), (1, 2)],
-        [(0, 1), (1, 1), (2, 0), (2, 1)],
-    ];
-
     // Every distinct four-cell set that makes the pattern in the color and holds a written cell.
     public static IReadOnlyCollection<CellSet> CompletingSets(
         BlobbityPattern pattern,
@@ -37,7 +10,7 @@ internal static class PatternSearch
         HashSet<CellCoord> written)
     {
         var found = new HashSet<CellSet>();
-        foreach (var shape in Shapes(pattern))
+        foreach (var shape in PatternShapes.Of(pattern))
         {
             foreach (var origin in cells.Keys)
             {
@@ -54,26 +27,18 @@ internal static class PatternSearch
         return found;
     }
 
-    private static (int X, int Y)[][] Shapes(BlobbityPattern pattern) => pattern switch
-    {
-        BlobbityPattern.Row => Rows,
-        BlobbityPattern.Square => Squares,
-        BlobbityPattern.L => Ls,
-        _ => throw new ArgumentOutOfRangeException(nameof(pattern), pattern, "That pattern has no matcher."),
-    };
-
     private static bool TryMatch(
         int originX,
         int originY,
-        (int X, int Y)[] shape,
+        IReadOnlyList<(int X, int Y)> shape,
         ColorId color,
         IReadOnlyDictionary<CellCoord, Cell> cells,
         HashSet<CellCoord> written,
         out CellSet set)
     {
-        var coords = new CellCoord[shape.Length];
+        var coords = new CellCoord[shape.Count];
         var touchesPlacement = false;
-        for (var i = 0; i < shape.Length; i++)
+        for (var i = 0; i < shape.Count; i++)
         {
             coords[i] = new CellCoord(originX + shape[i].X, originY + shape[i].Y);
             if (!cells.TryGetValue(coords[i], out var cell) || !cell.CountsAs(color))
