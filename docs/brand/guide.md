@@ -195,6 +195,8 @@ The app icon is the Blobbity blob in Seat 3 teal (`#2ec4b6`), close up, on Sunny
 
 To change the icon, edit the SVGs, run `art/export.sh`, then `unity run unity/Blobbity -- -executeMethod AppIcons.Apply` with the Editor closed. The icon SVGs embed `art/splat.svg`'s path, and `export.sh` stops if the two differ. Not set yet: the desktop build's icon, and Android 13's themed monochrome layer, which the Unity version in use (6000.3) has no slot for.
 
+The launch splash is the full-colour wordmark on Page, with no Unity logo, set in Player Settings > Splash Image (`Assets/Art/Resources/Wordmark.png`). The iOS launch screen and the Android 12+ system splash use the same Page colour and, on iOS, the wordmark, so the app opens without a black flash.
+
 ## Voice
 
 - Name the seat, then say what to do: "Hand the device to Seat 2, then confirm."
