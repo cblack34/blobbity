@@ -31,11 +31,12 @@ public class SavedTableTests
         var original = new Table(new LocalSession(), new TableStart(2, new[] { false, true }, 0, true), 42);
         original.Start();
         var random = new Random(7);
-        for (var i = 0; i < 20; i++)
+        for (var i = 0; i < 10; i++)
         {
             Step(original, random, new HashSet<string>());
         }
 
+        Assert.That(original.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.ToAct).Or.EqualTo(TableStatusKind.ToConfirm), "still in play when saved");
         var restored = SavedTable.Read(SavedTable.Write(original));
         Assert.That(restored, Is.Not.Null);
         var a = new Random(9);
