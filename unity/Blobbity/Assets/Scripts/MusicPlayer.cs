@@ -144,7 +144,7 @@ public sealed class MusicPlayer : MonoBehaviour
         Begin(MusicMix.For(first), atSetup: false);
     }
 
-    private void Begin(MusicMix mix, bool atSetup)
+    private static string[] LoadPlaylist()
     {
         var file = Resources.Load<TextAsset>(PlaylistFile);
         if (file == null)
@@ -152,12 +152,18 @@ public sealed class MusicPlayer : MonoBehaviour
             Debug.LogError("Missing playlist Resources/" + PlaylistFile + ".txt.");
         }
 
-        _playlist = file == null ? new string[0] : Playlist.Parse(file.text);
-        if (file != null && _playlist.Length == 0)
+        var tracks = file == null ? new string[0] : Playlist.Parse(file.text);
+        if (file != null && tracks.Length == 0)
         {
             Debug.LogError("Resources/" + PlaylistFile + ".txt lists no tracks.");
         }
 
+        return tracks;
+    }
+
+    private void Begin(MusicMix mix, bool atSetup)
+    {
+        _playlist = LoadPlaylist();
         Stop();
         _atSetup = atSetup;
         _mix = mix;
