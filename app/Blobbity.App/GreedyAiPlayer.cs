@@ -59,24 +59,7 @@ public sealed class GreedyAiPlayer : IPlayer
             }
         }
 
-        Place? best = null;
-        var bestValue = int.MinValue;
-        foreach (var place in placements)
-        {
-            var preview = _preview(place);
-            if (!preview.IsAccepted)
-            {
-                continue;
-            }
-
-            var value = (ClaimValue * OwnClaims(preview, own)) + Progress(Placed(board, tile, place, out var written), written, own).Progress;
-            if (value > bestValue)
-            {
-                best = place;
-                bestValue = value;
-            }
-        }
-
+        var (best, bestValue) = BestPlacement(placements, board, tile, own);
         if (best is null)
         {
             throw new InvalidOperationException("No accepted placement was found for tile '" + tile.Id.Value + "'.");
@@ -118,6 +101,29 @@ public sealed class GreedyAiPlayer : IPlayer
         return chosen;
     }
 
+    private (Place? Best, int Value) BestPlacement(List<Place> placements, Dictionary<(int X, int Y), Cell> board, Tile tile, IReadOnlyList<BlobbityCard> own)
+    {
+        Place? best = null;
+        var bestValue = int.MinValue;
+        foreach (var place in placements)
+        {
+            var preview = _preview(place);
+            if (!preview.IsAccepted)
+            {
+                continue;
+            }
+
+            var value = (ClaimValue * OwnClaims(preview, own)) + Progress(Placed(board, tile, place, out var written), written, own).Progress;
+            if (value > bestValue)
+            {
+                best = place;
+                bestValue = value;
+            }
+        }
+
+        return (best, bestValue);
+    }
+
     // The engine says whether the use is accepted and what it claims; the placement after it can only be judged on
     // this board, because a preview cannot chain. The next call asks the engine again once the use is applied.
     private int PowerValue(
@@ -135,6 +141,7 @@ public sealed class GreedyAiPlayer : IPlayer
         }
         catch (UnresolvedRulingException)
         {
+            // Only this use hits the open ruling; the placement is still playable, so the use is skipped, not the turn.
             return int.MinValue;
         }
 
