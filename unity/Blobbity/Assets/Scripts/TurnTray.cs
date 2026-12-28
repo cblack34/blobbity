@@ -9,7 +9,7 @@ using Blobbity.Rules;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The bottom of the table: the drawn tile (its power badges grayed as their uses are spent), Spin, and the seat's secret blobbities, with the hand-off cover over the blobbities.
+// The bottom of the table: the drawn tile (its power badges grayed as their uses are spent), Spin above the power bar, and the seat's secret blobbities, with the hand-off cover over the blobbities.
 // When the game is over it shows the winner instead.
 internal sealed class TurnTray
 {
@@ -30,7 +30,14 @@ internal sealed class TurnTray
     private const float ContentBottom = 0.03f;
     private const float ContentTop = 0.97f;
 
-    private const float SecretsMinX = 0.58f;
+    // The middle column holds Spin above the power bar.
+    private const float PendingMaxX = 0.36f;
+    private const float MiddleMinX = 0.375f;
+    private const float MiddleMaxX = 0.60f;
+    private const float PowerBarTop = 0.22f;
+    private const float SpinGap = 0.02f;
+
+    private const float SecretsMinX = 0.615f;
     private const float SecretsMaxX = 0.97f;
 
     // The game-end tray's rows, as fractions of the winner area (about 415 units tall): each button is at least the
@@ -44,6 +51,7 @@ internal sealed class TurnTray
     private readonly RectTransform _turn;
     private readonly RectTransform _pending;
     private readonly RectTransform _spin;
+    private readonly PowerBar _powers;
     private readonly RectTransform _secrets;
     private readonly RectTransform _conceal;
     private readonly Text _concealLabel;
@@ -58,8 +66,9 @@ internal sealed class TurnTray
         Ui.Anchored(wave.rectTransform, new Vector2(0f, 1f), Vector2.one, Vector2.zero, new Vector2(0f, WaveUnits));
         _turn = Ui.Rect("Turn", tray.transform);
         Ui.Stretch(_turn);
-        _pending = Area("Pending", _turn, 0.03f, ContentBottom, 0.37f, ContentTop);
-        _spin = Area("Spin", _turn, 0.38f, ContentBottom, 0.56f, ContentTop);
+        _pending = Area("Pending", _turn, 0.03f, ContentBottom, PendingMaxX, ContentTop);
+        _spin = Area("Spin", _turn, MiddleMinX, PowerBarTop + SpinGap, MiddleMaxX, ContentTop);
+        _powers = new PowerBar(Area("Powers", _turn, MiddleMinX, ContentBottom, MiddleMaxX, PowerBarTop));
         _secrets = SecretsArea("Secrets", _turn);
         _winner = Area("Winner", tray.transform, 0.03f, 0.04f, 0.97f, 0.96f);
 
@@ -100,6 +109,7 @@ internal sealed class TurnTray
         }
 
         PaintPending(snapshot);
+        _powers.Paint(snapshot.View);
         PaintSpin(snapshot);
         PaintSecrets(snapshot);
         var covered = CoverUp(snapshot);
@@ -172,6 +182,9 @@ internal sealed class TurnTray
         PaintTile(_pending, pending, Vector2.zero, Vector2.one, snapshot.QuarterTurns, (x, y) => spent.Contains((x, y)));
     }
 
+    // Where the power's slot sits in the power bar, for a splash to fly to.
+    public PowerSpot PowerBarSpot(SymbolId power) => _powers.SpotOf(power);
+
     // Where each kind of power on the drawn tile has its badge, one per kind, in cell order.
     public IReadOnlyList<PowerSpot> PowerSpots(SeatView view)
     {
@@ -181,8 +194,6 @@ internal sealed class TurnTray
             return spots;
         }
 
-        Canvas.ForceUpdateCanvases();
-        var corners = new Vector3[4];
         for (var y = 0; y < 2; y++)
         {
             for (var x = 0; x < 2; x++)
@@ -195,8 +206,7 @@ internal sealed class TurnTray
                 var cell = LiveChild(_pending, TilePainter.CellName(x, y));
                 if (cell != null && LiveChild(cell, CellPainter.BadgeName) is { } badge)
                 {
-                    badge.GetWorldCorners(corners);
-                    spots.Add(new PowerSpot(power, corners[0], corners[2]));
+                    spots.Add(PowerSpot.Of(power, badge));
                 }
                 else
                 {
@@ -252,7 +262,7 @@ internal sealed class TurnTray
     {
         Ui.Clear(_spin);
         var slot = Ui.Rect("Slot", _spin);
-        Ui.Anchored(slot, new Vector2(0f, 0.30f), Vector2.one, Vector2.zero, Vector2.zero);
+        Ui.Stretch(slot);
         var button = Ui.Button("Spin", slot, Lang.Get("spin"), SplatPalette.Paper, Ui.Circle, 40);
         var rect = button.GetComponent<RectTransform>();
         Ui.Stretch(rect);
