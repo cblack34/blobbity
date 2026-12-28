@@ -84,8 +84,23 @@ public class SavedTableTests
     [TestCase("blobbity-save 1\n2 HH 0 5\nP 99 99 0\nend 1")]
     [TestCase("blobbity-save 1\n2 HH 0 5\nQ 1 0\nend 1")]
     [TestCase("blobbity-save 1\n2 HH 0 5\nC\nC\nend 1")]
+    [TestCase("blobbity-save 1\n2 HH 0 5\nS 4\nend 1")]
     public void ADamagedOrForeignSave_ReadsAsNothing(string? text) =>
         Assert.That(SavedTable.Read(text), Is.Null);
+
+    [Test]
+    public void ASpinLeftBeforeSaving_IsWhereTheResumedTableStands()
+    {
+        var table = new Table(new LocalSession(), new TableStart(2, new[] { false, false }, 0, true), 5);
+        table.Start();
+        table.Confirm();
+        table.SetQuarterTurns(2);
+
+        var restored = SavedTable.Read(SavedTable.Write(table));
+
+        Assert.That(restored!.Snapshot.QuarterTurns, Is.EqualTo(2));
+        Assert.That(restored.Snapshot.LegalPlacements, Is.EqualTo(table.Snapshot.LegalPlacements));
+    }
 
     [Test]
     public void ASaveWhoseDeckChanged_ReadsAsNothing()

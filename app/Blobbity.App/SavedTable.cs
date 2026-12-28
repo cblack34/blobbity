@@ -10,6 +10,7 @@ public static class SavedTable
 {
     private const string Confirm = "C";
     private const string Acknowledge = "A";
+    private const string Spin = "S";
 
     private const string Version = "blobbity-save 1";
     private const string End = "end ";
@@ -42,6 +43,8 @@ public static class SavedTable
             text.Append(line).Append('\n');
         }
 
+        // Spin is not a move, so only where it was left matters.
+        text.Append(Join(Spin, table.Snapshot.QuarterTurns)).Append('\n');
         text.Append(End).Append(Fingerprint(table));
         return text.ToString();
     }
@@ -146,6 +149,17 @@ public static class SavedTable
             return true;
         }
 
+        if (line.StartsWith(Spin + " ", StringComparison.Ordinal))
+        {
+            if (!TryNumber(line.Substring(Spin.Length + 1), out var quarterTurns) || quarterTurns is < 0 or > 3)
+            {
+                return false;
+            }
+
+            table.SetQuarterTurns(quarterTurns);
+            return true;
+        }
+
         if (line == Acknowledge)
         {
             table.AcknowledgeRecap();
@@ -176,12 +190,17 @@ public static class SavedTable
         };
     }
 
-    // What a replay has to land on: whose turn it is, that seat's hand, every claim, and every cell on the board.
+    // What a replay has to land on: whose turn it is, that seat's hand, the drawn tile, every claim, and every cell on the board.
     // A deck changed by an update deals or draws differently, so it misses.
     private static string Fingerprint(Table table)
     {
         var view = table.Snapshot.View;
         var text = new StringBuilder(view.CurrentSeat.Value);
+        if (view.PendingMatchTile is { } drawn)
+        {
+            text.Append(' ').Append(drawn.Id.Value).Append('=').Append(string.Join("/", drawn.Local(0, 0), drawn.Local(1, 0), drawn.Local(0, 1), drawn.Local(1, 1)));
+        }
+
         foreach (var card in view.UnclaimedBlobbities)
         {
             text.Append(' ').Append(card.Id.Value);
