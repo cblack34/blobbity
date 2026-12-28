@@ -8,9 +8,6 @@ using UnityEngine.UI;
 
 internal static class CellPainter
 {
-    // The name of a cell's power badge, for whatever looks for it.
-    public const string BadgeName = "Badge";
-
     // The name of the mark on a colour splat, for whatever looks for it. A mark tells a colour without seeing it; it is not a rules symbol.
     public const string MarkName = "Mark";
 
@@ -39,11 +36,9 @@ internal static class CellPainter
         [OrdinaryCatalog.Purple.Value] = (Ui.MarkStar, SplatPalette.DeepPurple),
     };
 
-    // A power's badge fills this much of the cell, centred.
-    private const float BadgeMargin = 0.16f;
-
-    // The splat is drawn turned by angleDegrees, so neighbouring cells do not look stamped. A power's badge draws gray once its use is spent.
-    public static void Paint(RectTransform parent, Cell cell, float angleDegrees, bool spent = false)
+    // The splat is drawn turned by angleDegrees, so neighbouring cells do not look stamped. A symbol's cell, a power's or a blank, draws nothing:
+    // a power shows on the power bar, not on the tile.
+    public static void Paint(RectTransform parent, Cell cell, float angleDegrees)
     {
         if (cell.IsWild)
         {
@@ -58,26 +53,7 @@ internal static class CellPainter
         if (cell.TryGetColor(out var color))
         {
             ColourSplat(parent, color, Vector2.zero, Vector2.one, angleDegrees, 0.03f);
-            return;
         }
-
-        if (cell.TryGetSymbol(out var symbol))
-        {
-            PaintSymbol(parent, symbol, spent);
-        }
-    }
-
-    private static void PaintSymbol(RectTransform parent, SymbolId symbol, bool spent)
-    {
-        // A blank cell draws nothing: a pale dot reads as a hole on the white card.
-        if (symbol.Value == OrdinaryCatalog.Blank.Value)
-        {
-            return;
-        }
-
-        var badge = Ui.Rect(BadgeName, parent);
-        Ui.Anchored(badge, new Vector2(BadgeMargin, BadgeMargin), new Vector2(1f - BadgeMargin, 1f - BadgeMargin), Vector2.zero, Vector2.zero);
-        PowerBadge.Paint(badge, symbol, spent);
     }
 
     // One splat shown through a mask over a quarter of the cell. Every quarter holds the same full-cell splat, so the four line up into one.

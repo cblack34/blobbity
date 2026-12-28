@@ -334,6 +334,7 @@ public class CaptureTour : TableSessionFixture
         _table.ConfirmIncomingSeat();
         Assert.That(_view.Recap.IsPlaying, Is.True);
         Assert.That(_view.Recap.Caption, Is.EqualTo("You got a rotate!"));
+        _view.Recap.Tick(0.75f);
         Shoot("power-splash");
     }
 

@@ -224,6 +224,20 @@ public abstract class TableSessionFixture
         }
     }
 
+    // The power bar's slot for the power is lit: its own colour at full strength, not gray and dimmed.
+    protected bool IsLit(SymbolId power)
+    {
+        var slot = LiveRect(PowerBar.SlotPrefix + power.Value);
+        var face = slot.GetComponentsInChildren<Image>(false).Single(image => image.name == "Face");
+        var lit = face.color != SplatPalette.Gray;
+        Assert.That(slot.GetComponentInChildren<CanvasGroup>().alpha, lit ? Is.EqualTo(1f) : Is.LessThan(1f), power.Value + " alpha follows its colour");
+        return lit;
+    }
+
+    // The power badges drawn anywhere but on the power bar and in a flying splash: on the drawn tile, a board tile, a preview or a recap.
+    protected int BadgesOffTheBar() => _root.GetComponentsInChildren<Image>(false)
+        .Count(image => image.name == "Rim" && image.transform.Find("Face/Icon") != null && !IsUnder(image.transform, "Powers") && !IsUnder(image.transform, "SplashBadge"));
+
     // Taps through whatever recap is playing, as a player would; nothing when none is.
     protected void SkipTheWholeRecap()
     {

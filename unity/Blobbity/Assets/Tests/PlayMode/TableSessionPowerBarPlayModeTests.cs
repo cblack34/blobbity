@@ -15,15 +15,6 @@ public class TableSessionPowerBarPlayModeTests : TableSessionFixture
 {
     private static readonly SymbolId[] Powers = { OrdinaryCatalog.Rotate, OrdinaryCatalog.Stack, OrdinaryCatalog.Bounce };
 
-    private bool IsLit(SymbolId power)
-    {
-        var slot = LiveRect(PowerBar.SlotPrefix + power.Value);
-        var face = slot.GetComponentsInChildren<Image>(false).Single(image => image.name == "Face");
-        var lit = face.color != SplatPalette.Gray;
-        Assert.That(slot.GetComponentInChildren<CanvasGroup>().alpha, lit ? Is.EqualTo(1f) : Is.LessThan(1f), power.Value + " alpha follows its colour");
-        return lit;
-    }
-
     private string[] LitPowers() => Powers.Where(IsLit).Select(power => power.Value).ToArray();
 
     [Test]
@@ -95,6 +86,22 @@ public class TableSessionPowerBarPlayModeTests : TableSessionFixture
         PlaceLowest(table);
 
         Assert.That(LitPowers(), Is.Empty, "the next tile has no power");
+    }
+
+    [Test]
+    public void ATilePlacedWithAPower_ShowsNoBadge_AndNeitherDoesThePreview()
+    {
+        var table = BeginHumanTable(BounceSetup());
+        Assert.That(BadgesOffTheBar(), Is.Zero, "the drawn tile");
+        var spot = table.Snapshot.LegalPlacements.First();
+
+        LiveButton("Highlight" + spot.TileX + "_" + spot.TileY).onClick.Invoke();
+        Assert.That(LiveRect("Preview"), Is.Not.Null);
+        Assert.That(BadgesOffTheBar(), Is.Zero, "the previewed tile");
+
+        LiveButton("Place").onClick.Invoke();
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(2));
+        Assert.That(BadgesOffTheBar(), Is.Zero, "the placed tile");
     }
 
     [Test]

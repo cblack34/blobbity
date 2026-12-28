@@ -8,7 +8,7 @@ using Blobbity.Rules;
 using UnityEngine;
 using UnityEngine.UI;
 
-// A fixed row of the three powers in the turn tray. A power is lit while the drawn tile gives it and it is unused, and dimmed otherwise.
+// A fixed row of the three powers in the turn tray. A power is lit while the drawn tile gives it, it is unused and its splash has landed, and dimmed otherwise.
 // Display only: it takes no taps.
 internal sealed class PowerBar
 {
@@ -40,12 +40,13 @@ internal sealed class PowerBar
         }
     }
 
-    public void Paint(SeatView view)
+    // inFlight holds the powers whose splash is still on its way to the bar.
+    public void Paint(SeatView view, ISet<SymbolId> inFlight)
     {
         foreach (var power in Powers)
         {
             var badge = _badges[power];
-            var lit = IsLit(view, power);
+            var lit = !inFlight.Contains(power) && IsLit(view, power);
             Ui.Clear(badge);
             PowerBadge.Paint(badge, power, spent: !lit);
             badge.GetComponent<CanvasGroup>().alpha = lit ? 1f : DimmedAlpha;
