@@ -29,8 +29,12 @@ public static class SplatPalette
     public static readonly Color DeepGreen = Hex("006a21");
     public static readonly Color DeepPurple = Hex("66007b");
 
-    // The ring around a board tile worth a tap: one the drawn tile can cover, or one its power can act on. A tile has one power, so the two never show together.
-    public static readonly Color HighlightRing = Hex("f72585");
+    // Outlines drawn around a tile: a stack target (a tile the drawn tile would cover) and a power target.
+    public static readonly Color StackRing = Hex("2f9bd8");
+    public static readonly Color TargetRing = Hex("4c3ccf");
+
+    // In the tutorial, both of those rings are drawn thicker in this pink, so the one tile to tap is hard to miss.
+    public static readonly Color LessonRing = Hex("f72585");
     public static readonly Color Overlay = new Color(0.11f, 0.11f, 0.11f, 0.78f);
 
     // Buttons and badges, one job each: Sunny is the rotate power (and, by choice, the hand-off Confirm and the recap banner); Go is the way forward.

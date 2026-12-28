@@ -231,7 +231,7 @@ internal sealed class TablePlayView
     private void PaintBoard()
     {
         // The strip covers the board's bottom edge while it shows, so the board leaves room to scroll clear of it.
-        _board.Paint(_snapshot, _preview, _preview != null ? PreviewStrip.HeightUnits : 0f);
+        _board.Paint(_snapshot, _preview, _preview != null ? PreviewStrip.HeightUnits : 0f, _hint != null);
         _strip.Show(_preview);
         // Every paint can move the tile: a tap, a Spin, or a new viewport size. It may sit behind the strip, or off the view.
         if (_preview != null)

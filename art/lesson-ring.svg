@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- The tutorial's ring: tile-ring.svg at twice the line, so a lesson's power target is hard to miss.
+       Nine-sliced in the player on a 48 px border, so its line stays 16 canvas units thick at any tile size. -->
+  <rect x="8" y="8" width="104" height="104" rx="40" ry="40" fill="none" stroke="#fff" stroke-width="16"/>
+</svg>
