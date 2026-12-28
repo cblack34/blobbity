@@ -129,12 +129,13 @@ internal sealed class TablePlayView
         _recap.Finished += shown => RecapFinished?.Invoke(shown);
         // The heading says what is playing until the recap ends.
         _recap.ItemStarted += caption => _heading.text = caption;
-        // The heading goes back to the turn once the splashes are over; a recap's end renders instead.
+        // A power's slot lights as its splash lands.
         _recap.SplashLanded += power =>
         {
             _inFlight.Remove(power);
             _tray.PaintPowers(_snapshot.View, _inFlight);
         };
+        // The heading goes back to the turn once the splashes are over; a recap's end renders instead.
         _recap.SplashesFinished += () =>
         {
             _heading.text = HeadingText(_snapshot);

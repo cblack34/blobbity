@@ -23,9 +23,6 @@ internal sealed class TurnTray
     // The secret blobbities lie a little askew, one each way, like cards dealt on a table.
     private const float BlobbityTiltDegrees = 4f;
 
-    // A power's splash starts this share of its cell in from each edge, so it is the size the badge used to be on the tile.
-    private const float SplashInset = 0.16f;
-
     // The drawn tile's side before the first layout has given its slot a size.
     private const float FallbackTileUnits = 72f;
 
@@ -99,7 +96,7 @@ internal sealed class TurnTray
     public event Action NewSetupRequested;
 
     // heading names the winner when the game is over. inFlight holds the powers whose splash has not yet landed on the power bar.
-    public void Paint(TableSnapshot snapshot, string heading, ISet<SymbolId> inFlight)
+    public void Paint(TableSnapshot snapshot, string heading, IReadOnlyCollection<SymbolId> inFlight)
     {
         // The result waits for the recap that led to it.
         var ended = snapshot.Status.Kind is TableStatusKind.Won or TableStatusKind.Ended && snapshot.Recap.Count == 0;
@@ -185,7 +182,7 @@ internal sealed class TurnTray
     }
 
     // Repaints only the power bar, as a splash lands on it.
-    public void PaintPowers(SeatView view, ISet<SymbolId> inFlight) => _powers.Paint(view, inFlight);
+    public void PaintPowers(SeatView view, IReadOnlyCollection<SymbolId> inFlight) => _powers.Paint(view, inFlight);
 
     // Where the power's slot sits in the power bar, for a splash to fly to.
     public PowerSpot PowerBarSpot(SymbolId power) => _powers.SpotOf(power);
@@ -210,7 +207,7 @@ internal sealed class TurnTray
 
                 if (LiveChild(_pending, TilePainter.CellName(x, y)) is { } cell)
                 {
-                    spots.Add(PowerSpot.Of(power, cell, SplashInset));
+                    spots.Add(PowerSpot.Of(power, cell));
                 }
                 else
                 {

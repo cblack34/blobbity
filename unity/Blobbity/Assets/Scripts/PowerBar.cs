@@ -41,7 +41,7 @@ internal sealed class PowerBar
     }
 
     // inFlight holds the powers whose splash is still on its way to the bar.
-    public void Paint(SeatView view, ISet<SymbolId> inFlight)
+    public void Paint(SeatView view, IReadOnlyCollection<SymbolId> inFlight)
     {
         foreach (var power in Powers)
         {

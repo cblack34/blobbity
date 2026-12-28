@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Blobbity.Rules;
 using UnityEngine;
 
-// A power's badge, on a tile cell: a coloured disc with an ink rim and the power's icon, a small 2 x 2 tile doing the power's action
+// A power's badge, on the power bar and in its splash: a coloured disc with an ink rim and the power's icon, a small 2 x 2 tile doing the power's action
 // (rotate yellow, a turned tile in an arrow; stack blue, one tile on another; bounce lilac, a tile with an up arrow).
 internal static class PowerBadge
 {

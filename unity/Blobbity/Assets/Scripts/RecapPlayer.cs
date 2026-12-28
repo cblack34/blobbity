@@ -22,11 +22,11 @@ internal sealed class RecapPlayer
     private float _elapsedSeconds;
     private bool _itemFailed;
 
-    // slotOf says where a power's slot on the power bar is, for its splash to land on.
-    public RecapPlayer(RecapStage stage, Func<SymbolId, PowerSpot> slotOf)
+    // barSpotOf says where a power's slot on the power bar is, for its splash to land on.
+    public RecapPlayer(RecapStage stage, Func<SymbolId, PowerSpot> barSpotOf)
     {
         _stage = stage;
-        BeginSplash = new SplashAnimation(stage, slotOf).Begin;
+        BeginSplash = new SplashAnimation(stage, barSpotOf).Begin;
         Begin = new RecapAnimations(stage).Begin;
         stage.Skipped += Skip;
     }
@@ -46,7 +46,7 @@ internal sealed class RecapPlayer
     // Raised with the power of each splash as it starts.
     public event Action<SymbolId> SplashStarted;
 
-    // Raised with the power of each splash as it ends, finished or skipped: it has landed on the power bar.
+    // Raised with the power of each splash as it ends, finished or skipped, and even when it failed to draw: it has landed on the power bar, which must always be released.
     public event Action<SymbolId> SplashLanded;
 
     // Tests set this so a recap is over the moment it starts and nothing is drawn, as if every item had been skipped before it was seen.
