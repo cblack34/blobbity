@@ -102,8 +102,9 @@ public class AiPlayerTests
         Assert.That(placed.IsAccepted, Is.True, placed.Rejection?.Message);
     }
 
-    [Test]
-    public void AiPlayer_DoesNotReferenceTheSessionOrTheGame()
+    [TestCase(typeof(AiPlayer))]
+    [TestCase(typeof(GreedyAiPlayer))]
+    public void AiPlayer_DoesNotReferenceTheSessionOrTheGame(Type player)
     {
         var forbidden = new[] { typeof(Game), typeof(ISession), typeof(LocalSession) };
         const BindingFlags flags = BindingFlags.Instance
@@ -112,12 +113,12 @@ public class AiPlayerTests
             | BindingFlags.NonPublic
             | BindingFlags.DeclaredOnly;
 
-        foreach (var field in typeof(AiPlayer).GetFields(flags))
+        foreach (var field in player.GetFields(flags))
         {
             AssertNoneOf(field.FieldType, forbidden, field.Name);
         }
 
-        foreach (var constructor in typeof(AiPlayer).GetConstructors(flags))
+        foreach (var constructor in player.GetConstructors(flags))
         {
             foreach (var parameter in constructor.GetParameters())
             {
@@ -125,7 +126,7 @@ public class AiPlayerTests
             }
         }
 
-        var choose = typeof(AiPlayer).GetMethod(nameof(AiPlayer.ChooseAction), flags);
+        var choose = player.GetMethod(nameof(IPlayer.ChooseAction), flags);
         Assert.That(choose, Is.Not.Null);
         foreach (var parameter in choose!.GetParameters())
         {

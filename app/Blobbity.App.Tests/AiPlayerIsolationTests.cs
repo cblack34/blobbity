@@ -5,8 +5,9 @@ using Blobbity.Rules;
 
 public class AiPlayerIsolationTests
 {
-    [Test]
-    public void AiSeats_AreHandedOnlyTheirOwnViewAndTwoQueries_AndPlayAcceptedActions()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AiSeats_AreHandedOnlyTheirOwnViewAndTheQueries_AndPlayAcceptedActions(bool greedy)
     {
         Assert.That(RepresentativeDeck.Label, Is.EqualTo("representative"));
         var session = ClaimingTable.Open(3).Session;
@@ -15,7 +16,9 @@ public class AiPlayerIsolationTests
         {
             var seat = new SeatId(name);
             var recorder = new Recorder(session, seat);
-            var ai = new AiPlayer(seat, recorder.LegalPlacements, recorder.Preview);
+            IPlayer ai = greedy
+                ? new GreedyAiPlayer(seat, recorder.LegalPlacements, recorder.LegalTargets, recorder.Preview)
+                : new AiPlayer(seat, recorder.LegalPlacements, recorder.Preview);
             var view = session.View(seat);
             var hidden = HiddenBlobbityIds(session, seat);
 
@@ -72,13 +75,14 @@ public class AiPlayerIsolationTests
         return hidden;
     }
 
-    // The only two doors an AI seat is given. Every answer is computed from the real session up front,
+    // The only doors an AI seat is given. Every answer is computed from the real session up front,
     // so the delegates' target keeps no reference to the session or to another seat's hand.
     private sealed class Recorder
     {
         private readonly IReadOnlyList<LegalPlacement>[] _legal = new IReadOnlyList<LegalPlacement>[4];
         private readonly Dictionary<GameAction, ActionPreview> _previews = [];
         private readonly HashSet<GameAction> _listed = [];
+        private readonly Dictionary<SymbolId, IReadOnlyList<BoardPosition>> _targets = [];
 
         public Recorder(LocalSession session, SeatId seat)
         {
@@ -90,6 +94,11 @@ public class AiPlayerIsolationTests
                     var place = new Place(legal.TileX, legal.TileY, quarterTurns);
                     _previews[place] = session.Preview(seat, place);
                 }
+            }
+
+            foreach (var power in new[] { OrdinaryCatalog.Rotate, OrdinaryCatalog.Bounce })
+            {
+                _targets[power] = session.LegalTargets(seat, power);
             }
         }
 
@@ -111,6 +120,15 @@ public class AiPlayerIsolationTests
                 _listed.Add(new Place(legal.TileX, legal.TileY, quarterTurns));
             }
 
+            return answer;
+        }
+
+        // The claiming table draws no power tile, so every answer is empty and no use is ever previewed.
+        public IReadOnlyList<BoardPosition> LegalTargets(SymbolId power)
+        {
+            Queries.Add("targets");
+            var answer = _targets[power];
+            Answers.Add(answer);
             return answer;
         }
 
