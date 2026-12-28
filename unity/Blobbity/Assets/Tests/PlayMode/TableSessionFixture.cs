@@ -28,11 +28,13 @@ public abstract class TableSessionFixture
     private InputSettings _temporarySettings;
     private InputDevice _device;
 
+    // A game left saved by one test would open the next test's table on the resume choice.
     [SetUp]
     public void ResetSettings()
     {
         SoundSettings.Reset();
         ComputerLevelSettings.Reset();
+        DeviceFile.Delete(TableSession.SaveFile);
     }
 
     [TearDown]
@@ -46,6 +48,7 @@ public abstract class TableSessionFixture
 
         SoundSettings.Reset();
         ComputerLevelSettings.Reset();
+        DeviceFile.Delete(TableSession.SaveFile);
     }
 
     // The view alone, with no session: a test that renders snapshots into it by hand, to change the game under a preview without the view's Place.

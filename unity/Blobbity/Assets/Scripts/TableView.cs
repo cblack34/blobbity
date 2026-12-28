@@ -27,6 +27,7 @@ public sealed class TableView : MonoBehaviour
     private RulesDeck _rules;
     private SoundPanel _sound;
     private AboutPanel _about;
+    private ResumePanel _resume;
     private TableSnapshot _rendered;
     private string _summary;
     private TutorialStep? _lesson;
@@ -44,6 +45,7 @@ public sealed class TableView : MonoBehaviour
     internal SoundPanel Sound => _sound;
 
     internal AboutPanel About => _about;
+    internal ResumePanel Resume => _resume;
 
     private void Awake()
     {
@@ -116,6 +118,7 @@ public sealed class TableView : MonoBehaviour
         _playView.CancelRecap();
         _playView.NewGame();
         _sound.Hide();
+        _resume.Hide();
         Render(snapshot, null, lesson);
     }
 
@@ -176,6 +179,8 @@ public sealed class TableView : MonoBehaviour
         _sound.QuitRequested += _playView.AskToQuit;
         _about = new AboutPanel(_safe);
         _setupView.AboutRequested += _about.Show;
+        // Last, over the setup screen it opens on.
+        _resume = new ResumePanel(_safe);
     }
 
     private bool SafeAreaChanged() =>
