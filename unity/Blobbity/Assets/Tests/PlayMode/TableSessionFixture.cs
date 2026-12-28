@@ -28,13 +28,14 @@ public abstract class TableSessionFixture
     private InputSettings _temporarySettings;
     private InputDevice _device;
 
-    // A game left saved by one test would open the next test's table on the resume choice.
+    // A game left saved by one test would open the next test's table on the resume choice, and its stats would show on the next one's setup.
     [SetUp]
     public void ResetSettings()
     {
         SoundSettings.Reset();
         ComputerLevelSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
+        DeviceFile.Delete(TableSession.StatsFile);
     }
 
     [TearDown]
@@ -49,6 +50,7 @@ public abstract class TableSessionFixture
         SoundSettings.Reset();
         ComputerLevelSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
+        DeviceFile.Delete(TableSession.StatsFile);
     }
 
     // The view alone, with no session: a test that renders snapshots into it by hand, to change the game under a preview without the view's Place.
@@ -290,8 +292,20 @@ public abstract class TableSessionFixture
     protected TableSession BeginFinishedGame(TableStart start, System.Action beforeWinning = null)
     {
         var purple = Cell.Color(OrdinaryCatalog.Purple);
+        var table = NewTable();
+        table.Begin(start, OneClaimSetup(start, new Tile(new TileId("start"), purple, purple, purple, purple), new Tile(new TileId("next"), purple, purple, purple, purple), BlankTile("pad")));
+        table.ConfirmIncomingSeat();
+        beforeWinning?.Invoke();
+        table.Place(1, 0);
+        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
+        return table;
+    }
+
+    // Every blobbity is a purple row and one claim wins, so a purple tile beside a purple tile ends the game.
+    protected static GameSetup OneClaimSetup(TableStart start, params Tile[] tiles)
+    {
         var seats = start.SeatsInTurnOrder();
-        var setup = new GameSetup(
+        return new GameSetup(
             seats,
             seats[0],
             OrdinaryCatalog.Colors,
@@ -299,14 +313,7 @@ public abstract class TableSessionFixture
             OrdinaryCatalog.Patterns,
             1,
             Enumerable.Range(0, 16).Select(id => new BlobbityCard(new BlobbityId("m" + id), BlobbityPattern.Row, OrdinaryCatalog.Purple)).ToArray(),
-            new[] { new Tile(new TileId("start"), purple, purple, purple, purple), new Tile(new TileId("next"), purple, purple, purple, purple), BlankTile("pad") });
-        var table = NewTable();
-        table.Begin(start, setup);
-        table.ConfirmIncomingSeat();
-        beforeWinning?.Invoke();
-        table.Place(1, 0);
-        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
-        return table;
+            tiles);
     }
 
     protected TableSession BeginHumanTable(GameSetup setup)

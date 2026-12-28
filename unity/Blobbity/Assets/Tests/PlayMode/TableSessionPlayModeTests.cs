@@ -568,7 +568,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
         table.SetQuarterTurns(0);
         Assert.That(scroll.content.anchoredPosition.x, Is.EqualTo(-slack).Within(1f), "the scrolled place is kept within a game");
 
-        _root.GetComponent<TableView>().ShowSetup(TableStart.PassAndPlayDraft());
+        _root.GetComponent<TableView>().ShowSetup(TableStart.PassAndPlayDraft(), GameStats.None);
         table.Begin(TableStart.PassAndPlayDraft(), SetupFrom(new[] { BlankTile("start") }.Concat(Enumerable.Range(0, 14).Select(i => BlankTile("t" + i))).ToArray()));
         table.ConfirmIncomingSeat();
         for (var i = 0; i < 9; i++)
@@ -747,7 +747,7 @@ public class TableSessionPlayModeTests : TableSessionFixture
         Canvas.ForceUpdateCanvases();
         Assert.That(TileWidthInView("Tilestart", view), Is.EqualTo(2.5f * drawn).Within(1f), "the zoom holds across renders");
 
-        _root.GetComponent<TableView>().ShowSetup(TableStart.PassAndPlayDraft());
+        _root.GetComponent<TableView>().ShowSetup(TableStart.PassAndPlayDraft(), GameStats.None);
         table.Begin(TableStart.PassAndPlayDraft(), LongRowSetup());
         table.ConfirmIncomingSeat();
         for (var i = 0; i < 9; i++)

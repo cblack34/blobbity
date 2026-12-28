@@ -32,6 +32,8 @@ public class TutorialPlayModeTests : TableSessionFixture
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
         Assert.That(table.Snapshot.Status.Seat.Value.Value, Is.EqualTo("1"), "you win the tutorial");
         Assert.That(Status(), Is.EqualTo(Lang.Get("tutorial.won")));
+        Assert.That(table.Stats.IsEmpty, Is.True, "the lesson never counts");
+        Assert.That(DeviceFile.Read(TableSession.StatsFile), Is.Null);
     }
 
     [Test]

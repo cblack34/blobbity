@@ -398,6 +398,15 @@ public class CaptureTour : TableSessionFixture
         Shoot("setup-computer");
     }
 
+    [UnityTest] public IEnumerator SetupStats()
+    {
+        DeviceFile.Write(TableSession.StatsFile, new GameStats(12, 5, 3).Write());
+        yield return Frame(true);
+        LiveButton("Seats4").onClick.Invoke();
+        LiveButton("Ai3").onClick.Invoke();
+        Shoot("setup-stats");
+    }
+
     [UnityTest] public IEnumerator ResumeChoice()
     {
         yield return Frame(true);

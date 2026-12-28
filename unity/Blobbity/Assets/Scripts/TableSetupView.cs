@@ -14,6 +14,7 @@ internal sealed class TableSetupView
     // The panel's rows, top to bottom, in canvas units, so it is as tall as its seat rows need and sits in the middle of the screen.
     private const float PaddingUnits = 40f;
     private const float TitleUnits = 110f;
+    private const float StatsUnits = 50f;
     private const float SectionGapUnits = 30f;
     private const float ChoiceRowUnits = 110f;
     private const float SeatRowUnits = 120f;
@@ -21,10 +22,12 @@ internal sealed class TableSetupView
     private const float FooterUnits = 120f;
     private const float FooterGapUnits = 24f;
     private const int SecondaryCaptionSize = 30;
+    private const int StatsCaptionSize = 28;
     private const float AboutButtonUnits = 120f;
 
     private readonly RectTransform _root;
     private TableStart _draft;
+    private GameStats _stats = GameStats.None;
 
     public event Action<TableStart> Started;
 
@@ -41,8 +44,10 @@ internal sealed class TableSetupView
         _root = root;
     }
 
-    public void Show(TableStart draft)
+    // The games this device has finished show in a muted line under the title; nothing shows until there is one.
+    public void Show(TableStart draft, GameStats stats)
     {
+        _stats = stats;
         ReplaceDraft(draft.SeatCount, CopyFlags(draft));
     }
 
@@ -52,6 +57,7 @@ internal sealed class TableSetupView
         var seatRowsUnits = _draft.SeatCount * (SeatRowUnits + SeatRowGapUnits);
         var levelRowUnits = HasComputerSeat() ? ChoiceRowUnits + SeatRowGapUnits : 0f;
         var height = PaddingUnits + TitleUnits + SectionGapUnits + ChoiceRowUnits + SectionGapUnits + seatRowsUnits + levelRowUnits + SectionGapUnits + FooterUnits + FooterGapUnits + FooterUnits + PaddingUnits + PanelDropUnits;
+        height += _stats.IsEmpty ? 0f : StatsUnits;
         var panel = Ui.Toy("Panel", _root, SplatPalette.Paper, Ui.Rounded, PanelOutlineUnits, PanelDropUnits);
         Ui.Anchored(panel.rectTransform, new Vector2(0.05f, 0.5f), new Vector2(0.95f, 0.5f), new Vector2(0f, -height / 2f), new Vector2(0f, height / 2f));
         var face = Ui.ToyFace(panel);
@@ -63,7 +69,16 @@ internal sealed class TableSetupView
         var about = Ui.Button("About", face, Lang.Get("setup.about"), SplatPalette.Paper);
         Ui.Band(about.GetComponent<RectTransform>(), 0.80f, 0.95f, top, AboutButtonUnits);
         about.onClick.AddListener(() => AboutRequested?.Invoke());
-        top += TitleUnits + SectionGapUnits;
+        top += TitleUnits;
+        if (!_stats.IsEmpty)
+        {
+            var stats = Ui.Label("Stats", face, StatsCaptionSize, SplatPalette.Muted, TextAnchor.MiddleCenter);
+            Ui.Band(stats.rectTransform, 0.05f, 0.95f, top, StatsUnits);
+            stats.text = Lang.Get("setup.stats", ("played", _stats.Played), ("computer", _stats.WonAgainstComputer), ("passAndPlay", _stats.PassAndPlay));
+            top += StatsUnits;
+        }
+
+        top += SectionGapUnits;
         PaintSeatCount(face, top);
         top += ChoiceRowUnits + SectionGapUnits;
         for (var i = 0; i < _draft.SeatCount; i++)
