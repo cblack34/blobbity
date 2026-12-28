@@ -398,6 +398,25 @@ public class SfxPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void TheVoice_IsSilentWhenTheOverallVolumeIsZero_AndAPowerNotYetHeardIsStillNamedOnceItIsBack()
+    {
+        BeginHumanTable(SetupWith(BlankTile("lid")));
+        SkipTheWholeRecap();
+        SoundSettings.OverallVolume = 0f;
+
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+
+        Assert.That(_said, Is.Empty);
+
+        SoundSettings.OverallVolume = 1f;
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+
+        Assert.That(_said, Is.EqualTo(new[] { "Voice/en/rotate" }), "it was never heard, so it is the first time");
+    }
+
+    [Test]
     public void TheVoice_FollowsTheSoundsVolume_AndSoundsAfterTheRevealAtOnce()
     {
         BeginHumanTable(SetupWith(BlankTile("lid")));

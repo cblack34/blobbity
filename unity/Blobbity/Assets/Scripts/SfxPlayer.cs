@@ -135,7 +135,7 @@ public sealed class SfxPlayer : MonoBehaviour
     internal bool Play(string name)
     {
         var level = SoundSettings.SfxLevel;
-        if (name == null || level <= 0f || !_clips.TryGetValue(name, out var clip))
+        if (name == null || level <= 0f || AudioListener.volume <= 0f || !_clips.TryGetValue(name, out var clip))
         {
             return false;
         }
