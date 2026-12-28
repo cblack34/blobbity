@@ -68,6 +68,43 @@ public class GreedyAiPlayerTests
     }
 
     [Test]
+    public void ChooseAction_WhenARotateClaims_CountsAClaimingPlacementFarAboveIt()
+    {
+        var seat = new SeatId("a");
+        var turned = Cards.BlobbityCard("turned", BlobbityPattern.Square, OrdinaryCatalog.Red);
+        var placed = Cards.BlobbityCard("placed", BlobbityPattern.Square, OrdinaryCatalog.Blue);
+        var cells = new[] { (0, 0), (1, 0), (0, 1), (1, 1) }.Select(at => new OccupiedCell(at.Item1, at.Item2, Cards.Blank)).ToArray();
+        var view = new SeatView(
+            seat,
+            [turned, placed],
+            [],
+            new BoardView([new OccupiedTile(new TileId("start"), 0, 0)], cells),
+            seat,
+            false,
+            Cards.Solid("blue", Cards.Blue),
+            [],
+            false,
+            [],
+            4,
+            []);
+        var far = new Place(0, 3, 0);
+        var ai = new GreedyAiPlayer(
+            seat,
+            _ => [new LegalPlacement(far.TileX, far.TileY, PlacementKind.Beside)],
+            power => power.Equals(OrdinaryCatalog.Rotate) ? [new BoardPosition(0, 0)] : [],
+            action => action switch
+            {
+                UseRotate => ActionPreview.Accept([turned.Id]),
+                Place => ActionPreview.Accept([placed.Id]),
+                _ => ActionPreview.Accept([]),
+            });
+
+        var chosen = ai.ChooseAction(view);
+
+        Assert.That(chosen, Is.TypeOf<UseRotate>());
+    }
+
+    [Test]
     public void OnTheOrdinaryDeck_BeatsTheSimpleAi_InMostSeededGames()
     {
         const int games = 20;

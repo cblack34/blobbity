@@ -172,7 +172,7 @@ public sealed class GreedyAiPlayer : IPlayer
         foreach (var place in candidates)
         {
             // A claiming use is worth playing on its own, so any placement after it counts, not only nearby ones.
-            if (powerClaims == 0 && Math.Abs(place.TileX - target.TileX) > PowerReach || Math.Abs(place.TileY - target.TileY) > PowerReach)
+            if (powerClaims == 0 && (Math.Abs(place.TileX - target.TileX) > PowerReach || Math.Abs(place.TileY - target.TileY) > PowerReach))
             {
                 continue;
             }
