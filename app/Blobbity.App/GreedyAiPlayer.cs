@@ -167,10 +167,12 @@ public sealed class GreedyAiPlayer : IPlayer
         }
 
         var remaining = own.Where(blobbity => !preview.ClaimedBlobbityIds.Contains(blobbity.Id)).ToArray();
+        var powerClaims = OwnClaims(preview, own);
         var bestFollowUp = 0;
         foreach (var place in candidates)
         {
-            if (Math.Abs(place.TileX - target.TileX) > PowerReach || Math.Abs(place.TileY - target.TileY) > PowerReach)
+            // A claiming use is worth playing on its own, so any placement after it counts, not only nearby ones.
+            if (powerClaims == 0 && Math.Abs(place.TileX - target.TileX) > PowerReach || Math.Abs(place.TileY - target.TileY) > PowerReach)
             {
                 continue;
             }
@@ -179,7 +181,7 @@ public sealed class GreedyAiPlayer : IPlayer
             bestFollowUp = Math.Max(bestFollowUp, (ClaimValue * claims) + progress);
         }
 
-        return (ClaimValue * OwnClaims(preview, own)) + bestFollowUp;
+        return (ClaimValue * powerClaims) + bestFollowUp;
     }
 
     // Per blobbity, the best window through a written cell that no other colour blocks: a full one counts as a claim,
