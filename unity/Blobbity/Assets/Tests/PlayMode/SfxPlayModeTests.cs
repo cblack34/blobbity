@@ -19,13 +19,18 @@ public class SfxPlayModeTests : TableSessionFixture
     private static readonly SeatId SeatOne = new SeatId("1");
 
     private readonly List<string> _played = new List<string>();
+    private readonly List<string> _said = new List<string>();
 
     protected override bool RecapsPlayInstantly => false;
 
     [SetUp]
-    public void ForgetWhatPlayed() => _played.Clear();
+    public void ForgetWhatPlayed()
+    {
+        _played.Clear();
+        _said.Clear();
+    }
 
-    protected override void TableCreated(GameObject root) => root.AddComponent<SfxPlayer>().Played += _played.Add;
+    protected override void TableCreated(GameObject root) => root.AddComponent<SfxPlayer>().Played += name => (name.StartsWith("Voice/") ? _said : _played).Add(name);
 
     [Test]
     public void EverySoundEffect_LoadsFromResources_AsAShortClipDecompressedOnLoad()
@@ -36,6 +41,18 @@ public class SfxPlayModeTests : TableSessionFixture
             Assert.That(clip, Is.Not.Null, name);
             Assert.That(clip.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad), name);
             Assert.That(clip.length, Is.GreaterThan(0.1f).And.LessThan(3.5f), name);
+        }
+    }
+
+    [Test]
+    public void EveryPowersVoice_LoadsFromResources_AsAShortClipDecompressedOnLoad()
+    {
+        foreach (var name in SfxPlayer.VoiceNames)
+        {
+            var clip = Resources.Load<AudioClip>("Voice/en/" + name);
+            Assert.That(clip, Is.Not.Null, name);
+            Assert.That(clip.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad), name);
+            Assert.That(clip.length, Is.GreaterThan(0.3f).And.LessThan(2f), name);
         }
     }
 
@@ -288,6 +305,110 @@ public class SfxPlayModeTests : TableSessionFixture
         Assert.That(_played, Is.EqualTo(new[] { "power-reveal", "power-reveal" }));
         LiveButton("RecapSkip").onClick.Invoke();
         Assert.That(_played, Is.EqualTo(new[] { "power-reveal", "power-reveal" }), "nothing is left behind when the last ends");
+    }
+
+    [Test]
+    public void ASplashSaysItsPowersName_OnlyTheFirstTimeThePowerShowsInAGame()
+    {
+        BeginHumanTable(SetupWith(BlankTile("lid")));
+        SkipTheWholeRecap();
+
+        PlaySplashes(OrdinaryCatalog.Rotate, OrdinaryCatalog.Stack, OrdinaryCatalog.Rotate, OrdinaryCatalog.Bounce);
+        SkipTheWholeRecap();
+
+        Assert.That(_said, Is.EqualTo(new[] { "Voice/en/rotate", "Voice/en/stack", "Voice/en/bounce" }), "each power once, in the order they showed");
+        Assert.That(_played, Is.EqualTo(new[] { "power-reveal", "power-reveal", "power-reveal", "power-reveal" }), "every splash still sounds its reveal");
+
+        PlaySplashes(OrdinaryCatalog.Stack, OrdinaryCatalog.Bounce);
+        SkipTheWholeRecap();
+
+        Assert.That(_said.Count, Is.EqualTo(3), "later in the same game they are not named again");
+    }
+
+    [Test]
+    public void TheTutorialSaysAPowersName_EveryTimeItsSplashShows()
+    {
+        var table = NewTable();
+        table.BeginTutorial();
+        table.ConfirmIncomingSeat();
+        SkipTheWholeRecap();
+        _said.Clear();
+
+        PlaySplashes(OrdinaryCatalog.Rotate, OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+
+        Assert.That(table.IsTeaching, Is.True);
+        Assert.That(_said, Is.EqualTo(new[] { "Voice/en/rotate", "Voice/en/rotate", "Voice/en/rotate" }));
+    }
+
+    [Test]
+    public void ANewGame_NamesEveryPowerAgain_WhetherStartedFreshOrPlayedAgainOrAsTheTutorial()
+    {
+        var table = BeginHumanTable(SetupWith(BlankTile("lid")));
+        SkipTheWholeRecap();
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+        Assert.That(_said.Count, Is.EqualTo(1));
+        _said.Clear();
+
+        table.PlayAgain();
+        table.ConfirmIncomingSeat();
+        SkipTheWholeRecap();
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+        Assert.That(_said, Does.Contain("Voice/en/rotate"), "play again is shuffled, so its own splashes may name powers too");
+        _said.Clear();
+
+        table.Begin(TableStart.PassAndPlayDraft(), SetupWith(BlankTile("lid")));
+        table.ConfirmIncomingSeat();
+        SkipTheWholeRecap();
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+        Assert.That(_said, Is.EqualTo(new[] { "Voice/en/rotate" }), "a new setup");
+
+        table.BeginTutorial();
+        table.ConfirmIncomingSeat();
+        SkipTheWholeRecap();
+        _said.Clear();
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+        Assert.That(_said, Is.EqualTo(new[] { "Voice/en/rotate" }), "learn to play");
+    }
+
+    [Test]
+    public void TheVoice_IsSilentWhenSoundsAreMuted_AndAPowerNotYetHeardIsStillNamedOnceTheyAreOn()
+    {
+        BeginHumanTable(SetupWith(BlankTile("lid")));
+        SkipTheWholeRecap();
+        SoundSettings.SfxMuted = true;
+
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+
+        Assert.That(_said, Is.Empty);
+        Assert.That(_played, Is.Empty);
+
+        SoundSettings.SfxMuted = false;
+        PlaySplashes(OrdinaryCatalog.Rotate);
+        SkipTheWholeRecap();
+
+        Assert.That(_said, Is.EqualTo(new[] { "Voice/en/rotate" }), "it was never heard, so it is the first time");
+    }
+
+    [Test]
+    public void TheVoice_FollowsTheSoundsVolume_AndSoundsAfterTheRevealAtOnce()
+    {
+        BeginHumanTable(SetupWith(BlankTile("lid")));
+        SkipTheWholeRecap();
+        SoundSettings.SfxVolume = 0.4f;
+
+        PlaySplashes(OrdinaryCatalog.Stack);
+
+        Assert.That(Voice("stack").volume, Is.EqualTo(0.4f).Within(0.001f));
+        Assert.That(Voice("power-reveal").isPlaying, Is.True, "the reveal is still sounding, the voice overlapping it");
+        Assert.That(Voice("stack").isPlaying, Is.True);
     }
 
     [Test]

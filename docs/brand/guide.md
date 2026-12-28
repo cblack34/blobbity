@@ -259,6 +259,22 @@ Eight short sounds, each with something to see: none for a reshuffle, idle or a 
 - The files live in `unity/Blobbity/Assets/Audio/Resources/Sfx/`. They load fully into memory (Load Type Decompress On Load, Preload Audio Data on) since they are short and overlap. Don't copy `.meta` files from another asset.
 - The levels are `SoundSettings`, saved across launches: an overall volume (default 1) for the music and sound effects together, then a volume and a mute for each. The music defaults to 0.5 and the sound effects to 1, so the effects sit above the music.
 
+### Power voice
+
+A friendly voice says a power's name as its splash pops up, so children who cannot read yet learn them. The reveal sounds first and the voice starts with it, overlapping.
+
+| Power | File | Text | Generation |
+| --- | --- | --- | --- |
+| Rotate | `rotate.ogg` | "[excited] Rotate!" | `SKTWRrAGIHsfQCTWiIR6` (0.81 s) |
+| Stack | `stack.ogg` | "[excited] Stack!" | `bFv0cCVTmEGmmFsYSZ6Y` (0.78 s) |
+| Bounce | `bounce.ogg` | "[excited] Bounce!" | `pQU0ZKohstkG3AMrFUtI` (0.81 s) |
+
+- The first recordings are placeholders, redone in #187. Made with ElevenLabs `creative_generate_speech`, model `eleven_v4`, 1 take each (26 credits with the power reveal), in the library voice "Monu N - Friendly Kids Storyteller" (`zlvqxeu0WzePzGSt6rzn`), a warm, cheerful, original children's storyteller. "Mister Mouse" and "Lulu Lollipop" were rejected because their descriptions say they resemble known characters.
+- Processing as for the effects, each clip cut to start just before its word with ElevenLabs' word timings (0.22 s, 0.14 s and 0.22 s in), then gain to a -19 dB mean, the claim sound's level. Stack and bounce peak slightly above the claim sound (-2.4 and -3.2 dB against -3.1 dB); lower them 2 dB if they sound too loud next to it.
+- In an ordinary game a power is named only the first time its splash shows in that game; later splashes sound only the reveal. In the tutorial every splash names its power. A new game, whether started from setup, Play again or Learn to play, forgets which powers were named. A power counts as named only once it has sounded, so one splashed while Sounds is Off is still named the first time it shows after Sounds is turned on.
+- The voice is a sound effect: it follows the Sounds volume and mute, there is no separate switch, and it ducks the music like any other effect.
+- The files live in `unity/Blobbity/Assets/Audio/Resources/Voice/en/`; the folder name is the language, so a translation can add its own recordings. They load as the effects do.
+
 ### Sound settings
 
 - Setup's **Sound** button (a third, full-width row under Rules and Learn to play) opens the panel, titled Sound, closed by Done. In a game the top-right button reads **Menu** and opens the same panel titled Menu, with Keep playing and Quit game; Quit game asks "Quit this game?" first. A tap on the dim or Escape closes it. A finished game hides Menu, as it hid Quit.
