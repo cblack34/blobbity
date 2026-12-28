@@ -14,11 +14,13 @@ using UnityEngine;
 public sealed class TableSession : MonoBehaviour
 {
     internal const string SaveFile = "game.txt";
+    internal const string StatsFile = "stats.txt";
 
     private Table _table;
     private TableStart _start;
     private TableView _view;
     private string _summary;
+    private GameStats _stats = GameStats.None;
 
     // True while the guided first game runs: only its taught move is offered or taken, and its hints show.
     private bool _teaching;
@@ -70,6 +72,8 @@ public sealed class TableSession : MonoBehaviour
         _view.Sound.SampleRequested += () => SoundSampleRequested?.Invoke();
         _view.SetupView.Started += Begin;
         _view.SetupView.TutorialRequested += BeginTutorial;
+        _stats = GameStats.Read(DeviceFile.Read(StatsFile));
+        _view.ShowSetup(TableStart.PassAndPlayDraft(), _stats);
         OfferSavedGame();
     }
 
@@ -87,7 +91,7 @@ public sealed class TableSession : MonoBehaviour
         _view.Resume.NewGameChosen += () =>
         {
             DeviceFile.Delete(SaveFile);
-            _view.ShowSetup(saved.StartedFrom);
+            _view.ShowSetup(saved.StartedFrom, _stats);
         };
         _view.Resume.Show();
     }
@@ -109,6 +113,8 @@ public sealed class TableSession : MonoBehaviour
     public void BeginTutorial() => Adopt(Tutorial.Start, new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup()), teaching: true);
 
     internal bool IsTeaching => _teaching;
+
+    internal GameStats Stats => _stats;
 
     // The start the current game began from; New setup pre-fills from it.
     internal TableStart CurrentStart => _start;
@@ -132,7 +138,7 @@ public sealed class TableSession : MonoBehaviour
         {
             DeviceFile.Delete(SaveFile);
             _teaching = false;
-            _view.ShowSetup(_start);
+            _view.ShowSetup(_start, _stats);
             SetupShown?.Invoke();
         }
     }
@@ -168,7 +174,8 @@ public sealed class TableSession : MonoBehaviour
     // A resumed table arrives started; a new one starts here.
     private void Adopt(TableStart start, Table table, bool teaching = false)
     {
-        if (!table.IsStarted)
+        var fresh = !table.IsStarted;
+        if (fresh)
         {
             table.Start();
         }
@@ -177,6 +184,11 @@ public sealed class TableSession : MonoBehaviour
         _start = start;
         _summary = null;
         _teaching = teaching;
+        if (fresh && !_teaching && IsWon)
+        {
+            CountWin();
+        }
+
         _view.RenderNewGame(Shown(_table.Snapshot), LessonOf(_table.Snapshot));
         Save();
         GameStarted?.Invoke(_table.Snapshot);
@@ -194,6 +206,15 @@ public sealed class TableSession : MonoBehaviour
         {
             DeviceFile.Write(SaveFile, text);
         }
+    }
+
+    private bool IsWon => _table.Snapshot.Status.Kind == TableStatusKind.Won;
+
+    // A game counts once, the moment it is won. The lesson, and a game quit or left unfinished, never count.
+    private void CountWin()
+    {
+        _stats = _stats.AfterGame(_start, _table.Snapshot.Status);
+        DeviceFile.Write(StatsFile, _stats.Write());
     }
 
     private bool IsTaught(GameAction action) => !_teaching || Tutorial.Allows(_table.Snapshot, action);
@@ -232,7 +253,13 @@ public sealed class TableSession : MonoBehaviour
             return;
         }
 
+        var wasWon = IsWon;
         act();
+        if (!_teaching && !wasWon && IsWon)
+        {
+            CountWin();
+        }
+
         Save();
         _view.Render(Shown(_table.Snapshot), _summary, LessonOf(_table.Snapshot));
         SnapshotRendered?.Invoke(_table.Snapshot);

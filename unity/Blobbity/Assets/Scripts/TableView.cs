@@ -51,7 +51,7 @@ public sealed class TableView : MonoBehaviour
     {
         PaintCamera();
         BuildCanvas();
-        ShowSetup(TableStart.PassAndPlayDraft());
+        ShowSetup(TableStart.PassAndPlayDraft(), GameStats.None);
     }
 
     // The overlay canvas does not track Screen.safeArea, so the inset is reapplied when it changes.
@@ -101,7 +101,7 @@ public sealed class TableView : MonoBehaviour
         camera.backgroundColor = SplatPalette.Background;
     }
 
-    public void ShowSetup(TableStart draft)
+    public void ShowSetup(TableStart draft, GameStats stats)
     {
         _playView.CancelRecap();
         _rendered = null;
@@ -109,7 +109,7 @@ public sealed class TableView : MonoBehaviour
         _lesson = null;
         _play.gameObject.SetActive(false);
         _setup.gameObject.SetActive(true);
-        _setupView.Show(draft);
+        _setupView.Show(draft, stats);
     }
 
     // A new game starts with its board centred, wherever the last one was scrolled.

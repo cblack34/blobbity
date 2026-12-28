@@ -87,6 +87,7 @@ resume.resume = Resume
 
 setup.rules = Rules
 setup.sound = Sound
+setup.stats = Games {played} · Beat the computer {computer} · Pass-and-play {passAndPlay}
 sound.title = Sound
 sound.all = All sound
 sound.music = Music
