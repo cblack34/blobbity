@@ -18,7 +18,7 @@ internal sealed class AboutPanel
     private const float LicenceUnits = 200f;
     private const float ButtonUnits = 120f;
 
-    private const string PrivacyUrl = "https://cblack34.github.io/blobbity/privacy.html";
+    private const string PrivacyUrl = "https://cblack34.github.io/blobbity-site/privacy.html";
 
     // Replaced in tests, so tapping the link does not open a browser.
     internal static Action<string> OpenUrl = Application.OpenURL;

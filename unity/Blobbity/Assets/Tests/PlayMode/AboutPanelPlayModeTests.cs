@@ -64,7 +64,7 @@ public class AboutPanelPlayModeTests : TableSessionFixture
 
         LiveButton("AboutPrivacy").onClick.Invoke();
 
-        Assert.That(opened, Is.EqualTo("https://cblack34.github.io/blobbity/privacy.html"));
+        Assert.That(opened, Is.EqualTo("https://cblack34.github.io/blobbity-site/privacy.html"));
         Assert.That(LiveRect("AboutPrivacy").rect.height, Is.GreaterThanOrEqualTo(120f));
         Assert.That(FindText("Label", LiveRect("AboutPrivacy")).text, Is.EqualTo("Privacy policy"));
         var panel = new Vector3[4];
