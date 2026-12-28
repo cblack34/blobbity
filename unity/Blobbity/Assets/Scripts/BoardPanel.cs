@@ -86,7 +86,7 @@ internal sealed class BoardPanel
     // instead of that tile's or spot's tap target.
     // bottomInset is the height of what covers the board's bottom edge: the content gets that much slack below (and above, to stay centred),
     // so the player can scroll the bottom row clear of it.
-    public void Paint(TableSnapshot snapshot, TilePreview preview = null, float bottomInset = 0f)
+    public void Paint(TableSnapshot snapshot, TilePreview preview = null, float bottomInset = 0f, bool teaching = false)
     {
         if (_content != null && _content.anchoredPosition != _placedAt)
         {
@@ -187,7 +187,7 @@ internal sealed class BoardPanel
 
         if (!snapshot.ConcealVisible)
         {
-            PaintTapTargets(lattice, snapshot, preview, minX, minY, cellSize);
+            PaintTapTargets(lattice, snapshot, preview, minX, minY, cellSize, teaching);
         }
 
         // Last, so no neighbour's tap target or spot draws over the lifted tile.
@@ -200,13 +200,13 @@ internal sealed class BoardPanel
 
     // A ring and a tap on each tile the drawn tile's power can act on, so the player can see what is worth a tap, and a tap target on each legal spot.
     // What is being previewed shows the tile itself instead.
-    private void PaintTapTargets(RectTransform lattice, TableSnapshot snapshot, TilePreview preview, int minX, int minY, float cellSize)
+    private void PaintTapTargets(RectTransform lattice, TableSnapshot snapshot, TilePreview preview, int minX, int minY, float cellSize, bool teaching)
     {
         var targets = TilePreview.PowerTargets(snapshot).ToHashSet();
         foreach (var target in targets.Where(target => preview?.IsAt(target.TileX, target.TileY) != true))
         {
             var button = AddTileButton(lattice, "Target" + target.TileX + "_" + target.TileY, target.TileX, target.TileY, minX, minY, cellSize, () => Tapped(target.TileX, target.TileY));
-            PaintRing(button.transform, SplatPalette.HighlightRing, cellSize);
+            PaintPowerRing(button.transform, SplatPalette.TargetRing, cellSize, teaching);
         }
 
         // A power target is already tappable above; a tap there selects the power.
@@ -216,7 +216,7 @@ internal sealed class BoardPanel
             // A stack target is a tile to cover, so it gets a ring around the tile; any other placement is an empty spot to fill.
             if (highlight.Kind == PlacementKind.OnTop)
             {
-                PaintRing(button.transform, SplatPalette.HighlightRing, cellSize);
+                PaintPowerRing(button.transform, SplatPalette.StackRing, cellSize, teaching);
             }
             else
             {
@@ -383,11 +383,24 @@ internal sealed class BoardPanel
         return button;
     }
 
-    // A ring of fixed thickness just outside the tile's card, inside the block, so rings of neighbouring tiles stay apart.
-    private static void PaintRing(Transform tile, Color tint, float cellSize)
+    // A tutorial draws a power's ring in its own thicker, brighter style.
+    private static void PaintPowerRing(Transform tile, Color tint, float cellSize, bool teaching)
     {
-        var margin = Mathf.Max(0f, CardPainter.InsetUnits(2f * cellSize) - Ui.RingUnits);
-        var ring = Ui.Image("Ring", tile, tint, Ui.TileRing);
+        if (teaching)
+        {
+            PaintRing(tile, SplatPalette.LessonRing, cellSize, Ui.LessonRing, Ui.LessonRingUnits);
+        }
+        else
+        {
+            PaintRing(tile, tint, cellSize);
+        }
+    }
+
+    // A ring of fixed thickness just outside the tile's card, inside the block, so rings of neighbouring tiles stay apart.
+    private static void PaintRing(Transform tile, Color tint, float cellSize, Sprite sprite = null, float thickness = Ui.RingUnits)
+    {
+        var margin = Mathf.Max(0f, CardPainter.InsetUnits(2f * cellSize) - thickness);
+        var ring = Ui.Image("Ring", tile, tint, sprite != null ? sprite : Ui.TileRing);
         Ui.Anchored(ring.rectTransform, Vector2.zero, Vector2.one, new Vector2(margin, margin), new Vector2(-margin, -margin));
     }
 }

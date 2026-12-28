@@ -177,7 +177,17 @@ public class TableSessionPlayModeTests : TableSessionFixture
 
         var target = LiveButton("Target0_0");
         Assert.That(target.GetComponent<Image>().raycastTarget, Is.True, "a ring takes taps inside it too");
-        Assert.That(target.transform.Find("Ring").GetComponent<Image>().color, Is.EqualTo(SplatPalette.HighlightRing));
+        Assert.That(target.transform.Find("Ring").GetComponent<Image>().color, Is.EqualTo(SplatPalette.TargetRing));
+        Assert.That(target.transform.Find("Ring").GetComponent<Image>().sprite, Is.EqualTo(Ui.TileRing), "the thin ring outside the tutorial");
+    }
+
+    [Test]
+    public void AStackTarget_OutsideTheTutorial_GetsTheThinBlueRing()
+    {
+        BeginHumanTable(StackSetup());
+
+        var ring = LiveButton("Highlight0_0").transform.Find("Ring").GetComponent<Image>();
+        Assert.That((ring.sprite, ring.color), Is.EqualTo((Ui.TileRing, SplatPalette.StackRing)));
     }
 
     [TestCase(2)]

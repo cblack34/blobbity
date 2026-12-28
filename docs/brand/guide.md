@@ -65,8 +65,10 @@ Known limit: Seat 1 and Seat 2 nearly merge for red-green colour blindness (deut
 | Go | `#8fe3a0` | `Go` | The way forward: Place, Start, Play again, Confirm a power; the lifted preview's ring |
 | Sunny | `#ffd166` | `Sunny`, `RotateBadge` | The rotate power: its badge and the Turn button |
 | Stack badge | `#8ecae6` | `StackBadge` | The stack power's badge |
+| Stack ring | `#2f9bd8` | `StackRing` | A tile the drawn tile can cover |
 | Bounce badge | `#d0bfff` | `BounceBadge` | The bounce power: its badge and the Bounce button |
-| Highlight ring | `#f72585` | `HighlightRing` | A board tile worth a tap: one the drawn tile can cover, or one its power can act on |
+| Target ring | `#4c3ccf` | `TargetRing` | A board tile a power can act on |
+| Lesson ring | `#f72585` | `LessonRing` | In the tutorial only, the stack or target ring, drawn 16 units thick |
 
 **Exceptions to one colour, one job,** chosen on 2026-12-25: Sunny also fills the hand-off cover's Confirm button and the recap banner. On 2026-12-26 it also became the app icon's background, which is not part of the game screen.
 
@@ -98,7 +100,7 @@ The player ships only Baloo 2 so far, so its text role is still set in Baloo 2 R
 | Corners | Rounded and chunky; round buttons for single actions (Spin) |
 | Tile card | White face, Ink edge, hard shadow; a tile's tap target covers its whole 2 × 2 block |
 | Legal spot | Dashed Ink square with a "+" |
-| Ring | 16 units thick, just outside a tile's card, or over its Ink edge when a board is too crowded for the gap; a ring highlights a tile, a tint never does |
+| Ring | 8 units thick, just outside a tile's card; a ring highlights a tile, a tint never does |
 | Tap size | At least 120 units on the 1080-unit reference width, about 44 pt on a phone |
 
 Units are canvas units on a 1080-unit-wide portrait reference.
