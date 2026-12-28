@@ -181,9 +181,10 @@ internal sealed class SoundPanel
             press.Pressed += RememberLevel;
         }
 
-        // The panel opens on this channel: what it is set to is a level On can come back to.
+        // The panel opens on this channel: what it is set to is a level On can come back to, and nothing from an earlier opening is.
         public void Open()
         {
+            _lastAudible = 0f;
             RememberLevel();
             Paint();
         }

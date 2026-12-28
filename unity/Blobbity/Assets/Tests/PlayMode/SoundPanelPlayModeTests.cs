@@ -360,6 +360,21 @@ public class SoundPanelPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void ReopeningAtZero_ThenOn_RestoresTheDefault_NotALevelFromTheEarlierOpening()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+        SliderOf("MusicSlider").value = 0f;
+        LiveButton("SoundDone").onClick.Invoke();
+
+        LiveButton("Sound").onClick.Invoke();
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(SoundSettings.DefaultMusicVolume));
+    }
+
+    [Test]
     public void RaisingASavedZeroVolume_TurnsTheChannelOn_AndRepaintsIt()
     {
         NewTable();
