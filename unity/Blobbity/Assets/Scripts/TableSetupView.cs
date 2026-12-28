@@ -21,6 +21,8 @@ internal sealed class TableSetupView
     private const float FooterUnits = 120f;
     private const float FooterGapUnits = 24f;
     private const int SecondaryCaptionSize = 30;
+    private const float AboutMarginUnits = 40f;
+    private const float AboutButtonUnits = 120f;
 
     private readonly RectTransform _root;
     private TableStart _draft;
@@ -30,6 +32,8 @@ internal sealed class TableSetupView
     public event Action RulesRequested;
 
     public event Action SoundRequested;
+
+    public event Action AboutRequested;
 
     public event Action TutorialRequested;
 
@@ -67,6 +71,10 @@ internal sealed class TableSetupView
 
         top += SectionGapUnits;
         PaintFooter(face, top);
+
+        var about = Ui.Button("About", _root, Lang.Get("setup.about"), SplatPalette.Paper);
+        Ui.Anchored(about.GetComponent<RectTransform>(), new Vector2(0.32f, 0f), new Vector2(0.68f, 0f), new Vector2(0f, AboutMarginUnits), new Vector2(0f, AboutMarginUnits + AboutButtonUnits));
+        about.onClick.AddListener(() => AboutRequested?.Invoke());
     }
 
     private void PaintSeatCount(Transform face, float top)

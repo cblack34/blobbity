@@ -400,6 +400,13 @@ public class CaptureTour : TableSessionFixture
         Shoot("setup-sound");
     }
 
+    [UnityTest] public IEnumerator SetupAbout()
+    {
+        yield return Frame(true);
+        LiveButton("About").onClick.Invoke();
+        Shoot("setup-about");
+    }
+
     [UnityTest] public IEnumerator TutorialFirstPlace()
     {
         yield return Frame(true);

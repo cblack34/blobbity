@@ -1,0 +1,69 @@
+namespace Blobbity.Player.Tests
+{
+
+using System.Collections;
+using Blobbity.Player;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+public class AboutPanelPlayModeTests : TableSessionFixture
+{
+    private AboutPanel Panel => _root.GetComponent<TableView>().About;
+
+    [Test]
+    public void SetupAbout_OpensThePanelWithTheVersion_AndCloseClosesIt()
+    {
+        NewTable();
+        Assert.That(Panel.IsOpen, Is.False);
+
+        LiveButton("About").onClick.Invoke();
+
+        Assert.That(Panel.IsOpen, Is.True);
+        Assert.That(FindText("AboutVersion", LiveRect("AboutPanel")).text, Does.Contain(Application.version));
+        Assert.That(LiveRect("AboutPanel").Find("Panel").GetComponent<Image>().raycastTarget, Is.True, "a tap inside the panel does not reach the dim");
+        LiveButton("AboutClose").onClick.Invoke();
+        Assert.That(Panel.IsOpen, Is.False);
+        Assert.That(LiveButton("Start"), Is.Not.Null, "setup is still there");
+    }
+
+    [Test]
+    public void TheAboutButton_IsAtLeastATapTall()
+    {
+        NewTable();
+
+        Assert.That(LiveRect("About").rect.height, Is.GreaterThanOrEqualTo(120f));
+    }
+
+    [Test]
+    public void ATapOnTheDim_ClosesThePanel()
+    {
+        NewTable();
+        LiveButton("About").onClick.Invoke();
+
+        LiveRect("AboutPanel").Find("Dim").GetComponent<Button>().onClick.Invoke();
+
+        Assert.That(Panel.IsOpen, Is.False);
+    }
+
+    [UnityTest]
+    public IEnumerator Escape_ClosesThePanel()
+    {
+        var table = NewTable();
+        LiveButton("About").onClick.Invoke();
+        yield return WithLiveInput<Keyboard>(table, PressEscape);
+        Assert.That(Panel.IsOpen, Is.False);
+    }
+
+    private IEnumerator PressEscape(Camera camera, Keyboard keyboard)
+    {
+        Assert.That(Panel.IsOpen, Is.True);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+        yield return null;
+        yield return null;
+    }
+}
+}

@@ -121,3 +121,13 @@ tutorial.bounce = Your tile has Bounce: tap the ringed tile, then Bounce to take
 tutorial.bounce.place = Now place your tile: tap the dashed spot, then Place.
 tutorial.claim = This all-red tile makes your red square. Place it to win!
 tutorial.won = You've got it! Play again for a real game against the computer, or New setup to choose seats.
+
+setup.about = About
+about.title = About
+about.name = Blobbity
+about.version = Version {version}
+about.design = Game design and development: the Blobbity team
+about.music = Music made with MozartAI
+about.sounds = Sound effects made with ElevenLabs
+about.fonts = Fonts: Baloo 2, under the SIL Open Font License 1.1. The full licence text ships with the app.
+about.close = Close
