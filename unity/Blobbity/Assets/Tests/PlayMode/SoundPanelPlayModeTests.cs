@@ -80,7 +80,14 @@ public class SoundPanelPlayModeTests : TableSessionFixture
         Assert.That(sound.anchoredPosition.y, Is.EqualTo(LiveRect("LearnToPlay").anchoredPosition.y), "Sound shares a row with Learn to play");
         Assert.That(sound.anchorMin.x, Is.GreaterThan(LiveRect("LearnToPlay").anchorMax.x), "Sound sits right of Learn to play");
         Assert.That(sound.anchoredPosition.y, Is.LessThan(LiveRect("Start").anchoredPosition.y), "the row sits under Start");
-        Assert.That(sound.offsetMax.y - sound.offsetMin.y, Is.GreaterThanOrEqualTo(120f), "tall enough to tap");
+        Canvas.ForceUpdateCanvases();
+        foreach (var name in new[] { "Rules", "LearnToPlay", "Sound" })
+        {
+            var rect = LiveRect(name);
+            var caption = Ui.CaptionOf(LiveButton(name));
+            Assert.That(rect.rect.height, Is.GreaterThanOrEqualTo(120f), name + " is tall enough to tap");
+            Assert.That(caption.preferredWidth, Is.LessThanOrEqualTo(Ui.ToyFace(LiveButton(name)).rect.width), name + " keeps its caption on one line");
+        }
     }
 
     [Test]
