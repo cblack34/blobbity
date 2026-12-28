@@ -38,6 +38,16 @@ public class SoundPanelPlayModeTests : TableSessionFixture
     private static void Press(Slider slider) =>
         ExecuteEvents.Execute(slider.gameObject, new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, slider.handleRect.position) }, ExecuteEvents.pointerDownHandler);
 
+    // A press on the track at this fraction of the slider's width, which the Slider answers by moving the value to it.
+    private static void PressTrack(Slider slider, float fraction)
+    {
+        Canvas.ForceUpdateCanvases();
+        var corners = new Vector3[4];
+        slider.GetComponent<RectTransform>().GetWorldCorners(corners);
+        var point = Vector3.Lerp(corners[0], corners[3], fraction);
+        ExecuteEvents.Execute(slider.gameObject, new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, point) }, ExecuteEvents.pointerDownHandler);
+    }
+
     private void TapDim() => LiveRect("SoundPanel").Find("Dim").GetComponent<Button>().onClick.Invoke();
 
     [Test]
@@ -311,6 +321,62 @@ public class SoundPanelPlayModeTests : TableSessionFixture
         LiveButton("MusicOn").onClick.Invoke();
 
         Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.8f));
+    }
+
+    [Test]
+    public void ATrackTapAtZero_ThenOn_RestoresTheLevelBeforeTheTap()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+        var music = SliderOf("MusicSlider");
+        Press(music);
+        music.value = 0.6f;
+        Release(music);
+
+        PressTrack(music, 0f);
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0f), "the tap moved the slider to zero");
+        Release(music);
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.6f).Within(0.001f));
+    }
+
+    [Test]
+    public void ATrackPressNearZero_ThenADragToZero_ThenOn_RestoresTheLevelBeforeThePress()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0.8f;
+        LiveButton("Sound").onClick.Invoke();
+        var music = SliderOf("MusicSlider");
+
+        PressTrack(music, 0.25f);
+        Assert.That(SoundSettings.MusicVolume, Is.InRange(0.01f, 0.3f), "the press moved the slider near zero");
+        music.value = 0f;
+        Release(music);
+        LiveButton("MusicOn").onClick.Invoke();
+
+        Assert.That(SoundSettings.MusicVolume, Is.EqualTo(0.8f).Within(0.001f));
+    }
+
+    [Test]
+    public void RaisingASavedZeroVolume_TurnsTheChannelOn_AndRepaintsIt()
+    {
+        NewTable();
+        SoundSettings.MusicVolume = 0f;
+        SoundSettings.SfxVolume = 0f;
+        LiveButton("Sound").onClick.Invoke();
+        Assert.That(ButtonFace("MusicOff"), Is.EqualTo(SplatPalette.Ink));
+
+        SliderOf("MusicSlider").value = 0.4f;
+        SliderOf("EffectsSlider").value = 0.9f;
+
+        Assert.That(ButtonFace("MusicOn"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("MusicOff"), Is.EqualTo(SplatPalette.Paper));
+        Assert.That(FillOf("MusicSlider").color, Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("EffectsOn"), Is.EqualTo(SplatPalette.Ink));
+        Assert.That(ButtonFace("EffectsOff"), Is.EqualTo(SplatPalette.Paper));
+        Assert.That(FillOf("EffectsSlider").color, Is.EqualTo(SplatPalette.Ink));
     }
 
     [Test]

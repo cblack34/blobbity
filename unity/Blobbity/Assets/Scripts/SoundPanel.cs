@@ -112,12 +112,11 @@ internal sealed class SoundPanel
     }
 
     // A slider at the right of the row; sample, if given, runs when the finger lifts.
-    private static (Slider Slider, Image Fill) AddSlider(Transform face, string name, float top, Action sample)
+    private static (Slider Slider, Image Fill, PressRelay Press) AddSlider(Transform face, string name, float top, Action sample)
     {
         var slider = Ui.Slider(name, face);
         Ui.Band(slider.Slider.GetComponent<RectTransform>(), 0.60f, 0.95f, top, RowUnits);
-        slider.Slider.gameObject.AddComponent<PressRelay>().Released += sample;
-
+        slider.Press.Released += sample;
         return slider;
     }
 
@@ -129,8 +128,8 @@ internal sealed class SoundPanel
         Ui.Band(on.GetComponent<RectTransform>(), 0.29f, 0.43f, top, RowUnits);
         var off = Ui.Choice(name + "Off", face, Lang.Get("sound.off"), false);
         Ui.Band(off.GetComponent<RectTransform>(), 0.44f, 0.58f, top, RowUnits);
-        var (slider, fill) = AddSlider(face, name + "Slider", top, sample);
-        return new Channel(on, off, slider, fill, levels, sample);
+        var (slider, fill, press) = AddSlider(face, name + "Slider", top, sample);
+        return new Channel(on, off, slider, fill, press, levels, sample);
     }
 
     // How to read and set one channel's saved volume and mute.
@@ -168,7 +167,7 @@ internal sealed class SoundPanel
         private readonly Action _sample;
         private float _lastAudible;
 
-        public Channel(Button on, Button off, Slider slider, Image fill, Levels levels, Action sample)
+        public Channel(Button on, Button off, Slider slider, Image fill, PressRelay press, Levels levels, Action sample)
         {
             _on = on;
             _off = off;
@@ -179,7 +178,7 @@ internal sealed class SoundPanel
             on.onClick.AddListener(() => Choose(false));
             off.onClick.AddListener(() => Choose(true));
             slider.onValueChanged.AddListener(Move);
-            slider.GetComponent<PressRelay>().Pressed += RememberLevel;
+            press.Pressed += RememberLevel;
         }
 
         // The panel opens on this channel: what it is set to is a level On can come back to.
@@ -234,8 +233,9 @@ internal sealed class SoundPanel
             if (_levels.Muted() != mute)
             {
                 _levels.SetMuted(mute);
-                Paint();
             }
+
+            Paint();
         }
     }
 }

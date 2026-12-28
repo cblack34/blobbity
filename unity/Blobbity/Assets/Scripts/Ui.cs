@@ -242,8 +242,9 @@ internal static class Ui
     }
 
     // A horizontal slider from 0 to 1 in the toy look: an ink-rimmed track filled in fill up to a round handle. The whole root, as tall as the
-    // caller makes it, takes the touch, so the thin track is easy to grab. Set the value with SetValueWithoutNotify.
-    public static (Slider Slider, Image Fill) Slider(string name, Transform parent)
+    // caller makes it, takes the touch, so the thin track is easy to grab. Set the value with SetValueWithoutNotify. The press relay comes before the Slider
+    // on the object, so it hears a press before the Slider moves the value to it.
+    public static (Slider Slider, Image Fill, PressRelay Press) Slider(string name, Transform parent)
     {
         var root = Image(name, parent, Color.clear);
         root.raycastTarget = true;
@@ -259,6 +260,7 @@ internal static class Ui
         Anchored(handleArea, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(SliderHandleUnits / 2f, -SliderHandleUnits / 2f), new Vector2(-SliderHandleUnits / 2f, SliderHandleUnits / 2f));
         var handle = Outlined("Handle", handleArea, SplatPalette.Ink, SplatPalette.Paper, ToyOutlineUnits, Circle);
         Anchored(handle.rectTransform, Vector2.zero, Vector2.one, new Vector2(-SliderHandleUnits / 2f, 0f), new Vector2(SliderHandleUnits / 2f, 0f));
+        var press = root.gameObject.AddComponent<PressRelay>();
         var slider = root.gameObject.AddComponent<Slider>();
         slider.fillRect = fill.rectTransform;
         slider.handleRect = handle.rectTransform;
@@ -266,7 +268,7 @@ internal static class Ui
         var nav = Navigation.defaultNavigation;
         nav.mode = Navigation.Mode.None;
         slider.navigation = nav;
-        return (slider, fill);
+        return (slider, fill, press);
     }
 
     // Makes an image tappable: it takes raycasts, shows no transition, and is not reachable by keyboard navigation.
