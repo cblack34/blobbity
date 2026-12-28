@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 // The sound levels over a dimmed screen: one volume for everything, then the music and the sound effects, each with an On | Off pair and a volume.
 // A change is saved and heard at once; there is nothing to confirm. Setup opens it as "Sound" with Done; a game opens it as "Menu" with Keep playing
-// and Quit game. Done, Keep playing, or a tap on the dim closes it. Moving the volume of a channel that is off turns it on, so a level never moves silently.
+// and Quit game. Done, Keep playing, or a tap on the dim closes it. A channel at volume zero is off, and moving the volume of a channel that is off turns it on.
 internal sealed class SoundPanel
 {
     private const float PanelHeightUnits = 800f;
@@ -18,8 +18,8 @@ internal sealed class SoundPanel
     private const float RowGapUnits = 20f;
     private const float ButtonUnits = 120f;
 
-    private static readonly Levels MusicLevels = new Levels(() => SoundSettings.MusicVolume, value => SoundSettings.MusicVolume = value, () => SoundSettings.MusicMuted, value => SoundSettings.MusicMuted = value);
-    private static readonly Levels EffectsLevels = new Levels(() => SoundSettings.SfxVolume, value => SoundSettings.SfxVolume = value, () => SoundSettings.SfxMuted, value => SoundSettings.SfxMuted = value);
+    private static readonly Levels MusicLevels = new Levels(() => SoundSettings.MusicVolume, value => SoundSettings.MusicVolume = value, () => SoundSettings.MusicMuted, value => SoundSettings.MusicMuted = value, SoundSettings.DefaultMusicVolume);
+    private static readonly Levels EffectsLevels = new Levels(() => SoundSettings.SfxVolume, value => SoundSettings.SfxVolume = value, () => SoundSettings.SfxMuted, value => SoundSettings.SfxMuted = value, SoundSettings.DefaultSfxVolume);
 
     private readonly RectTransform _root;
     private readonly Text _title;
@@ -91,8 +91,8 @@ internal sealed class SoundPanel
         _root.SetAsLastSibling();
         _root.gameObject.SetActive(true);
         _overall.SetValueWithoutNotify(SoundSettings.OverallVolume);
-        _music.Paint();
-        _effects.Paint();
+        _music.Open();
+        _effects.Open();
     }
 
     private void RequestSample() => SampleRequested?.Invoke();
@@ -116,10 +116,7 @@ internal sealed class SoundPanel
     {
         var slider = Ui.Slider(name, face);
         Ui.Band(slider.Slider.GetComponent<RectTransform>(), 0.60f, 0.95f, top, RowUnits);
-        if (sample != null)
-        {
-            slider.Slider.gameObject.AddComponent<ReleaseRelay>().Released += sample;
-        }
+        slider.Slider.gameObject.AddComponent<PressRelay>().Released += sample;
 
         return slider;
     }
@@ -139,12 +136,13 @@ internal sealed class SoundPanel
     // How to read and set one channel's saved volume and mute.
     private readonly struct Levels
     {
-        public Levels(Func<float> volume, Action<float> setVolume, Func<bool> muted, Action<bool> setMuted)
+        public Levels(Func<float> volume, Action<float> setVolume, Func<bool> muted, Action<bool> setMuted, float defaultVolume)
         {
             Volume = volume;
             SetVolume = setVolume;
             Muted = muted;
             SetMuted = setMuted;
+            DefaultVolume = defaultVolume;
         }
 
         public Func<float> Volume { get; }
@@ -154,10 +152,12 @@ internal sealed class SoundPanel
         public Func<bool> Muted { get; }
 
         public Action<bool> SetMuted { get; }
+
+        public float DefaultVolume { get; }
     }
 
     // One channel's controls and rules: the filled segment is its state, a tap on the other segment changes it, and moving the volume of a channel
-    // that is off turns it on. An off channel's bar is gray, though it keeps its level.
+    // that is off turns it on. An off channel's bar is gray, though it keeps its level. A volume of zero is off, and turning on never leaves it silent.
     private sealed class Channel
     {
         private readonly Button _on;
@@ -166,6 +166,7 @@ internal sealed class SoundPanel
         private readonly Image _fill;
         private readonly Levels _levels;
         private readonly Action _sample;
+        private float _lastAudible;
 
         public Channel(Button on, Button off, Slider slider, Image fill, Levels levels, Action sample)
         {
@@ -178,22 +179,39 @@ internal sealed class SoundPanel
             on.onClick.AddListener(() => Choose(false));
             off.onClick.AddListener(() => Choose(true));
             slider.onValueChanged.AddListener(Move);
+            slider.GetComponent<PressRelay>().Pressed += RememberLevel;
         }
 
-        public void Paint()
+        // The panel opens on this channel: what it is set to is a level On can come back to.
+        public void Open()
         {
-            var muted = _levels.Muted();
-            _slider.SetValueWithoutNotify(_levels.Volume());
-            Ui.PaintChoice(_on, !muted);
-            Ui.PaintChoice(_off, muted);
-            _fill.color = muted ? SplatPalette.Gray : SplatPalette.Ink;
+            RememberLevel();
+            Paint();
         }
+
+        private void Paint()
+        {
+            var off = IsOff;
+            _slider.SetValueWithoutNotify(_levels.Volume());
+            Ui.PaintChoice(_on, !off);
+            Ui.PaintChoice(_off, off);
+            _fill.color = off ? SplatPalette.Gray : SplatPalette.Ink;
+        }
+
+        private bool IsSilent => _levels.Volume() <= 0f;
+
+        private bool IsOff => _levels.Muted() || IsSilent;
 
         private void Choose(bool mute)
         {
-            if (_levels.Muted() == mute)
+            if (IsOff == mute)
             {
                 return;
+            }
+
+            if (!mute && IsSilent)
+            {
+                _levels.SetVolume(_lastAudible > 0f ? _lastAudible : _levels.DefaultVolume);
             }
 
             _levels.SetMuted(mute);
@@ -201,12 +219,21 @@ internal sealed class SoundPanel
             _sample?.Invoke();
         }
 
+        private void RememberLevel()
+        {
+            if (!IsSilent)
+            {
+                _lastAudible = _levels.Volume();
+            }
+        }
+
         private void Move(float value)
         {
             _levels.SetVolume(value);
-            if (_levels.Muted())
+            var mute = value <= 0f;
+            if (_levels.Muted() != mute)
             {
-                _levels.SetMuted(false);
+                _levels.SetMuted(mute);
                 Paint();
             }
         }
