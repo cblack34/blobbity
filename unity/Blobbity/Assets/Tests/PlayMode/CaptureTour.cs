@@ -442,9 +442,37 @@ public class CaptureTour : TableSessionFixture
     [UnityTest] public IEnumerator TutorialWon()
     {
         yield return Frame(true);
+        PlayTutorialUntil(TutorialStep.Won);
+        Shoot("tutorial-won");
+    }
+
+    [UnityTest] public IEnumerator TutorialBounce()
+    {
+        yield return Frame(true);
+        PlayTutorialUntil(TutorialStep.Bounce);
+        Shoot("tutorial-bounce");
+    }
+
+    [UnityTest] public IEnumerator TutorialRotate()
+    {
+        yield return Frame(true);
+        PlayTutorialUntil(TutorialStep.Rotate);
+        Shoot("tutorial-rotate");
+    }
+
+    [UnityTest] public IEnumerator TutorialStack()
+    {
+        yield return Frame(true);
+        PlayTutorialUntil(TutorialStep.Stack);
+        Shoot("tutorial-stack");
+    }
+
+    // Plays each taught move, the rotate turned once, until the lesson reaches step.
+    private void PlayTutorialUntil(TutorialStep step)
+    {
         _table.BeginTutorial();
         _table.ConfirmIncomingSeat();
-        while (_table.Snapshot.Status.Kind != TableStatusKind.Won)
+        while (Tutorial.StepOf(_table.Snapshot) != step)
         {
             var taught = Tutorial.Narrow(_table.Snapshot);
             if (taught.LegalPlacements.Count == 1)
@@ -457,32 +485,6 @@ public class CaptureTour : TableSessionFixture
             var at = target.Targets[0];
             _table.Submit(target.Power.Equals(OrdinaryCatalog.Rotate) ? new UseRotate(at.TileX, at.TileY, 1) : new UseBounce(at.TileX, at.TileY));
         }
-
-        Shoot("tutorial-won");
-    }
-
-    [UnityTest] public IEnumerator TutorialRotate()
-    {
-        yield return Frame(true);
-        _table.BeginTutorial();
-        _table.ConfirmIncomingSeat();
-        var first = Tutorial.Narrow(_table.Snapshot).LegalPlacements[0];
-        _table.Place(first.TileX, first.TileY);
-        Shoot("tutorial-rotate");
-    }
-
-    [UnityTest] public IEnumerator TutorialStack()
-    {
-        yield return Frame(true);
-        _table.BeginTutorial();
-        _table.ConfirmIncomingSeat();
-        var first = Tutorial.Narrow(_table.Snapshot).LegalPlacements[0];
-        _table.Place(first.TileX, first.TileY);
-        var target = Tutorial.Narrow(_table.Snapshot).LegalTargets.SelectMany(t => t.Targets).Single();
-        _table.Submit(new UseRotate(target.TileX, target.TileY, 1));
-        var second = Tutorial.Narrow(_table.Snapshot).LegalPlacements[0];
-        _table.Place(second.TileX, second.TileY);
-        Shoot("tutorial-stack");
     }
 
     [UnityTest] public IEnumerator RulesFirstPage()

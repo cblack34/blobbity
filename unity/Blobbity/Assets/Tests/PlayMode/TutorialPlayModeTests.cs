@@ -11,7 +11,7 @@ using UnityEngine.UI;
 public class TutorialPlayModeTests : TableSessionFixture
 {
     [Test]
-    public void LearnToPlay_TeachesPlaceRotateStackBounceAndClaim_OfferingOnlyTheTaughtMove()
+    public void LearnToPlay_TeachesPlace_ThenWinsABlobbityWithRotateStackAndBounce_OfferingOnlyTheTaughtMove()
     {
         var table = NewTable();
         LiveButton("LearnToPlay").onClick.Invoke();
@@ -21,13 +21,15 @@ public class TutorialPlayModeTests : TableSessionFixture
 
         PlaceTaught(table, "tutorial.place", PlacementKind.Beside);
         UsePowerTaught(table, "tutorial.rotate", OrdinaryCatalog.Rotate, (x, y) => new UseRotate(x, y, 1));
+        AssertClaims(table, Tutorial.RedL);
         PlaceTaught(table, "tutorial.rotate.place", PlacementKind.Beside);
+        AssertClaims(table, Tutorial.RedL);
         PlaceTaught(table, "tutorial.stack", PlacementKind.OnTop);
+        AssertClaims(table, Tutorial.RedL, Tutorial.PurpleL);
         UsePowerTaught(table, "tutorial.bounce", OrdinaryCatalog.Bounce, (x, y) => new UseBounce(x, y));
+        AssertClaims(table, Tutorial.RedL, Tutorial.PurpleL);
         PlaceTaught(table, "tutorial.bounce.place", PlacementKind.Beside);
-        Assert.That(table.Snapshot.View.Claims.All(claims => claims.Blobbities.Count == 0), Is.True, "nothing claims before the last tile");
-        Assert.That(table.Snapshot.View.PendingMatchTile.Id.Value, Is.EqualTo(Tutorial.ClaimTile));
-        PlaceTaught(table, "tutorial.claim", PlacementKind.Beside);
+        AssertClaims(table, Tutorial.RedL, Tutorial.PurpleL, Tutorial.RedRow);
 
         Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
         Assert.That(table.Snapshot.Status.Seat.Value.Value, Is.EqualTo("1"), "you win the tutorial");
@@ -97,6 +99,14 @@ public class TutorialPlayModeTests : TableSessionFixture
         var target = Tutorial.Narrow(table.Snapshot).LegalTargets.Single(t => t.Power.Equals(power)).Targets.Single();
         table.Submit(action(target.TileX, target.TileY));
         Assert.That(table.Snapshot.LegalTargets.Where(t => t.Power.Equals(power)).SelectMany(t => t.Targets), Is.Empty, hint + ": the power is used");
+    }
+
+    // Your claims so far, in order; the computer never claims.
+    private static void AssertClaims(TableSession table, params string[] ids)
+    {
+        var claims = table.Snapshot.View.Claims;
+        Assert.That(claims[0].Blobbities.Select(card => card.Id.Value), Is.EqualTo(ids));
+        Assert.That(claims[1].Blobbities, Is.Empty, "the computer never claims");
     }
 
     private static void AssertLessonRing(Button tile, string hint)

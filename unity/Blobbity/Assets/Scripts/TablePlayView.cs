@@ -218,7 +218,6 @@ internal sealed class TablePlayView
         TutorialStep.Stack => "tutorial.stack",
         TutorialStep.Bounce => "tutorial.bounce",
         TutorialStep.PlaceAfterBounce => "tutorial.bounce.place",
-        TutorialStep.Claim => "tutorial.claim",
         TutorialStep.Won => "tutorial.won",
         _ => throw new ArgumentOutOfRangeException(nameof(step), step, "Unknown tutorial step."),
     };

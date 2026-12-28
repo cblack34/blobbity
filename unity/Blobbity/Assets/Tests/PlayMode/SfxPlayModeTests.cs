@@ -297,7 +297,7 @@ public class SfxPlayModeTests : TableSessionFixture
         var rotate = Tutorial.Narrow(table.Snapshot).LegalTargets.Single(power => power.Power.Equals(OrdinaryCatalog.Rotate)).Targets.Single();
         table.Submit(new UseRotate(rotate.TileX, rotate.TileY, 1));
         SkipTheWholeRecap();
-        Assert.That(_played, Is.EqualTo(new[] { "rotate-power" }));
+        Assert.That(_played, Is.EqualTo(new[] { "rotate-power", "claim" }), "the rotate, then the blobbity it wins");
     }
 
     [Test]

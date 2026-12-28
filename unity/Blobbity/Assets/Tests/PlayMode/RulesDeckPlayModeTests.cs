@@ -86,7 +86,7 @@ public class RulesDeckPlayModeTests : TableSessionFixture
         LiveButton("LearnToPlay").onClick.Invoke();
         table.ConfirmIncomingSeat();
         LiveButton("RulesHelp").onClick.Invoke();
-        Assert.That(FindText("RulesBody").text, Does.Contain(Lang.Count("rules.win", 1)), "the lesson is won with one claim");
+        Assert.That(FindText("RulesBody").text, Does.Contain(Lang.Count("rules.win", 3)), "the lesson is won with three claims");
     }
 
     private static void SwipeBy(Swipe swipe, float shareOfWidth)
