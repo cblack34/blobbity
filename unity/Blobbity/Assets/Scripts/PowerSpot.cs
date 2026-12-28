@@ -4,7 +4,7 @@ namespace Blobbity.Player
 using Blobbity.Rules;
 using UnityEngine;
 
-// Where a power's badge sits on screen, as the world corners of its rect, taken when the splash is queued so it holds no UI object.
+// Where a power's cell on the drawn tile, or its slot on the power bar, sits on screen, as the world corners of its rect, taken when the splash is queued so it holds no UI object.
 internal readonly struct PowerSpot
 {
     public PowerSpot(SymbolId power, Vector3 min, Vector3 max)

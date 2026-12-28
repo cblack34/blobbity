@@ -22,10 +22,11 @@ internal sealed class RecapPlayer
     private float _elapsedSeconds;
     private bool _itemFailed;
 
-    public RecapPlayer(RecapStage stage)
+    // barSpotOf says where a power's slot on the power bar is, for its splash to land on.
+    public RecapPlayer(RecapStage stage, Func<SymbolId, PowerSpot> barSpotOf)
     {
         _stage = stage;
-        BeginSplash = new SplashAnimation(stage).Begin;
+        BeginSplash = new SplashAnimation(stage, barSpotOf).Begin;
         Begin = new RecapAnimations(stage).Begin;
         stage.Skipped += Skip;
     }
@@ -44,6 +45,9 @@ internal sealed class RecapPlayer
 
     // Raised with the power of each splash as it starts.
     public event Action<SymbolId> SplashStarted;
+
+    // Raised with the power of each splash as it ends, finished or skipped, and even when it failed to draw: it has landed on the power bar, which must always be released.
+    public event Action<SymbolId> SplashLanded;
 
     // Tests set this so a recap is over the moment it starts and nothing is drawn, as if every item had been skipped before it was seen.
     // Finished then fires inside the render that carried the recap, so the acknowledge re-renders from within it.
@@ -91,7 +95,7 @@ internal sealed class RecapPlayer
             return;
         }
 
-        Start(new Reel(spots.Count, index => BeginSplash(spots[index]), index => SplashAnimation.Caption(spots[index].Power), () => SplashesFinished?.Invoke(), index => { if (!_itemFailed) { SplashStarted?.Invoke(spots[index].Power); } }));
+        Start(new Reel(spots.Count, index => BeginSplash(spots[index]), index => SplashAnimation.Caption(spots[index].Power), () => SplashesFinished?.Invoke(), index => { if (!_itemFailed) { SplashStarted?.Invoke(spots[index].Power); } }, index => SplashLanded?.Invoke(spots[index].Power)));
     }
 
     public void Tick(float unscaledSeconds)
@@ -121,6 +125,7 @@ internal sealed class RecapPlayer
 
         Draw(1f);
         _stage.Clear();
+        _reel.Ended?.Invoke(Index);
         if (Index + 1 < _reel.Count)
         {
             StartItem(Index + 1);
@@ -198,13 +203,14 @@ internal sealed class RecapPlayer
     // What is playing: how many items, how each is drawn and captioned, and what happens once the last one ends.
     private sealed class Reel
     {
-        public Reel(int count, Func<int, RecapStep> begin, Func<int, string> caption, Action done, Action<int> started)
+        public Reel(int count, Func<int, RecapStep> begin, Func<int, string> caption, Action done, Action<int> started, Action<int> ended = null)
         {
             Count = count;
             Begin = begin;
             Caption = caption;
             Done = done;
             Started = started;
+            Ended = ended;
         }
 
         public int Count { get; }
@@ -216,6 +222,9 @@ internal sealed class RecapPlayer
         public Action Done { get; }
 
         public Action<int> Started { get; }
+
+        // Null for a reel that has nothing to do when an item ends.
+        public Action<int> Ended { get; }
     }
 }
 }

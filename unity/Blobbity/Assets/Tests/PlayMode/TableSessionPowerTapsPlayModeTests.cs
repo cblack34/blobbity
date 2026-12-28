@@ -199,45 +199,43 @@ public class TableSessionPowerTapsPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void ABadgeOnTheDrawnTileGreysOutAsItsUseIsSpent()
+    public void ThePowerStaysLitWhileAUseIsLeft_AndNoBadgeShowsOnTheDrawnTile()
     {
         var rotate = Cell.Symbol(Rotate);
         var table = BeginHumanTable(SetupFrom(
             BlankTile("start"),
             new Tile(new TileId("double"), rotate, rotate, Cell.Color(OrdinaryCatalog.Red), Cell.Color(OrdinaryCatalog.Red)),
             BlankTile("pad")));
-        Assert.That(PendingBadges(SplatPalette.RotateBadge), Is.EqualTo(2));
-        Assert.That(PendingBadges(SplatPalette.Gray), Is.EqualTo(0));
+        Assert.That(IsLit(Rotate), Is.True);
+        Assert.That(BadgesOffTheBar(), Is.Zero);
 
         LiveButton("Target0_0").onClick.Invoke();
         LiveButton("Turn").onClick.Invoke();
         LiveButton("RotateConfirm").onClick.Invoke();
 
-        Assert.That(PendingBadges(SplatPalette.RotateBadge), Is.EqualTo(1));
-        Assert.That(PendingBadges(SplatPalette.Gray), Is.EqualTo(1), "one use spent, one badge gray");
+        Assert.That(IsLit(Rotate), Is.True, "one use is left");
         Assert.That(LiveButton("Target0_0"), Is.Not.Null, "one use is left");
 
         table.Submit(new UseRotate(0, 0, 1));
 
-        Assert.That(PendingBadges(SplatPalette.RotateBadge), Is.EqualTo(0));
-        Assert.That(PendingBadges(SplatPalette.Gray), Is.EqualTo(2));
+        Assert.That(IsLit(Rotate), Is.False, "no use left");
+        Assert.That(BadgesOffTheBar(), Is.Zero);
         Assert.That(LiveButtons("Target"), Is.Empty, "no use left, nothing to tap");
     }
 
     [Test]
-    public void ABounceWithNoTileLeftToAct_OffersNothingToTap_AndItsSecondBadgeStaysLit()
+    public void ABounceWithNoTileLeftToAct_OffersNothingToTap_AndStaysLit()
     {
         var bounce = Cell.Symbol(OrdinaryCatalog.Bounce);
         var blank = Cell.Symbol(OrdinaryCatalog.Blank);
         BeginHumanTable(SetupWith(new Tile(new TileId("twice"), bounce, bounce, blank, blank)));
-        Assert.That(PendingBadges(SplatPalette.BounceBadge), Is.EqualTo(2));
+        Assert.That(IsLit(OrdinaryCatalog.Bounce), Is.True);
 
         // Bouncing the only tile empties the board; the second bounce then has no tile to act on.
         LiveButton("Target0_0").onClick.Invoke();
         LiveButton("Bounce").onClick.Invoke();
 
-        Assert.That(PendingBadges(SplatPalette.Gray), Is.EqualTo(1));
-        Assert.That(PendingBadges(SplatPalette.BounceBadge), Is.EqualTo(1), "a use is still left, though nothing can take it");
+        Assert.That(IsLit(OrdinaryCatalog.Bounce), Is.True, "a use is still left, though nothing can take it");
         Assert.That(LiveButtons("Target"), Is.Empty);
         Assert.That(FindText("Status").text, Is.EqualTo("Place your tile."));
     }
@@ -395,9 +393,5 @@ public class TableSessionPowerTapsPlayModeTests : TableSessionFixture
             .ThenBy(cell => Mathf.Round(cell.anchoredPosition.x))
             .Select(cell => ColorUtility.ToHtmlStringRGB(cell.GetComponentsInChildren<Image>(false).First(image => image.name == "Splat").color))
             .ToArray();
-
-    // The badges drawn on the drawn tile in the tray, by face colour.
-    private int PendingBadges(Color face) =>
-        LiveRect("Pending").GetComponentsInChildren<Image>(false).Count(image => image.name == "Face" && image.color == face && image.transform.parent.name == "Rim");
 }
 }

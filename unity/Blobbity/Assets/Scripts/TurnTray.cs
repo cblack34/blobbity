@@ -9,7 +9,7 @@ using Blobbity.Rules;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The bottom of the table: the drawn tile (its power badges grayed as their uses are spent), Spin above the power bar, and the seat's secret blobbities, with the hand-off cover over the blobbities.
+// The bottom of the table: the drawn tile, Spin above the power bar, and the seat's secret blobbities, with the hand-off cover over the blobbities.
 // When the game is over it shows the winner instead.
 internal sealed class TurnTray
 {
@@ -95,8 +95,8 @@ internal sealed class TurnTray
 
     public event Action NewSetupRequested;
 
-    // heading names the winner when the game is over.
-    public void Paint(TableSnapshot snapshot, string heading)
+    // heading names the winner when the game is over. inFlight holds the powers whose splash has not yet landed on the power bar.
+    public void Paint(TableSnapshot snapshot, string heading, IReadOnlyCollection<SymbolId> inFlight)
     {
         // The result waits for the recap that led to it.
         var ended = snapshot.Status.Kind is TableStatusKind.Won or TableStatusKind.Ended && snapshot.Recap.Count == 0;
@@ -109,7 +109,7 @@ internal sealed class TurnTray
         }
 
         PaintPending(snapshot);
-        _powers.Paint(snapshot.View);
+        _powers.Paint(snapshot.View, inFlight);
         PaintSpin(snapshot);
         PaintSecrets(snapshot);
         var covered = CoverUp(snapshot);
@@ -178,14 +178,16 @@ internal sealed class TurnTray
             return;
         }
 
-        var spent = SpentBadges(snapshot.View, pending);
-        PaintTile(_pending, pending, Vector2.zero, Vector2.one, snapshot.QuarterTurns, (x, y) => spent.Contains((x, y)));
+        PaintTile(_pending, pending, Vector2.zero, Vector2.one, snapshot.QuarterTurns);
     }
+
+    // Repaints only the power bar, as a splash lands on it.
+    public void PaintPowers(SeatView view, IReadOnlyCollection<SymbolId> inFlight) => _powers.Paint(view, inFlight);
 
     // Where the power's slot sits in the power bar, for a splash to fly to.
     public PowerSpot PowerBarSpot(SymbolId power) => _powers.SpotOf(power);
 
-    // Where each kind of power on the drawn tile has its badge, one per kind, in cell order.
+    // Where each kind of power on the drawn tile has its cell, one per kind, in cell order: where its splash pops up.
     public IReadOnlyList<PowerSpot> PowerSpots(SeatView view)
     {
         var spots = new List<PowerSpot>();
@@ -203,14 +205,13 @@ internal sealed class TurnTray
                     continue;
                 }
 
-                var cell = LiveChild(_pending, TilePainter.CellName(x, y));
-                if (cell != null && LiveChild(cell, CellPainter.BadgeName) is { } badge)
+                if (LiveChild(_pending, TilePainter.CellName(x, y)) is { } cell)
                 {
-                    spots.Add(PowerSpot.Of(power, badge));
+                    spots.Add(PowerSpot.Of(power, cell));
                 }
                 else
                 {
-                    Debug.LogWarning("The drawn tile's " + power.Value + " at cell " + x + "," + y + " has no badge on the tray to splash from.");
+                    Debug.LogWarning("The drawn tile's " + power.Value + " at cell " + x + "," + y + " is not on the tray to splash from.");
                 }
             }
         }
@@ -230,31 +231,6 @@ internal sealed class TurnTray
         }
 
         return null;
-    }
-
-    // The local cells of the drawn tile whose power badge is used up. A power's uses are a count, not tied to a cell,
-    // so as many of its badges as are spent, in cell order, show gray.
-    private static HashSet<(int X, int Y)> SpentBadges(SeatView view, Tile tile)
-    {
-        var spent = new HashSet<(int X, int Y)>();
-        foreach (var charge in view.RemainingUses)
-        {
-            var badges = new List<(int X, int Y)>();
-            for (var y = 0; y < 2; y++)
-            {
-                for (var x = 0; x < 2; x++)
-                {
-                    if (tile.Local(x, y).TryGetSymbol(out var symbol) && symbol.Equals(charge.Power))
-                    {
-                        badges.Add((x, y));
-                    }
-                }
-            }
-
-            spent.UnionWith(badges.Take(Math.Max(0, badges.Count - charge.Remaining)));
-        }
-
-        return spent;
     }
 
     // Each Spin tap turns the drawn tile one more clockwise quarter-turn, then wraps from 3 back to 0.
@@ -303,7 +279,7 @@ internal sealed class TurnTray
         }
     }
 
-    private static void PaintTile(RectTransform parent, Tile tile, Vector2 min, Vector2 max, int quarterTurns, Func<int, int, bool> spentAt)
+    private static void PaintTile(RectTransform parent, Tile tile, Vector2 min, Vector2 max, int quarterTurns)
     {
         var slot = Ui.Rect("Slot", parent);
         Ui.Anchored(slot, min, max, Vector2.zero, Vector2.zero);
@@ -315,7 +291,7 @@ internal sealed class TurnTray
         }
 
         var block = Ui.Centered("Tile", slot, new Vector2(side, side));
-        TilePainter.Paint(block, tile.Id.Value, tile.Local, quarterTurns, spentAt);
+        TilePainter.Paint(block, tile.Id.Value, tile.Local, quarterTurns);
     }
 }
 }

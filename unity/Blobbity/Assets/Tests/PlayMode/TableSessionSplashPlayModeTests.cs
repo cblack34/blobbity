@@ -158,22 +158,23 @@ public class TableSessionSplashPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void ASplashLeftAlone_GrowsOutToTheMiddleSpinningAndEndsBackInItsCell_InAboutASecond()
+    public void ASplashLeftAlone_GrowsOutToTheMiddleSpinning_ThenLandsOnItsSlotOnThePowerBar_InAboutASecond()
     {
         BeginHumanTable(RotateSetup());
         var recap = RecapOf();
+        var screen = LiveRect("RecapScreen");
         var badge = LiveRect("SplashBadge");
         var start = badge.anchoredPosition;
         var startSize = badge.sizeDelta.x;
         Assert.That(startSize, Is.GreaterThan(1f));
-        Assert.That(start, Is.Not.EqualTo(Vector2.zero), "it starts at the cell on the tray, not the middle");
-        var cell = _root.GetComponentsInChildren<RectTransform>(false).First(rect => rect.name == CellPainter.BadgeName && IsUnder(rect, "Pending"));
-        var cellCentre = (Vector2)LiveRect("RecapScreen").InverseTransformPoint(cell.TransformPoint(cell.rect.center));
-        Assert.That(Vector2.Distance(start, cellCentre), Is.LessThan(1f), "exactly on the tray's badge");
+        var cell = _root.GetComponentsInChildren<RectTransform>(false).First(rect => rect.name == TilePainter.CellName(0, 0) && IsUnder(rect, "Pending"));
+        Assert.That(Vector2.Distance(start, OnScreen(screen, cell).Centre), Is.LessThan(1f), "it pops up from the power's cell on the tray");
+        var (slotCentre, slotSize) = OnScreen(screen, (RectTransform)LiveRect(PowerBar.SlotPrefix + "rotate").Find(PowerBar.BadgeName));
 
         recap.Tick(0.25f);
         Assert.That(badge.localScale.x, Is.GreaterThan(1.2f));
         Assert.That(badge.localRotation, Is.Not.EqualTo(Quaternion.identity), "it spins");
+        Assert.That(IsLit(OrdinaryCatalog.Rotate), Is.False, "the slot waits for it");
 
         recap.Tick(0.25f);
         Assert.That(badge.anchoredPosition.magnitude, Is.LessThan(2f), "at the middle of the table");
@@ -181,11 +182,73 @@ public class TableSessionSplashPlayModeTests : TableSessionFixture
 
         recap.Tick(0.49f);
         Assert.That(recap.IsPlaying, Is.True);
-        Assert.That(Vector2.Distance(badge.anchoredPosition, start), Is.LessThan(startSize * 0.1f), "back into its cell");
-        Assert.That(badge.localScale.x, Is.EqualTo(1f).Within(0.05f));
+        Assert.That(Vector2.Distance(badge.anchoredPosition, slotCentre), Is.LessThan(slotSize * 0.1f), "on its slot");
+        Assert.That(badge.sizeDelta.x * badge.localScale.x, Is.EqualTo(slotSize).Within(slotSize * 0.1f), "the slot's size");
+        Assert.That(IsLit(OrdinaryCatalog.Rotate), Is.False, "still on its way");
 
         recap.Tick(0.02f);
         Assert.That(recap.IsPlaying, Is.False);
+        Assert.That(IsLit(OrdinaryCatalog.Rotate), Is.True, "it lit up as it landed");
+        Assert.That(LiveRect("SplashBadge"), Is.Null);
+    }
+
+    [Test]
+    public void AfterTheFlight_NoPowerIconIsLeftOnTheDrawnTile_OrOnATilePlaced()
+    {
+        var table = BeginHumanTable(BounceSetup());
+        Assert.That(RecapOf().IsPlaying, Is.True);
+        Assert.That(BadgesOffTheBar(), Is.Zero, "the tile has none even as the splash pops up");
+
+        RecapOf().Tick(1.1f);
+        Assert.That(RecapOf().IsPlaying, Is.False);
+        Assert.That(IsLit(OrdinaryCatalog.Bounce), Is.True);
+        Assert.That(BadgesOffTheBar(), Is.Zero, "the drawn tile");
+
+        PlaceRightmost(table, true);
+        Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(2));
+        Assert.That(BadgesOffTheBar(), Is.Zero, "the placed tile");
+    }
+
+    [Test]
+    public void ASplashSkippedMidFlight_LightsItsSlotAtOnce_WithNoIconOnTheTile()
+    {
+        BeginHumanTable(RotateSetup());
+        RecapOf().Tick(0.2f);
+        Assert.That(IsLit(OrdinaryCatalog.Rotate), Is.False);
+
+        LiveButton("RecapSkip").onClick.Invoke();
+
+        Assert.That(RecapOf().IsPlaying, Is.False);
+        Assert.That(IsLit(OrdinaryCatalog.Rotate), Is.True);
+        Assert.That(BadgesOffTheBar(), Is.Zero);
+    }
+
+    [Test]
+    public void ASplashThatCannotBeDrawn_StillLightsItsSlot()
+    {
+        var table = NewTable();
+        RecapOf().BeginSplash = _ => throw new InvalidOperationException("cannot draw this");
+        LogAssert.Expect(LogType.Exception, new Regex("cannot draw this"));
+        table.Begin(TableStart.PassAndPlayDraft(), RotateSetup());
+
+        table.ConfirmIncomingSeat();
+        RecapOf().Tick(1f);
+
+        Assert.That(IsLit(OrdinaryCatalog.Rotate), Is.True);
+        Assert.That(BadgesOffTheBar(), Is.Zero);
+    }
+
+    [Test]
+    public void WhenPlayIsInstant_TheSlotIsLitAtOnce_AndTheTileHasNoIcon()
+    {
+        var table = NewTable();
+        RecapOf().PlaysInstantly = true;
+        table.Begin(TableStart.PassAndPlayDraft(), RotateSetup());
+
+        table.ConfirmIncomingSeat();
+
+        Assert.That(IsLit(OrdinaryCatalog.Rotate), Is.True);
+        Assert.That(BadgesOffTheBar(), Is.Zero);
     }
 
     [Test]
@@ -297,6 +360,16 @@ public class TableSessionSplashPlayModeTests : TableSessionFixture
         Assert.That(LiveRect("SplashBadge"), Is.Null);
         table.SetQuarterTurns(1);
         Assert.That(table.Snapshot.QuarterTurns, Is.EqualTo(1));
+    }
+
+    // rect's centre and width in screen's own units.
+    private static (Vector2 Centre, float Size) OnScreen(RectTransform screen, RectTransform rect)
+    {
+        var corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        Vector2 low = screen.InverseTransformPoint(corners[0]);
+        Vector2 high = screen.InverseTransformPoint(corners[2]);
+        return ((low + high) / 2f, high.x - low.x);
     }
 
     private RecapPlayer RecapOf() => _root.GetComponent<TableView>().Recap;

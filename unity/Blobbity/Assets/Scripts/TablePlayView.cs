@@ -50,6 +50,10 @@ internal sealed class TablePlayView
     // is queued, not when it ends, so a cancelled, failed, or instant splash never loops.
     private (SeatId Seat, TileId Tile)? _lastSeen;
 
+    // The powers whose splash is still on its way to the power bar. The bar keeps each dim until its splash lands, so a splash that
+    // never plays (an instant one, or none) leaves the bar lit at once.
+    private readonly HashSet<SymbolId> _inFlight = new();
+
     // The player pressed Place on the previewed spot.
     public event Action<int, int> PlaceRequested;
 
@@ -121,10 +125,16 @@ internal sealed class TablePlayView
         _quitPanel.Quit += () => QuitRequested?.Invoke();
 
         // After the claims panel, so it draws over everything and takes every tap while a recap plays.
-        _recap = new RecapPlayer(new RecapStage(play, board, _board, _seatBar));
+        _recap = new RecapPlayer(new RecapStage(play, board, _board, _seatBar), _tray.PowerBarSpot);
         _recap.Finished += shown => RecapFinished?.Invoke(shown);
         // The heading says what is playing until the recap ends.
         _recap.ItemStarted += caption => _heading.text = caption;
+        // A power's slot lights as its splash lands.
+        _recap.SplashLanded += power =>
+        {
+            _inFlight.Remove(power);
+            _tray.PaintPowers(_snapshot.View, _inFlight);
+        };
         // The heading goes back to the turn once the splashes are over; a recap's end renders instead.
         _recap.SplashesFinished += () =>
         {
@@ -165,13 +175,24 @@ internal sealed class TablePlayView
         }
 
         _lastSeen = drawn;
-        _recap.PlaySplashes(_tray.PowerSpots(snapshot.View));
+        var spots = _tray.PowerSpots(snapshot.View);
+        _recap.PlaySplashes(spots);
+        if (_recap.IsPlaying)
+        {
+            _inFlight.UnionWith(spots.Select(spot => spot.Power));
+            _tray.PaintPowers(snapshot.View, _inFlight);
+        }
+
         PaintStatus();
     }
 
     public void Tick(float unscaledSeconds) => _recap.Tick(unscaledSeconds);
 
-    public void CancelRecap() => _recap.Cancel();
+    public void CancelRecap()
+    {
+        _recap.Cancel();
+        _inFlight.Clear();
+    }
 
     // A new game starts with its board centred and nothing previewed.
     public void NewGame()
@@ -204,7 +225,7 @@ internal sealed class TablePlayView
         _claimsPanel.Hide();
         // A finished game already offers New setup in the tray.
         _menu.gameObject.SetActive(snapshot.Status.Kind is not (TableStatusKind.Won or TableStatusKind.Ended));
-        _tray.Paint(snapshot, heading);
+        _tray.Paint(snapshot, heading, _inFlight);
         PaintBoard();
     }
 
