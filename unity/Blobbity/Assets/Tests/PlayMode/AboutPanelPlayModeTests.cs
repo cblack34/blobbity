@@ -39,6 +39,23 @@ public class AboutPanelPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void TheAboutButton_SitsInsideTheSetupPanel_AboveTheFooterButtons()
+    {
+        NewTable();
+        LiveButton("Seats4").onClick.Invoke();
+        Canvas.ForceUpdateCanvases();
+
+        var panel = new Vector3[4];
+        var about = new Vector3[4];
+        var start = new Vector3[4];
+        LiveRect("Panel").GetWorldCorners(panel);
+        LiveRect("About").GetWorldCorners(about);
+        LiveRect("Start").GetWorldCorners(start);
+        Assert.That(about[0].y, Is.GreaterThan(start[1].y), "About is above the footer buttons, so it cannot cover Sound");
+        Assert.That(about[1].y, Is.LessThanOrEqualTo(panel[1].y), "About is inside the setup panel");
+    }
+
+    [Test]
     public void ATapOnTheDim_ClosesThePanel()
     {
         NewTable();

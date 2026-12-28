@@ -286,7 +286,7 @@ A friendly voice says a power's name as its splash pops up, so children who cann
 
 ### About
 
-- A plain paper **About** button sits at the bottom of the setup screen, outside the panel, 120 units tall. It opens a panel over a dimmed screen: the app name and version (`Application.version`), who made the game, the music (MozartAI) and sound effects (ElevenLabs), and the Baloo 2 font notice (SIL Open Font License 1.1; the full text ships in `Resources/Fonts/OFL.txt`). Close, a tap on the dim, or Escape closes it.
+- A plain paper **About** button sits in the top-right corner of the setup panel, beside the wordmark, 120 units tall. It opens a panel over a dimmed screen: the app name and version (`Application.version`), who made the game, the music (MozartAI) and sound effects (ElevenLabs), and the Baloo 2 font notice (SIL Open Font License 1.1; the full text ships in `Resources/Fonts/OFL.txt`). Close, a tap on the dim, or Escape closes it.
 - The privacy policy link and the music licence credit are added when they are settled.
 
 ## Originality
