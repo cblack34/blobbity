@@ -152,10 +152,13 @@ The mascot sheet ([`mascot-sheet.png`](mascot-sheet.png), built by `art/mascot.p
 | Stack badge | Two tiles, one on top of the other | Stack badge | `art/power-stack.svg` |
 | Bounce badge | A tile beside an up arrow | Bounce badge | `art/power-bounce.svg` |
 | Spent badge | Same icon | Gray | — |
+| Power bar slot | The power's badge, lit or dimmed | The power's colour, or Gray at 40% | — |
 | Unknown power | The power's initial | Gray | — |
 | Colour marks | Heart, triangle, square, star, sparkle | See [Game colours](#game-colours) | `art/mark-*.svg` |
 
 Every badge is a disc with an Ink rim. Each power icon shows one action done to small 2 × 2 tiles (white, Ink edge, their four cells marked): the tile the power acts on, plus, for stack, the drawn tile laid on top of it. The icons replaced a curved arrow, a plus and a minus, which looked like the inspiring game's and clashed with the legal spot's "+". A new power's icon follows the same rule: the tiles it acts on, one action, no "+".
+
+The **power bar** is a fixed row of the Rotate, Stack and Bounce badges in the turn tray, under Spin. A power is lit (its own colour, full strength) while the drawn tile gives it and it is unused. Otherwise its badge is Gray and dimmed to 40%. The bar is display only: it takes no taps, and powers are still used from the board.
 
 ## Do and don't
 
