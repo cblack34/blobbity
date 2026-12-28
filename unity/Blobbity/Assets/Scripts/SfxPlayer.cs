@@ -4,23 +4,30 @@ namespace Blobbity.Player
 using System;
 using System.Collections.Generic;
 using Blobbity.App;
+using Blobbity.Rules;
 using UnityEngine;
 
 // Plays a short sound for what the table shows. A recap item sounds as it starts playing, and the acting player's own move is replayed in their
 // recap too, so every move sounds here once and nowhere else. The drawn tile's spin sounds the moment the table takes it, and each power splash
-// sounds as it starts. A sound goes only with something on screen: no reshuffle or menu has one, bar the sample the sound panel plays.
+// sounds as it starts, with a voice saying the power's name: the first time each power shows in a game, every time in the tutorial.
+// A sound goes only with something on screen: no reshuffle or menu has one, bar the sample the sound panel plays.
 [RequireComponent(typeof(TableSession))]
 public sealed class SfxPlayer : MonoBehaviour
 {
     private const string Folder = "Sfx/";
+    private const string VoiceFolder = "Voice/en/";
     private const int Voices = 4;
 
     // Every sound this plays, by file name under Resources/Sfx.
     internal static readonly string[] Names = { "place", "rotate", "stack", "bounce", "rotate-power", "claim", "win", "power-reveal" };
 
+    // The powers that have a voice, by file name under Resources/Voice/en.
+    internal static readonly string[] VoiceNames = { "rotate", "stack", "bounce" };
+
     private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
     private AudioSource[] _voices;
     private int _nextVoice;
+    private readonly HashSet<string> _heard = new HashSet<string>();
     private MusicPlayer _music;
 
     // Raised with the sound's file name each time one sounds.
@@ -71,24 +78,45 @@ public sealed class SfxPlayer : MonoBehaviour
         }
 
         // Loaded up front, so a missing file shows at once and the first play does not stall.
-        foreach (var name in Names)
-        {
-            var clip = Resources.Load<AudioClip>(Folder + name);
-            if (clip == null)
-            {
-                Debug.LogError("Missing sound effect Resources/" + Folder + name + ".ogg.");
-                continue;
-            }
-
-            _clips[name] = clip;
-        }
+        Load(Folder, Names, "");
+        Load(VoiceFolder, VoiceNames, VoiceFolder);
 
         var session = GetComponent<TableSession>();
         session.QuarterTurnsChanged += () => Play("rotate");
         session.RecapItemStarted += (items, index) => Play(NameFor(items, index));
-        session.SplashStarted += _ => Play("power-reveal");
+        session.GameStarted += _ => _heard.Clear();
+        session.SplashStarted += power =>
+        {
+            Play("power-reveal");
+            Say(power, session.IsTeaching);
+        };
         // The sound panel plays a sound as the sound-effect level is set, so the player hears it.
         session.SoundSampleRequested += () => Play("place");
+    }
+
+    private void Load(string folder, string[] names, string keyPrefix)
+    {
+        foreach (var name in names)
+        {
+            var clip = Resources.Load<AudioClip>(folder + name);
+            if (clip == null)
+            {
+                Debug.LogError("Missing sound Resources/" + folder + name + ".ogg.");
+                continue;
+            }
+
+            _clips[keyPrefix + name] = clip;
+        }
+    }
+
+    // A power counts as heard only once its name has sounded, so a muted game still hears it when the sound comes back.
+    private void Say(SymbolId power, bool teaching)
+    {
+        var name = VoiceFolder + power.Value;
+        if ((teaching || !_heard.Contains(name)) && Play(name))
+        {
+            _heard.Add(name);
+        }
     }
 
     // A change to the sound-effect volume or mute reaches sounds already playing, such as the three-second win.
@@ -104,12 +132,12 @@ public sealed class SfxPlayer : MonoBehaviour
         }
     }
 
-    internal void Play(string name)
+    internal bool Play(string name)
     {
         var level = SoundSettings.SfxLevel;
-        if (name == null || level <= 0f || !_clips.TryGetValue(name, out var clip))
+        if (name == null || level <= 0f || AudioListener.volume <= 0f || !_clips.TryGetValue(name, out var clip))
         {
-            return;
+            return false;
         }
 
         var voice = FreeVoice();
@@ -128,6 +156,7 @@ public sealed class SfxPlayer : MonoBehaviour
         }
 
         Played?.Invoke(name);
+        return true;
     }
 
     // A source that is not sounding, so an effect still playing is never cut off; only when all are busy does the oldest give way.
