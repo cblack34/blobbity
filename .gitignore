@@ -735,3 +735,7 @@ google-services.json
 /packages/**/*.pdb
 /packages/**/*.dll.meta
 /packages/**/*.pdb.meta
+
+# Unity writes this scene while PlayMode tests run
+unity/Blobbity/Assets/InitTestScene*.unity
+unity/Blobbity/Assets/InitTestScene*.unity.meta
