@@ -60,7 +60,7 @@ internal sealed class TableSetupView
         title.preserveAspect = true;
         Ui.Band(title.rectTransform, 0.05f, 0.95f, top, TitleUnits);
         var about = Ui.Button("About", face, Lang.Get("setup.about"), SplatPalette.Paper);
-        Ui.Band(about.GetComponent<RectTransform>(), 0.77f, 0.95f, top, AboutButtonUnits);
+        Ui.Band(about.GetComponent<RectTransform>(), 0.80f, 0.95f, top, AboutButtonUnits);
         about.onClick.AddListener(() => AboutRequested?.Invoke());
         top += TitleUnits + SectionGapUnits;
         PaintSeatCount(face, top);

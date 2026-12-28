@@ -56,6 +56,24 @@ public class AboutPanelPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void TheAboutButton_LeavesHalfTheWordmarkHeightClearBesideIt()
+    {
+        NewTable();
+        Canvas.ForceUpdateCanvases();
+
+        var title = new Vector3[4];
+        var about = new Vector3[4];
+        LiveRect("Title").GetWorldCorners(title);
+        LiveRect("About").GetWorldCorners(about);
+        var height = title[1].y - title[0].y;
+        var sprite = LiveRect("Title").GetComponent<Image>().sprite;
+        var drawnWidth = Mathf.Min(title[2].x - title[0].x, height * sprite.rect.width / sprite.rect.height);
+        var wordmarkRight = ((title[0].x + title[2].x) / 2f) + (drawnWidth / 2f);
+        Assert.That(about[0].x - wordmarkRight, Is.GreaterThanOrEqualTo(height / 2f), "the brand guide asks for half the wordmark's height clear on every side");
+        Assert.That(LiveRect("About").rect.width, Is.GreaterThanOrEqualTo(120f));
+    }
+
+    [Test]
     public void ATapOnTheDim_ClosesThePanel()
     {
         NewTable();
