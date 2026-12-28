@@ -105,9 +105,20 @@ public sealed class GreedyAiPlayer : IPlayer
     {
         Place? best = null;
         var bestValue = int.MinValue;
+        UnresolvedRulingException? ruling = null;
         foreach (var place in placements)
         {
-            var preview = _preview(place);
+            ActionPreview preview;
+            try
+            {
+                preview = _preview(place);
+            }
+            catch (UnresolvedRulingException ex)
+            {
+                ruling ??= ex;
+                continue;
+            }
+
             if (!preview.IsAccepted)
             {
                 continue;
@@ -119,6 +130,11 @@ public sealed class GreedyAiPlayer : IPlayer
                 best = place;
                 bestValue = value;
             }
+        }
+
+        if (best is null && ruling is not null)
+        {
+            throw ruling;
         }
 
         return (best, bestValue);
@@ -175,6 +191,7 @@ public sealed class GreedyAiPlayer : IPlayer
     {
         var claims = 0;
         var progress = 0;
+        var completed = new HashSet<(BlobbityPattern, ColorId)>();
         foreach (var blobbity in blobbities)
         {
             var best = 0;
@@ -189,9 +206,10 @@ public sealed class GreedyAiPlayer : IPlayer
                 }
             }
 
+            // Two identical cards on the same cells claim once, so a repeated card adds no second predicted claim.
             if (best == 4)
             {
-                claims++;
+                claims += completed.Add((blobbity.Pattern, blobbity.Color)) ? 1 : 0;
             }
             else
             {
