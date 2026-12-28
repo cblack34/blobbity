@@ -88,7 +88,12 @@ public sealed class GreedyAiPlayer : IPlayer
             for (var quarterTurns = 1; quarterTurns < 4; quarterTurns++)
             {
                 var rotate = new UseRotate(target.TileX, target.TileY, quarterTurns);
-                ConsiderPower(rotate, Rotated(board, target, quarterTurns), placements, target, tile, own, ref chosen, ref bestValue);
+                var value = PowerValue(rotate, Rotated(board, target, quarterTurns), placements, target, tile, own);
+                if (value > bestValue)
+                {
+                    chosen = rotate;
+                    bestValue = value;
+                }
             }
         }
 
@@ -101,7 +106,13 @@ public sealed class GreedyAiPlayer : IPlayer
                 candidates.Add(new Place(target.TileX, target.TileY, quarterTurns));
             }
 
-            ConsiderPower(new UseBounce(target.TileX, target.TileY), Bounced(board, target), candidates, target, tile, own, ref chosen, ref bestValue);
+            var bounce = new UseBounce(target.TileX, target.TileY);
+            var value = PowerValue(bounce, Bounced(board, target), candidates, target, tile, own);
+            if (value > bestValue)
+            {
+                chosen = bounce;
+                bestValue = value;
+            }
         }
 
         return chosen;
@@ -109,15 +120,13 @@ public sealed class GreedyAiPlayer : IPlayer
 
     // The engine says whether the use is accepted and what it claims; the placement after it can only be judged on
     // this board, because a preview cannot chain. The next call asks the engine again once the use is applied.
-    private void ConsiderPower(
+    private int PowerValue(
         GameAction use,
         Dictionary<(int X, int Y), Cell> after,
         List<Place> candidates,
         BoardPosition target,
         Tile tile,
-        IReadOnlyList<BlobbityCard> own,
-        ref GameAction chosen,
-        ref int bestValue)
+        IReadOnlyList<BlobbityCard> own)
     {
         ActionPreview preview;
         try
@@ -126,12 +135,12 @@ public sealed class GreedyAiPlayer : IPlayer
         }
         catch (UnresolvedRulingException)
         {
-            return;
+            return int.MinValue;
         }
 
         if (!preview.IsAccepted)
         {
-            return;
+            return int.MinValue;
         }
 
         var remaining = own.Where(blobbity => !preview.ClaimedBlobbityIds.Contains(blobbity.Id)).ToArray();
@@ -147,12 +156,7 @@ public sealed class GreedyAiPlayer : IPlayer
             bestFollowUp = Math.Max(bestFollowUp, (ClaimValue * claims) + progress);
         }
 
-        var value = (ClaimValue * OwnClaims(preview, own)) + bestFollowUp;
-        if (value > bestValue)
-        {
-            chosen = use;
-            bestValue = value;
-        }
+        return (ClaimValue * OwnClaims(preview, own)) + bestFollowUp;
     }
 
     // Per blobbity, the best window through a written cell that no other colour blocks: a full one counts as a claim,
