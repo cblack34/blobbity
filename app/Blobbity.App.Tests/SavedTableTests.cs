@@ -103,6 +103,17 @@ public class SavedTableTests
     }
 
     [Test]
+    public void ASaveMissingItsLastConfirm_ReadsAsNothing()
+    {
+        var table = new Table(new LocalSession(), new TableStart(2, new[] { false, false }, 0, true), 5);
+        table.Start();
+        table.Confirm();
+        var saved = SavedTable.Write(table)!;
+
+        Assert.That(SavedTable.Read(saved.Replace("\nC\n", "\n")), Is.Null);
+    }
+
+    [Test]
     public void ASaveWhoseDeckChanged_ReadsAsNothing()
     {
         var table = new Table(new LocalSession(), new TableStart(2, new[] { false, false }, 0, true), 5);

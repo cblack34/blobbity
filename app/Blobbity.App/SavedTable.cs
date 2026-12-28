@@ -190,12 +190,14 @@ public static class SavedTable
         };
     }
 
-    // What a replay has to land on: whose turn it is, that seat's hand, the drawn tile, every claim, and every cell on the board.
+    // What a replay has to land on: whose turn it is and at which step, the spin, the recap still to see, the powers left, that seat's hand, the drawn tile, every claim, and every cell on the board.
     // A deck changed by an update deals or draws differently, so it misses.
     private static string Fingerprint(Table table)
     {
-        var view = table.Snapshot.View;
+        var snapshot = table.Snapshot;
+        var view = snapshot.View;
         var text = new StringBuilder(view.CurrentSeat.Value);
+        text.Append(' ').Append(Join(snapshot.Status.Kind.ToString(), snapshot.QuarterTurns, snapshot.Recap.Count, string.Join("/", view.RemainingUses.Select(use => use.Power.Value + ":" + Number(use.Remaining)))));
         if (view.PendingMatchTile is { } drawn)
         {
             text.Append(' ').Append(drawn.Id.Value).Append('=').Append(string.Join("/", drawn.Local(0, 0), drawn.Local(1, 0), drawn.Local(0, 1), drawn.Local(1, 1)));
