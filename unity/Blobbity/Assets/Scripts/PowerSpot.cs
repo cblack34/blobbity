@@ -14,6 +14,14 @@ internal readonly struct PowerSpot
         Max = max;
     }
 
+    public static PowerSpot Of(SymbolId power, RectTransform rect)
+    {
+        Canvas.ForceUpdateCanvases();
+        var corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        return new PowerSpot(power, corners[0], corners[2]);
+    }
+
     public SymbolId Power { get; }
 
     public Vector3 Min { get; }

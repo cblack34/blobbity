@@ -171,7 +171,7 @@ public class TableSessionPowerBarPlayModeTests : TableSessionFixture
             var inside = Local(turn, turn);
             foreach (var power in Powers)
             {
-                var badge = Local(turn, LiveRect(PowerBar.SlotPrefix + power.Value).Find("PowerBadge"));
+                var badge = Local(turn, LiveRect(PowerBar.SlotPrefix + power.Value).Find(PowerBar.BadgeName));
                 Assert.That(badge.width, Is.GreaterThanOrEqualTo(60f), power.Value + " stays legible");
                 Assert.That(Mathf.Abs(badge.width - badge.height), Is.LessThan(1f), power.Value + " is round");
                 Assert.That(badge.xMin >= inside.xMin && badge.xMax <= inside.xMax && badge.yMin >= inside.yMin && badge.yMax <= inside.yMax, power.Value + " is inside the tray");

@@ -35,6 +35,7 @@ internal sealed class TurnTray
     private const float MiddleMinX = 0.375f;
     private const float MiddleMaxX = 0.60f;
     private const float PowerBarTop = 0.22f;
+    private const float SpinGap = 0.02f;
 
     private const float SecretsMinX = 0.615f;
     private const float SecretsMaxX = 0.97f;
@@ -66,7 +67,7 @@ internal sealed class TurnTray
         _turn = Ui.Rect("Turn", tray.transform);
         Ui.Stretch(_turn);
         _pending = Area("Pending", _turn, 0.03f, ContentBottom, PendingMaxX, ContentTop);
-        _spin = Area("Spin", _turn, MiddleMinX, PowerBarTop + 0.02f, MiddleMaxX, ContentTop);
+        _spin = Area("Spin", _turn, MiddleMinX, PowerBarTop + SpinGap, MiddleMaxX, ContentTop);
         _powers = new PowerBar(Area("Powers", _turn, MiddleMinX, ContentBottom, MiddleMaxX, PowerBarTop));
         _secrets = SecretsArea("Secrets", _turn);
         _winner = Area("Winner", tray.transform, 0.03f, 0.04f, 0.97f, 0.96f);
@@ -193,8 +194,6 @@ internal sealed class TurnTray
             return spots;
         }
 
-        Canvas.ForceUpdateCanvases();
-        var corners = new Vector3[4];
         for (var y = 0; y < 2; y++)
         {
             for (var x = 0; x < 2; x++)
@@ -207,8 +206,7 @@ internal sealed class TurnTray
                 var cell = LiveChild(_pending, TilePainter.CellName(x, y));
                 if (cell != null && LiveChild(cell, CellPainter.BadgeName) is { } badge)
                 {
-                    badge.GetWorldCorners(corners);
-                    spots.Add(new PowerSpot(power, corners[0], corners[2]));
+                    spots.Add(PowerSpot.Of(power, badge));
                 }
                 else
                 {

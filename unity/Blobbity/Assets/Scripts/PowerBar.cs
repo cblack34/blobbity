@@ -13,6 +13,7 @@ using UnityEngine.UI;
 internal sealed class PowerBar
 {
     public const string SlotPrefix = "PowerSlot_";
+    public const string BadgeName = "PowerBadge";
 
     private const float DimmedAlpha = 0.4f;
 
@@ -29,7 +30,7 @@ internal sealed class PowerBar
         {
             var slot = Ui.Rect(SlotPrefix + Powers[i].Value, area);
             Ui.Anchored(slot, new Vector2(i / (float)Powers.Length, 0f), new Vector2((i + 1) / (float)Powers.Length, 1f), Vector2.zero, Vector2.zero);
-            var badge = Ui.Rect("PowerBadge", slot);
+            var badge = Ui.Rect(BadgeName, slot);
             Ui.Anchored(badge, new Vector2(SlotInset, SlotInset), new Vector2(1f - SlotInset, 1f - SlotInset), Vector2.zero, Vector2.zero);
             var fit = badge.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
@@ -54,13 +55,10 @@ internal sealed class PowerBar
     // Where the power's slot sits on screen, as the world corners of its badge, for a splash to land on.
     public PowerSpot SpotOf(SymbolId power)
     {
-        Canvas.ForceUpdateCanvases();
-        var corners = new Vector3[4];
-        _badges[power].GetWorldCorners(corners);
-        return new PowerSpot(power, corners[0], corners[2]);
+        return PowerSpot.Of(power, _badges[power]);
     }
 
-    // The drawn tile shows the power and it is not spent. Stack is no use, so only the tile decides it.
+    // The drawn tile shows the power and it is not spent. RemainingUses has no entry for Stack, so the tile alone decides it.
     private static bool IsLit(SeatView view, SymbolId power)
     {
         if (view.PendingMatchTile is not { } tile || !view.PowersInPlay.Contains(power) || !HasPower(tile, power))
