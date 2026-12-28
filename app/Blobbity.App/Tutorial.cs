@@ -12,29 +12,45 @@ public enum TutorialStep
     Stack,
     Bounce,
     PlaceAfterBounce,
-    Claim,
     Won,
 }
 
-// The guided first game: one human seat first against one AI seat, on a scripted deck, to one claim. It teaches a placement, then rotate,
-// stack and bounce, then the claim, and narrows the render model to the move being taught. The match still accepts or rejects every
-// action as in any game; the lesson only orders the deck and chooses what to offer.
+// The guided first game: one human seat first against one AI seat, on a scripted deck, to three claims. It teaches a placement, then wins
+// one blobbity with each power: a rotate, a stack, and the placement after a bounce. It narrows the render model to the move being taught.
+// The match still accepts or rejects every action as in any game; the lesson only orders the deck and chooses what to offer.
 //
-// The deck cannot let the lesson go wrong whatever the AI does: blue is the only colour before the last tile and no blobbity is blue, so
-// nothing claims early and the AI never claims; the last tile is all red, so it makes the human's red square wherever it lands and however
-// it is turned. Each tile has at most one kind of power, so no open ruling stops play. Tiles alternate human, AI, so the red tile is the
-// human's draw; a bounce sends a tile to the bottom of the deck, past the win, so it changes nothing ahead.
+// The deck holds whatever the lesson leaves open. No tile is green, the AI's colour, so every move of the Normal-level GreedyAiPlayer is
+// worth the same and it keeps the first legal placement, X then Y, unturned: leftward along row 0, and it never claims. The human's other
+// cells are blue or blank. Each power's claim leans on an all-red or all-purple AI tile beside the taught spot and holds however the player
+// turns their tile: the start tile's red column, turned any way, lands on one of the two cells beside the red tile, finishing an L; the
+// stacked tile's one power cell leaves one of its two cells beside the purple tile purple, finishing an L; the bounce tile's leaves one of
+// its rows red, finishing a row. The red row is the replacement the rotate draws, so only the bounce claims it, and the later replacements
+// are green. Each tile has at most one kind of power, so no open ruling stops play; the bounced tile goes under the deck, past the win.
 public static class Tutorial
 {
-    public const string PlaceTile = "learn-place";
-    public const string RotateTile = "learn-rotate";
-    public const string StackTile = "learn-stack";
-    public const string BounceTile = "learn-bounce";
-    public const string ClaimTile = "learn-claim";
+    private const string PlaceTile = "learn-place";
+    private const string RotateTile = "learn-rotate";
+    private const string StackTile = "learn-stack";
+    private const string BounceTile = "learn-bounce";
+
+    // The blobbities the rotate, the stack, and the placement after the bounce claim, in that order.
+    public const string RedL = "learn-red-l";
+    public const string PurpleL = "learn-purple-l";
+    public const string RedRow = "learn-red-row";
 
     private static readonly Cell Blue = Cell.Color(OrdinaryCatalog.Blue);
     private static readonly Cell Red = Cell.Color(OrdinaryCatalog.Red);
+    private static readonly Cell Purple = Cell.Color(OrdinaryCatalog.Purple);
     private static readonly Cell Blank = Cell.Symbol(OrdinaryCatalog.Blank);
+
+    // Each human tile's taught spot, and the board tile its power is taught on.
+    private static readonly Dictionary<string, (BoardPosition Spot, BoardPosition? Target)> Script = new()
+    {
+        [PlaceTile] = (new BoardPosition(1, 0), null),
+        [RotateTile] = (new BoardPosition(0, 1), new BoardPosition(0, 0)),
+        [StackTile] = (new BoardPosition(-1, 0), null),
+        [BounceTile] = (new BoardPosition(-2, 0), new BoardPosition(-2, 0)),
+    };
 
     public static TableStart Start => TableStart.HumanThenAi();
 
@@ -43,29 +59,29 @@ public static class Tutorial
         var seats = Start.SeatsInTurnOrder();
         var tiles = new[]
         {
-            TileOf("learn-start", Blue, Blank, Blank, Blue),
+            TileOf("learn-start", Blue, Red, Blue, Red),
             TileOf(PlaceTile, Blue, Blue, Blank, Blank),
-            TileOf("learn-ai-1", Blank, Blue, Blue, Blank),
+            TileOf("learn-ai-red", Red, Red, Red, Red),
             TileOf(RotateTile, Cell.Symbol(OrdinaryCatalog.Rotate), Blue, Blank, Blank),
-            TileOf("learn-ai-2", Blue, Blank, Blue, Blank),
-            TileOf(StackTile, Cell.Symbol(OrdinaryCatalog.Stack), Blank, Blue, Blank),
-            TileOf("learn-ai-3", Blank, Blue, Blank, Blue),
-            TileOf(BounceTile, Cell.Symbol(OrdinaryCatalog.Bounce), Blank, Blank, Blue),
-            TileOf("learn-ai-4", Blue, Blue, Blank, Blank),
-            TileOf(ClaimTile, Red, Red, Red, Red),
+            TileOf("learn-ai-purple", Purple, Purple, Purple, Purple),
+            TileOf(StackTile, Cell.Symbol(OrdinaryCatalog.Stack), Purple, Purple, Purple),
+            TileOf("learn-ai-red-row", Red, Red, Red, Red),
+            TileOf(BounceTile, Cell.Symbol(OrdinaryCatalog.Bounce), Red, Red, Red),
         };
 
-        // Dealt two each in seat order, the human's first; the fifth is the replacement the claim draws.
+        // Dealt two each in seat order, the human's first; the rest are the replacements the three claims draw, in order.
         var blobbities = new[]
         {
-            Card("learn-you-square", BlobbityPattern.Square, OrdinaryCatalog.Red),
-            Card("learn-you-l", BlobbityPattern.L, OrdinaryCatalog.Purple),
+            Card(RedL, BlobbityPattern.L, OrdinaryCatalog.Red),
+            Card(PurpleL, BlobbityPattern.L, OrdinaryCatalog.Purple),
             Card("learn-ai-row", BlobbityPattern.Row, OrdinaryCatalog.Green),
             Card("learn-ai-l", BlobbityPattern.L, OrdinaryCatalog.Green),
-            Card("learn-spare", BlobbityPattern.Row, OrdinaryCatalog.Purple),
+            Card(RedRow, BlobbityPattern.Row, OrdinaryCatalog.Red),
+            Card("learn-spare-square", BlobbityPattern.Square, OrdinaryCatalog.Green),
+            Card("learn-spare-l", BlobbityPattern.L, OrdinaryCatalog.Green),
         };
 
-        return new GameSetup(seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, 1, blobbities, tiles);
+        return new GameSetup(seats, seats[0], OrdinaryCatalog.Colors, OrdinaryCatalog.NonScoringSymbols, OrdinaryCatalog.Patterns, 3, blobbities, tiles);
     }
 
     // The step the lesson is on, read from the table; null when the lesson has nothing to say, such as a stop, so the GUI shows its own line.
@@ -103,7 +119,7 @@ public static class Tutorial
             snapshot.QuarterTurns, snapshot.Status, snapshot.Notice, snapshot.RecapSeat, snapshot.Recap);
     }
 
-    // Whether action is the taught move. A rotate may turn any number of quarters: nothing on the board can claim before the last tile.
+    // Whether action is the taught move. A rotate may turn any number of quarters: each one claims.
     public static bool Allows(TableSnapshot snapshot, GameAction action)
     {
         var taught = Taught(snapshot);
@@ -134,54 +150,32 @@ public static class Tutorial
             RotateTile => TutorialStep.PlaceAfterRotate,
             StackTile => TutorialStep.Stack,
             BounceTile => TutorialStep.PlaceAfterBounce,
-            ClaimTile => TutorialStep.Claim,
             _ => TutorialStep.Place,
         };
     }
 
-    // An unused power on the drawn tile is taught first, and placing waits for it; the stack tile is placed on top.
+    // An unused power on the drawn tile is taught first, and placing waits for it; then the tile goes on its spot, on top for the stack.
     private static (LegalPlacement? Placement, BoardPosition? Target, SymbolId? Power) Taught(TableSnapshot snapshot)
     {
-        if (!snapshot.CanAct || snapshot.View.PendingMatchTile is not { } tile)
+        if (!snapshot.CanAct || snapshot.View.PendingMatchTile is not { } tile || !Script.TryGetValue(tile.Id.Value, out var step))
         {
             return (null, null, null);
         }
 
-        foreach (var power in new[] { OrdinaryCatalog.Rotate, OrdinaryCatalog.Bounce })
+        foreach (var power in snapshot.LegalTargets)
         {
-            var targets = snapshot.LegalTargets.Where(t => t.Power.Equals(power)).SelectMany(t => t.Targets);
-            if (Nearest(targets, p => (p.TileX, p.TileY)) is { } at)
+            if (step.Target is { } at && power.Targets.Contains(at))
             {
-                return (null, at, power);
+                return (null, at, power.Power);
             }
         }
 
-        var kind = tile.Id.Value == StackTile ? PlacementKind.OnTop : PlacementKind.Beside;
-        return (Nearest(snapshot.LegalPlacements.Where(p => p.Kind == kind), p => (p.TileX, p.TileY)), null, null);
+        var spot = snapshot.LegalPlacements.Where(p => p.TileX == step.Spot.TileX && p.TileY == step.Spot.TileY).Select(p => (LegalPlacement?)p).FirstOrDefault();
+        return (spot, null, null);
     }
 
     private static bool IsTarget((LegalPlacement? Placement, BoardPosition? Target, SymbolId? Power) taught, SymbolId power, int tileX, int tileY) =>
         taught.Target is { } at && power.Equals(taught.Power) && at.TileX == tileX && at.TileY == tileY;
-
-    // The candidate closest to the starting tile, so the board stays compact; the first listed wins a tie.
-    private static T? Nearest<T>(IEnumerable<T> candidates, Func<T, (int X, int Y)> at)
-        where T : struct
-    {
-        T? best = null;
-        var bestDistance = int.MaxValue;
-        foreach (var candidate in candidates)
-        {
-            var (x, y) = at(candidate);
-            var distance = Math.Abs(x) + Math.Abs(y);
-            if (distance < bestDistance)
-            {
-                best = candidate;
-                bestDistance = distance;
-            }
-        }
-
-        return best;
-    }
 
     private static Tile TileOf(string id, Cell x0y0, Cell x1y0, Cell x0y1, Cell x1y1) => new(new TileId(id), x0y0, x1y0, x0y1, x1y1);
 

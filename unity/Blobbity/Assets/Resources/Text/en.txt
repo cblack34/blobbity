@@ -120,13 +120,12 @@ rules.body.6 = Hand the phone to the next seat after your turn. Your blobbities 
 
 setup.learn = Learn to play
 tutorial.confirm = Tap Confirm to see your two secret blobbities: shapes to make on the board.
-tutorial.place = Your goal: make the red square on your card. First, tap the dashed spot, then Place.
-tutorial.rotate = Your tile has Rotate: tap the ringed tile, tap the turning arrow, then Confirm.
-tutorial.rotate.place = Now place your tile: tap the dashed spot, then Place.
-tutorial.stack = Your tile has Stack: tap the ringed tile to go on top, then Place.
-tutorial.bounce = Your tile has Bounce: tap the ringed tile, then Bounce to take it away.
-tutorial.bounce.place = Now place your tile: tap the dashed spot, then Place.
-tutorial.claim = This all-red tile makes your red square. Place it to win!
+tutorial.place = Make the shapes on your cards to claim them: three claims win. First, tap the dashed spot, then Place.
+tutorial.rotate = Your tile has Rotate. Turn the ringed tile so its red joins the red tile and makes your red L: tap it, tap the turning arrow, then Confirm.
+tutorial.rotate.place = The rotate won your red L! Now place your tile: tap the dashed spot, then Place.
+tutorial.stack = Your tile has Stack. Put it on top of the ringed tile so its purple joins the purple tile and makes your purple L: tap it, then Place.
+tutorial.bounce = Your tile has Bounce. The purple tile is in your way: tap the ringed tile, then Bounce to take it away.
+tutorial.bounce.place = Now place your tile in the gap so its red makes four in a row with the red tile, and win: tap the dashed spot, then Place.
 tutorial.won = You've got it! Play again for a real game against the computer, or New setup to choose seats.
 
 setup.about = About
