@@ -68,6 +68,7 @@ public class GameStatsTests
     [TestCase("blobbity-stats 1\n1\n1")]
     [TestCase("blobbity-stats 1\n0\n1\n0")]
     [TestCase("blobbity-stats 1\n2\n1\n2")]
+    [TestCase("blobbity-stats 1\n5\n2147483647\n2147483647")]
     public void AnythingElse_ReadsAsNoGamesPlayed(string? text)
     {
         Assert.That(GameStats.Read(text), Is.EqualTo(GameStats.None));
