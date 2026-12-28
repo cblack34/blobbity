@@ -75,7 +75,12 @@ public class SoundPanelPlayModeTests : TableSessionFixture
 
         Assert.That(ButtonFace("Sound"), Is.EqualTo(SplatPalette.Paper));
         Assert.That(ButtonFace("Start"), Is.EqualTo(SplatPalette.Go));
-        Assert.That(LiveRect("Sound").anchoredPosition.y, Is.LessThan(LiveRect("Rules").anchoredPosition.y), "Sound sits under Rules and Learn to play");
+        var sound = LiveRect("Sound");
+        Assert.That(sound.anchoredPosition.y, Is.EqualTo(LiveRect("Rules").anchoredPosition.y), "Sound shares a row with Rules");
+        Assert.That(sound.anchoredPosition.y, Is.EqualTo(LiveRect("LearnToPlay").anchoredPosition.y), "Sound shares a row with Learn to play");
+        Assert.That(sound.anchorMin.x, Is.GreaterThan(LiveRect("LearnToPlay").anchorMax.x), "Sound sits right of Learn to play");
+        Assert.That(sound.anchoredPosition.y, Is.LessThan(LiveRect("Start").anchoredPosition.y), "the row sits under Start");
+        Assert.That(sound.offsetMax.y - sound.offsetMin.y, Is.GreaterThanOrEqualTo(120f), "tall enough to tap");
     }
 
     [Test]
