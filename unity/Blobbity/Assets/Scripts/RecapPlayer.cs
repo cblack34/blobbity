@@ -4,6 +4,7 @@ namespace Blobbity.Player
 using System;
 using System.Collections.Generic;
 using Blobbity.App;
+using Blobbity.Rules;
 using UnityEngine;
 
 // Plays a snapshot's recap, or the power splashes of a drawn tile, one item at a time on the stage and says when it is done. It does not
@@ -19,6 +20,7 @@ internal sealed class RecapPlayer
     private Reel _reel;
     private RecapStep _step;
     private float _elapsedSeconds;
+    private bool _itemFailed;
 
     public RecapPlayer(RecapStage stage)
     {
@@ -39,6 +41,9 @@ internal sealed class RecapPlayer
 
     // Raised with the recap's items and the index of the one that starts; a splash has no item.
     public event Action<IReadOnlyList<RecapItem>, int> RecapItemStarted;
+
+    // Raised with the power of each splash as it starts.
+    public event Action<SymbolId> SplashStarted;
 
     // Tests set this so a recap is over the moment it starts and nothing is drawn, as if every item had been skipped before it was seen.
     // Finished then fires inside the render that carried the recap, so the acknowledge re-renders from within it.
@@ -86,7 +91,7 @@ internal sealed class RecapPlayer
             return;
         }
 
-        Start(new Reel(spots.Count, index => BeginSplash(spots[index]), index => SplashAnimation.Caption(spots[index].Power), () => SplashesFinished?.Invoke(), _ => { }));
+        Start(new Reel(spots.Count, index => BeginSplash(spots[index]), index => SplashAnimation.Caption(spots[index].Power), () => SplashesFinished?.Invoke(), index => { if (!_itemFailed) { SplashStarted?.Invoke(spots[index].Power); } }));
     }
 
     public void Tick(float unscaledSeconds)
@@ -154,6 +159,7 @@ internal sealed class RecapPlayer
     {
         Index = index;
         _elapsedSeconds = 0f;
+        _itemFailed = false;
         try
         {
             _step = _reel.Begin(index);
@@ -183,6 +189,7 @@ internal sealed class RecapPlayer
     // Whatever the item had drawn is wiped, and it idles out its time.
     private void Failed(Exception exception, float seconds)
     {
+        _itemFailed = true;
         Debug.LogException(exception);
         _stage.Clear();
         _step = RecapStep.Idle(seconds);
