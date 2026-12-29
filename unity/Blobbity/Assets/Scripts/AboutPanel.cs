@@ -1,10 +1,11 @@
 namespace Blobbity.Player
 {
 
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The app's name and version, who made it, and the font licence, over a dimmed screen. Close, a tap on the dim, or Back closes it.
+// The app's name and version, who made it, the font licence and the privacy policy link, over a dimmed screen. Close, a tap on the dim, or Back closes it.
 internal sealed class AboutPanel
 {
     private const float PanelHeightUnits = 1010f;
@@ -16,6 +17,11 @@ internal sealed class AboutPanel
     private const float CreditUnits = 80f;
     private const float LicenceUnits = 200f;
     private const float ButtonUnits = 120f;
+
+    private const string PrivacyUrl = "https://cblack34.github.io/blobbity-site/privacy.html";
+
+    // Replaced in tests, so tapping the link does not open a browser.
+    internal static Action<string> OpenUrl = Application.OpenURL;
 
     private readonly RectTransform _root;
 
@@ -36,14 +42,16 @@ internal sealed class AboutPanel
         top += NameUnits;
         AddText(face, "AboutVersion", Lang.Get("about.version", ("version", Application.version)), 40, FontWeight.SemiBold, top, VersionUnits);
         top += VersionUnits + SectionGapUnits;
-        foreach (var key in new[] { "about.design", "about.music", "about.sounds" })
-        {
-            AddText(face, "AboutCredit", Lang.Get(key), 36, FontWeight.Regular, top, CreditUnits);
-            top += CreditUnits;
-        }
+        AddText(face, "AboutCredit", Lang.Get("about.design"), 36, FontWeight.Regular, top, CreditUnits);
+        top += CreditUnits;
 
         AddText(face, "AboutLicence", Lang.Get("about.fonts"), 36, FontWeight.Regular, top, LicenceUnits);
         top += LicenceUnits + SectionGapUnits;
+
+        var privacy = Ui.Button("AboutPrivacy", face, Lang.Get("about.privacy"), SplatPalette.Paper);
+        Ui.Band(privacy.GetComponent<RectTransform>(), 0.08f, 0.92f, top, ButtonUnits);
+        privacy.onClick.AddListener(() => OpenUrl(PrivacyUrl));
+        top += ButtonUnits + SectionGapUnits;
 
         var close = Ui.Button("AboutClose", face, Lang.Get("about.close"), SplatPalette.Paper);
         Ui.Band(close.GetComponent<RectTransform>(), 0.08f, 0.92f, top, ButtonUnits);

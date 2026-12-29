@@ -293,8 +293,8 @@ A friendly voice says a power's name as its splash pops up, so children who cann
 
 ### About
 
-- A plain paper **About** button sits in the top-right corner of the setup panel, beside the wordmark, 120 units tall. It opens a panel over a dimmed screen: the app name and version (`Application.version`), who made the game, the music (MozartAI) and sound effects (ElevenLabs), and the Baloo 2 font notice (SIL Open Font License 1.1; the full text ships in `Resources/Fonts/OFL.txt`). Close, a tap on the dim, or Escape closes it.
-- The privacy policy link and the music licence credit are added when they are settled.
+- A plain paper **About** button sits in the top-right corner of the setup panel, beside the wordmark, 120 units tall. It opens a panel over a dimmed screen: the app name and version (`Application.version`), who made the game, the Baloo 2 font notice (SIL Open Font License 1.1; the full text ships in `Resources/Fonts/OFL.txt`), a **Privacy policy** button and Close, each 120 units tall. Privacy policy opens the published policy in the browser. Close, a tap on the dim, or Escape closes it.
+- There is no music or sound-effect credit line: neither service asks for one on a paid plan. The terms and the plans the assets were made under are recorded in `docs/licences/`.
 
 ## Originality
 
