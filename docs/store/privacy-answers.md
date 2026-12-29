@@ -4,7 +4,7 @@ Copy these into the consoles by hand. Policy URL for both: <https://cblack34.git
 
 The game has no network code. Checked on 2026-12-28:
 
-- No `UnityWebRequest`, `WWW`, `HttpClient`, `Socket`, `Application.OpenURL` or `System.Net` in `unity/Blobbity/Assets` or `packages/`.
+- No `UnityWebRequest`, `WWW`, `HttpClient`, `Socket` or `System.Net` in `unity/Blobbity/Assets` or `packages/`.
 - `com.unity.modules.unityanalytics` removed from `Packages/manifest.json`; `ProjectSettings/UnityConnectSettings.asset` has analytics, crash reporting, performance reporting, insights, ads and purchasing off; `submitAnalytics` is 0 in `ProjectSettings.asset`.
 - No other package in `manifest.json` collects or sends data; `ForceInternetPermission` is 0.
 - The only `Application.OpenURL` is the About screen's user-tapped link to the policy page, which sends no app data.
