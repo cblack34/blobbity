@@ -49,6 +49,8 @@ public sealed class TableSession : MonoBehaviour
     // The sound panel asks for a sound at the sound-effect level the player just set.
     public event Action SoundSampleRequested;
 
+    internal IStoreReview StoreReview { get; set; } = new DeviceStoreReview();
+
     public bool IsStarted => _table != null && _table.IsStarted;
 
     public TableSnapshot Snapshot => _table.Snapshot;
@@ -144,6 +146,20 @@ public sealed class TableSession : MonoBehaviour
             _teaching = false;
             _view.ShowSetup(_start, _stats);
             SetupShown?.Invoke();
+            if (IsWon)
+            {
+                AskForRating();
+            }
+        }
+    }
+
+    // After a finished game, back on setup, once the player has played enough. The store throttles it further.
+    private void AskForRating()
+    {
+        if (RatingPrompt.Due(_stats.Played, RatingSettings.AskedAt))
+        {
+            RatingSettings.AskedAt = _stats.Played;
+            StoreReview.Request();
         }
     }
 
