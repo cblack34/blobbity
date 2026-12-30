@@ -142,11 +142,12 @@ public sealed class TableSession : MonoBehaviour
     {
         if (_start is not null)
         {
+            var counted = IsWon && !_teaching;
             DeviceFile.Delete(SaveFile);
             _teaching = false;
             _view.ShowSetup(_start, _stats);
             SetupShown?.Invoke();
-            if (IsWon)
+            if (counted)
             {
                 AskForRating();
             }

@@ -9,13 +9,6 @@ public class RatingPromptPlayModeTests : TableSessionFixture
 {
     private static readonly TableStart HumansOnly = new(2, new[] { false, false }, 0, true);
 
-    private sealed class CountingStoreReview : IStoreReview
-    {
-        public int Requests;
-
-        public void Request() => Requests++;
-    }
-
     // A game finished on a device that has already finished `before` others, then back to setup.
     private (TableSession Table, CountingStoreReview Review) FinishGameAfter(int before)
     {
