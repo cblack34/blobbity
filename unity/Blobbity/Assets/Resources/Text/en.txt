@@ -136,3 +136,11 @@ about.design = Game design and development: the Blobbity team
 about.fonts = Fonts: Baloo 2, under the SIL Open Font License 1.1. The full licence text ships with the app.
 about.privacy = Privacy policy
 about.close = Close
+
+setup.debug = Debug
+debug.title = Debug
+debug.haptics = Haptics
+debug.light = Light
+debug.strong = Strong
+debug.win = Win
+debug.back = Back

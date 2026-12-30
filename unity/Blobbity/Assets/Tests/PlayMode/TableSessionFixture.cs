@@ -34,6 +34,7 @@ public abstract class TableSessionFixture
     {
         SoundSettings.Reset();
         Haptics.Reset();
+        DebugPanel.Reset();
         ComputerLevelSettings.Reset();
         RatingSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
@@ -51,6 +52,7 @@ public abstract class TableSessionFixture
 
         SoundSettings.Reset();
         Haptics.Reset();
+        DebugPanel.Reset();
         ComputerLevelSettings.Reset();
         RatingSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);

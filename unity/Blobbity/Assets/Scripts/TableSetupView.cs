@@ -37,6 +37,8 @@ internal sealed class TableSetupView
 
     public event Action AboutRequested;
 
+    public event Action DebugRequested;
+
     public event Action TutorialRequested;
 
     public TableSetupView(RectTransform root)
@@ -69,6 +71,13 @@ internal sealed class TableSetupView
         var about = Ui.Button("About", face, Lang.Get("setup.about"), SplatPalette.Paper);
         Ui.Band(about.GetComponent<RectTransform>(), 0.80f, 0.95f, top, AboutButtonUnits);
         about.onClick.AddListener(() => AboutRequested?.Invoke());
+        if (DebugPanel.IsDebugBuild())
+        {
+            var debug = Ui.Button("Debug", face, Lang.Get("setup.debug"), SplatPalette.Paper);
+            Ui.Band(debug.GetComponent<RectTransform>(), 0.05f, 0.20f, top, AboutButtonUnits);
+            debug.onClick.AddListener(() => DebugRequested?.Invoke());
+        }
+
         top += TitleUnits;
         if (!_stats.IsEmpty)
         {
