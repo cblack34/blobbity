@@ -16,8 +16,6 @@ public class TutorialPlayModeTests : TableSessionFixture
         var table = NewTable();
         LiveButton("LearnToPlay").onClick.Invoke();
         Assert.That(table.IsTeaching, Is.True);
-        Assert.That(Status(), Is.EqualTo(Lang.Get("tutorial.confirm")));
-        table.ConfirmIncomingSeat();
 
         WinTheLesson(table);
 
@@ -36,7 +34,6 @@ public class TutorialPlayModeTests : TableSessionFixture
         var review = new CountingStoreReview();
         table.StoreReview = review;
         LiveButton("LearnToPlay").onClick.Invoke();
-        table.ConfirmIncomingSeat();
         WinTheLesson(table);
 
         table.NewSetup();

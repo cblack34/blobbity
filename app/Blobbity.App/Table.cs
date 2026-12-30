@@ -20,6 +20,7 @@ public sealed class Table
     private int _quarterTurns;
     private bool _conceal;
     private SeatId? _holder;
+    private readonly SeatId? _soleHuman;
     private SeatId? _winner;
     private (StopReason Reason, string Message)? _stop;
     private readonly int? _reshuffleSeed;
@@ -42,6 +43,7 @@ public sealed class Table
         _setup = setup ?? throw new ArgumentNullException(nameof(setup));
         RequireSameSeats(start, setup);
         _players = BindPlayers(session, start);
+        _soleHuman = SoleHumanOf(start, _players);
         _recap = new RecapFeed(setup);
         _reshuffleSeed = reshuffleSeed;
     }
@@ -58,6 +60,8 @@ public sealed class Table
 
     internal IReadOnlyList<TableInput>? Inputs => _inputs;
 
+    internal bool HasOneHuman => _soleHuman is not null;
+
     public void Start()
     {
         var started = _session.Start(_setup);
@@ -69,12 +73,12 @@ public sealed class Table
         _quarterTurns = 0;
         _winner = null;
         _stop = null;
-        _holder = null;
+        _holder = _soleHuman;
         _notice = TableNotice.None;
         _inputs?.Clear();
         _recap.Reset();
         _reshuffleRandom = _reshuffleSeed is int seed ? new Random(seed ^ ReshuffleSeedSalt) : null;
-        _conceal = IsHuman(_session.CurrentSeat);
+        _conceal = _holder is null && IsHuman(_session.CurrentSeat);
         // The match can only await a reshuffle here with one tile, which that method stops on, so nothing is announced.
         ReshuffleWhenTheDeckIsEmpty();
         RunAutomatedSeats();
@@ -108,7 +112,7 @@ public sealed class Table
     // The current human seat's tile, turned as SetQuarterTurns chose.
     public SessionResult Place(int tileX, int tileY) => Submit(new Place(tileX, tileY, _quarterTurns));
 
-    // The incoming human seat holds the device, so its hand may be drawn.
+    // The incoming human seat holds the device, so its hand may be drawn. A table never conceals for its only human, so Confirm is then a no-op.
     public void Confirm()
     {
         if (!IsStarted || !_conceal || IsFinished())
@@ -432,6 +436,28 @@ public sealed class Table
         {
             throw new ArgumentException("The setup's seats and first seat have to match the table start.", nameof(setup));
         }
+    }
+
+    // With one human the device never changes hands, so that seat holds it from the start.
+    private static SeatId? SoleHumanOf(TableStart start, IPlayer?[] players)
+    {
+        SeatId? sole = null;
+        for (var i = 0; i < start.SeatCount; i++)
+        {
+            if (players[i] is not null)
+            {
+                continue;
+            }
+
+            if (sole is not null)
+            {
+                return null;
+            }
+
+            sole = start.SeatAt(i);
+        }
+
+        return sole;
     }
 
     private static IPlayer?[] BindPlayers(ISession session, TableStart start)

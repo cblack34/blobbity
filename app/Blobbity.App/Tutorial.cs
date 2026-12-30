@@ -5,7 +5,6 @@ using Blobbity.Rules;
 // A step of the guided first game, for the GUI to put in its own words.
 public enum TutorialStep
 {
-    Confirm,
     Place,
     Rotate,
     PlaceAfterRotate,
@@ -95,7 +94,6 @@ public static class Tutorial
         return snapshot.Status.Kind switch
         {
             TableStatusKind.Won => TutorialStep.Won,
-            TableStatusKind.ToConfirm => TutorialStep.Confirm,
             TableStatusKind.ToAct when snapshot.CanAct && snapshot.View.PendingMatchTile is { } tile => StepFor(snapshot, tile.Id.Value),
             _ => null,
         };

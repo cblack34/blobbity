@@ -203,7 +203,7 @@ The launch splash is the full-colour wordmark on Page, with no Unity logo, set i
 
 ## Voice
 
-- Name the seat, then say what to do: "Hand the device to Seat 2, then confirm."
+- Name the seat, then say what to do: "Hand the device to Seat 2, then confirm." Only between human seats; a game with one human never shows it.
 - Use one sentence per instruction, and keep it short.
 - Use an exclamation mark only for a turn, a claim or a win: "Seat 2’s turn!", "Seat 1 wins!"
 - Call the secret cards blobbities, and the game Blobbity.

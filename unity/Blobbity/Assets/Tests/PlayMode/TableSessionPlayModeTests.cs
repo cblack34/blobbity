@@ -30,17 +30,10 @@ public class TableSessionPlayModeTests : TableSessionFixture
         Assert.That(table.Snapshot.View.CurrentSeat.Value, Is.EqualTo("1"));
         Assert.That(table.Snapshot.View.Board.Tiles.Count, Is.EqualTo(1));
         Assert.That(table.Snapshot.View.Board.Tiles[0].Id.Value, Is.EqualTo("census-01"));
-        Assert.That(table.Snapshot.ConcealVisible, Is.True);
-        Assert.That(table.Snapshot.SecretsVisible, Is.False);
-        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.ToConfirm));
-        Assert.That(table.Snapshot.LegalPlacements, Is.Empty);
-
-        table.ConfirmIncomingSeat();
-
         var placements = table.Snapshot.LegalPlacements;
         Assert.That(table.Snapshot.ConcealVisible, Is.False);
         Assert.That(table.Snapshot.SecretsVisible, Is.True);
-        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.ToAct));
+        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.ToAct), "the only human is never handed the device");
         Assert.That(table.Snapshot.View.UnclaimedBlobbities.Count, Is.EqualTo(2));
         Assert.That(table.Snapshot.View.PendingMatchTile?.Id.Value, Is.EqualTo("census-02"));
         Assert.That(placements, Is.Not.Empty);

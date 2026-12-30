@@ -120,7 +120,6 @@ rules.title.6 = Pass the phone
 rules.body.6 = Hand the phone to the next seat after your turn. Your blobbities stay hidden until you tap Confirm, so keep them secret.
 
 setup.learn = Learn to play
-tutorial.confirm = Tap Confirm to see your two secret blobbities: shapes to make on the board.
 tutorial.place = Make the shapes on your cards to claim them: three claims win. First, tap the dashed spot, then Place.
 tutorial.rotate = Your tile gave you Rotate. Turn the ringed tile so its red joins the red tile and makes your red L: tap it, tap the turning arrow, then Confirm.
 tutorial.rotate.place = The rotate won your red L! Now place your tile: tap the dashed spot, then Place.
