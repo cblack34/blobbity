@@ -19,6 +19,33 @@ public class TutorialPlayModeTests : TableSessionFixture
         Assert.That(Status(), Is.EqualTo(Lang.Get("tutorial.confirm")));
         table.ConfirmIncomingSeat();
 
+        WinTheLesson(table);
+
+        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
+        Assert.That(table.Snapshot.Status.Seat.Value.Value, Is.EqualTo("1"), "you win the tutorial");
+        Assert.That(Status(), Is.EqualTo(Lang.Get("tutorial.won")));
+        Assert.That(table.Stats.IsEmpty, Is.True, "the lesson never counts");
+        Assert.That(DeviceFile.Read(TableSession.StatsFile), Is.Null);
+    }
+
+    [Test]
+    public void WinningTheTutorial_DoesNotAskForARating_EvenOnceThreeGamesHaveCounted()
+    {
+        DeviceFile.Write(TableSession.StatsFile, new GameStats(3, 0, 3).Write());
+        var table = NewTable();
+        var review = new CountingStoreReview();
+        table.StoreReview = review;
+        LiveButton("LearnToPlay").onClick.Invoke();
+        table.ConfirmIncomingSeat();
+        WinTheLesson(table);
+
+        table.NewSetup();
+
+        Assert.That(review.Requests, Is.EqualTo(0));
+    }
+
+    private void WinTheLesson(TableSession table)
+    {
         PlaceTaught(table, "tutorial.place", PlacementKind.Beside);
         UsePowerTaught(table, "tutorial.rotate", OrdinaryCatalog.Rotate, (x, y) => new UseRotate(x, y, 1));
         AssertClaims(table, Tutorial.RedL);
@@ -30,12 +57,6 @@ public class TutorialPlayModeTests : TableSessionFixture
         AssertClaims(table, Tutorial.RedL, Tutorial.PurpleL);
         PlaceTaught(table, "tutorial.bounce.place", PlacementKind.Beside);
         AssertClaims(table, Tutorial.RedL, Tutorial.PurpleL, Tutorial.RedRow);
-
-        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.Won), table.Snapshot.Status.Message);
-        Assert.That(table.Snapshot.Status.Seat.Value.Value, Is.EqualTo("1"), "you win the tutorial");
-        Assert.That(Status(), Is.EqualTo(Lang.Get("tutorial.won")));
-        Assert.That(table.Stats.IsEmpty, Is.True, "the lesson never counts");
-        Assert.That(DeviceFile.Read(TableSession.StatsFile), Is.Null);
     }
 
     [Test]

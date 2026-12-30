@@ -35,6 +35,7 @@ public abstract class TableSessionFixture
         SoundSettings.Reset();
         Haptics.Reset();
         ComputerLevelSettings.Reset();
+        RatingSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
         DeviceFile.Delete(TableSession.StatsFile);
     }
@@ -51,6 +52,7 @@ public abstract class TableSessionFixture
         SoundSettings.Reset();
         Haptics.Reset();
         ComputerLevelSettings.Reset();
+        RatingSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
         DeviceFile.Delete(TableSession.StatsFile);
     }
@@ -87,6 +89,13 @@ public abstract class TableSessionFixture
     {
     }
 
+
+    protected sealed class CountingStoreReview : IStoreReview
+    {
+        public int Requests;
+
+        public void Request() => Requests++;
+    }
 
     // A start tile and fourteen blanks: enough for a row too long to fit.
     protected static GameSetup LongRowSetup() => SetupFrom(new[] { BlankTile("start") }.Concat(Enumerable.Range(0, 14).Select(i => BlankTile("t" + i))).ToArray());
