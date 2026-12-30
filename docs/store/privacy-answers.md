@@ -8,7 +8,7 @@ The game has no network code. Checked on 2026-12-28:
 - `com.unity.modules.unityanalytics` removed from `Packages/manifest.json`; `ProjectSettings/UnityConnectSettings.asset` has analytics, crash reporting, performance reporting, insights, ads and purchasing off; `submitAnalytics` is 0 in `ProjectSettings.asset`.
 - No other package in `manifest.json` collects or sends data; `ForceInternetPermission` is 0.
 - The only `Application.OpenURL` is the About screen's user-tapped link to the policy page, which sends no app data.
-- Local storage is only `PlayerPrefs` (volume, computer level) and `game.txt` / `stats.txt` under `Application.persistentDataPath`. No `allowBackup` setting or custom `AndroidManifest.xml` exists, so Android Auto Backup is at its default (on), and iOS device and iCloud backups include the same files. The app never transmits them; the phone's own backup, under the player's own Apple or Google account, may copy them. The developer never receives that copy. Backups stay on.
+- Local storage is only `PlayerPrefs` (volume, haptics switch, computer level) and `game.txt` / `stats.txt` under `Application.persistentDataPath`. No `allowBackup` setting or main `AndroidManifest.xml` exists (the haptics plugin's library manifest only adds the `VIBRATE` permission, which collects nothing), so Android Auto Backup is at its default (on), and iOS device and iCloud backups include the same files. The app never transmits them; the phone's own backup, under the player's own Apple or Google account, may copy them. The developer never receives that copy. Backups stay on.
 
 ## Apple: App Privacy
 

@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 340947849}
   - component: {fileID: 340947850}
   - component: {fileID: 340947851}
+  - component: {fileID: 340947852}
   m_Layer: 0
   m_Name: Table
   m_TagString: Untagged
@@ -189,6 +190,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00889875da6b3462180bba5cd3b60d61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Blobbity.Player::Blobbity.Player.SfxPlayer
+--- !u!114 &340947852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 340947847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c1f0d52a9e84b37b4a5d3e8f7102a96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blobbity.Player::Blobbity.Player.HapticsPlayer
 --- !u!1 &790981279
 GameObject:
   m_ObjectHideFlags: 0

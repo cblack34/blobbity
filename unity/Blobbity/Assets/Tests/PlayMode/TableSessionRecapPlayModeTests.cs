@@ -464,17 +464,6 @@ public class TableSessionRecapPlayModeTests : TableSessionFixture
         Assert.That(RecapSummary.Caption(new RecapReshuffled(seat1)), Is.EqualTo("Board reshuffled"));
     }
 
-    // Two humans: the first seat's second tile finishes a purple row beside the start, which claims both of its purple-row blobbities.
-    private static GameSetup PurpleRowSetup()
-    {
-        var purple = Cell.Color(OrdinaryCatalog.Purple);
-        return SetupFrom(
-            new[] { "a1", "a2", "b1", "b2", "r1", "r2", "r3", "r4" },
-            new Tile(new TileId("start"), purple, purple, purple, purple),
-            new Tile(new TileId("next"), purple, purple, purple, purple),
-            BlankTile("pad"));
-    }
-
     // Whether the recap's skip layer is the top of the table: drawn last, stretched over all of it, the only thing in the overlay that takes a tap,
     // so a tap anywhere lands on it and nothing underneath. (The raycaster itself needs a real display, which a headless run lacks.)
     private bool TheSkipLayerCoversAndTakesEveryTap()

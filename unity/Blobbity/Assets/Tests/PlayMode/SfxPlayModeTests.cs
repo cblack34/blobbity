@@ -695,17 +695,6 @@ public class SfxPlayModeTests : TableSessionFixture
 
     private AudioSource Voice(string clip) => _root.GetComponents<AudioSource>().Single(source => source.clip != null && source.clip.name == clip);
 
-    // Two humans: the first seat's second tile finishes a purple row beside the start, which claims both of its purple-row blobbities.
-    private static GameSetup PurpleRowSetup()
-    {
-        var purple = Cell.Color(OrdinaryCatalog.Purple);
-        return SetupFrom(
-            new[] { "a1", "a2", "b1", "b2", "r1", "r2", "r3", "r4" },
-            new Tile(new TileId("start"), purple, purple, purple, purple),
-            new Tile(new TileId("next"), purple, purple, purple, purple),
-            BlankTile("pad"));
-    }
-
     // A game whose music has settled and whose first splash is over and forgotten.
     private MusicPlayer MusicAtRest()
     {

@@ -92,6 +92,7 @@ sound.title = Sound
 sound.all = All sound
 sound.music = Music
 sound.effects = Sounds
+sound.haptics = Haptics
 sound.on = On
 sound.off = Off
 sound.done = Done
