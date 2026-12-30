@@ -5,12 +5,13 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The sound levels over a dimmed screen: one volume for everything, then the music and the sound effects, each with an On | Off pair and a volume.
+// The sound levels over a dimmed screen: one volume for everything, then the music and the sound effects, each with an On | Off pair and a volume,
+// then the haptics switch, an On | Off pair.
 // A change is saved and heard at once; there is nothing to confirm. Setup opens it as "Sound" with Done; a game opens it as "Menu" with Keep playing
 // and Quit game. Done, Keep playing, or a tap on the dim closes it. A channel at volume zero is off, and moving the volume of a channel that is off turns it on.
 internal sealed class SoundPanel
 {
-    private const float PanelHeightUnits = 800f;
+    private const float PanelHeightUnits = 940f;
     private const float PaddingUnits = 40f;
     private const float TitleUnits = 110f;
     private const float SectionGapUnits = 30f;
@@ -26,6 +27,8 @@ internal sealed class SoundPanel
     private readonly Slider _overall;
     private readonly Channel _music;
     private readonly Channel _effects;
+    private readonly Button _hapticsOn;
+    private readonly Button _hapticsOff;
     private readonly Button _done;
     private readonly Button _keep;
     private readonly Button _quit;
@@ -57,6 +60,11 @@ internal sealed class SoundPanel
         _music = AddChannel(face, "Music", "sound.music", top, MusicLevels, null);
         top += RowUnits + RowGapUnits;
         _effects = AddChannel(face, "Effects", "sound.effects", top, EffectsLevels, RequestSample);
+        top += RowUnits + RowGapUnits;
+        AddLabel(face, "Haptics", "sound.haptics", top);
+        (_hapticsOn, _hapticsOff) = AddOnOff(face, "Haptics", top);
+        _hapticsOn.onClick.AddListener(() => ChooseHaptics(true));
+        _hapticsOff.onClick.AddListener(() => ChooseHaptics(false));
         top += RowUnits + SectionGapUnits;
 
         _done = AddButton(face, "SoundDone", "sound.done", 0.08f, 0.92f, top);
@@ -93,6 +101,26 @@ internal sealed class SoundPanel
         _overall.SetValueWithoutNotify(SoundSettings.OverallVolume);
         _music.Open();
         _effects.Open();
+        PaintHaptics();
+    }
+
+    // Turning haptics on taps once, so the player feels it at once as they hear a sound at a new level.
+    private void ChooseHaptics(bool on)
+    {
+        if (Haptics.On == on)
+        {
+            return;
+        }
+
+        Haptics.On = on;
+        PaintHaptics();
+        Haptics.Fire(HapticStrength.Light);
+    }
+
+    private void PaintHaptics()
+    {
+        Ui.PaintChoice(_hapticsOn, Haptics.On);
+        Ui.PaintChoice(_hapticsOff, !Haptics.On);
     }
 
     private void RequestSample() => SampleRequested?.Invoke();
@@ -124,12 +152,19 @@ internal sealed class SoundPanel
     private static Channel AddChannel(Transform face, string name, string key, float top, Levels levels, Action sample)
     {
         AddLabel(face, name, key, top);
+        var (on, off) = AddOnOff(face, name, top);
+        var (slider, fill, press) = AddSlider(face, name + "Slider", top, sample);
+        return new Channel(on, off, slider, fill, press, levels, sample);
+    }
+
+    // The On | Off pair in the middle of a row.
+    private static (Button On, Button Off) AddOnOff(Transform face, string name, float top)
+    {
         var on = Ui.Choice(name + "On", face, Lang.Get("sound.on"), true);
         Ui.Band(on.GetComponent<RectTransform>(), 0.29f, 0.43f, top, RowUnits);
         var off = Ui.Choice(name + "Off", face, Lang.Get("sound.off"), false);
         Ui.Band(off.GetComponent<RectTransform>(), 0.44f, 0.58f, top, RowUnits);
-        var (slider, fill, press) = AddSlider(face, name + "Slider", top, sample);
-        return new Channel(on, off, slider, fill, press, levels, sample);
+        return (on, off);
     }
 
     // How to read and set one channel's saved volume and mute.

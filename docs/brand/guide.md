@@ -285,11 +285,19 @@ A friendly voice says a power's name as its splash pops up, so children who cann
 ### Sound settings
 
 - Setup's **Sound** button (beside Rules and Learn to play, in one row under Start) opens the panel, titled Sound, closed by Done. In a game the top-right button reads **Menu** and opens the same panel titled Menu, with Keep playing and Quit game; Quit game asks "Quit this game?" first. A tap on the dim or Escape closes it. A finished game hides Menu, as it hid Quit.
-- Three rows: All sound (a slider), then Music and Sounds, each with an On | Off pair like setup's Human | Computer (the current state is solid ink with a paper caption, the other is paper; tapping the current one does nothing) and a slider. Changes apply and save at once; there is no Save button.
+- Four rows: All sound (a slider), then Music and Sounds, each with an On | Off pair like setup's Human | Computer (the current state is solid ink with a paper caption, the other is paper; tapping the current one does nothing) and a slider, then Haptics, an On | Off pair with no slider. Changes apply and save at once; there is no Save button.
 - A channel that is Off shows its bar in gray and keeps its level. Moving its slider up turns it on. Dragging a channel's slider to zero turns it Off, as a tap on Off does, and a saved volume of zero opens as Off. Tapping On at zero restores the level the channel had when the panel opened (not one from an earlier opening) or the finger last landed on the slider (so a drag down to zero restores the level from before the drag), or else the channel's default (0.5 for Music, 1 for Sounds), so On is never silent. All sound has no On | Off pair and is unchanged.
 - Releasing the Sounds or All sound slider, or turning Sounds on, plays the place sound at the new level. This is the one sound a menu makes.
+- Turning Haptics on gives one light tap. Haptics is its own switch: Sounds or All sound at zero does not silence it, and Haptics Off does not silence a sound.
 - Sliders are an ink-rimmed pill filled in ink up to a round paper handle: 120 units tall to touch (about 44 pt), handle 100 units.
 - While a sound effect plays the music ducks to 70%: down over about 50 ms, back over about 300 ms after the sound ends. A muted sound effect does not duck it.
+
+### Haptics
+
+- A light tap when a tile is placed or stacked, the drawn tile is turned, a board tile is turned for the rotate power, the rotate power turns a board tile, or the bounce power lifts a tile. A stronger tap for a claim and for the win. Each fires with the sound of the same moment (`HapticsPlayer` reads `SfxPlayer.NameFor`), so a move taps once for each player who watches it, several claims from one placement tap once, and a win taps in place of its claims. Power splashes and menus make no tap, bar the one the Haptics switch gives as it comes on.
+- The switch is `Haptics.On`, saved in `PlayerPrefs` as `haptics.on` and on until turned off. Nothing is sent anywhere.
+- iPhone: `UIImpactFeedbackGenerator`, light for a light tap and heavy for a strong one (`Assets/Plugins/iOS/Haptics.mm`). The system's own Haptics setting still applies, and an iPad has no Taptic Engine, so it does nothing there. Android: `Vibrator` with `VibrationEffect.EFFECT_TICK` and `EFFECT_HEAVY_CLICK` from Android 10 (API 29), a 15 ms or 40 ms one-shot from Android 8 (API 26), and a plain 15 ms or 40 ms buzz before that, down to the project's minimum of API 25. The `VIBRATE` permission is a normal one, granted at install with no prompt, added by `Assets/Plugins/Android/BlobbityHaptics.androidlib`. The editor and desktop have no tap.
+- Tests swap `Haptics.Device` to see which strength fired without hardware.
 
 ### About
 

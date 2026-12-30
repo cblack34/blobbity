@@ -33,6 +33,7 @@ public abstract class TableSessionFixture
     public void ResetSettings()
     {
         SoundSettings.Reset();
+        Haptics.Reset();
         ComputerLevelSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
         DeviceFile.Delete(TableSession.StatsFile);
@@ -48,6 +49,7 @@ public abstract class TableSessionFixture
         }
 
         SoundSettings.Reset();
+        Haptics.Reset();
         ComputerLevelSettings.Reset();
         DeviceFile.Delete(TableSession.SaveFile);
         DeviceFile.Delete(TableSession.StatsFile);
@@ -350,6 +352,17 @@ public abstract class TableSessionFixture
         new Tile(new TileId("side"), Cell.Color(OrdinaryCatalog.Red), Cell.Color(OrdinaryCatalog.Red), Cell.Color(OrdinaryCatalog.Red), Cell.Color(OrdinaryCatalog.Red)),
         new Tile(new TileId("lifter"), Cell.Symbol(OrdinaryCatalog.Bounce), Cell.Color(OrdinaryCatalog.Red), Cell.Color(OrdinaryCatalog.Red), Cell.Color(OrdinaryCatalog.Red)),
         BlankTile("pad"));
+
+    // Two humans: the first seat's second tile finishes a purple row beside the start, which claims both of its purple-row blobbities.
+    protected static GameSetup PurpleRowSetup()
+    {
+        var purple = Cell.Color(OrdinaryCatalog.Purple);
+        return SetupFrom(
+            new[] { "a1", "a2", "b1", "b2", "r1", "r2", "r3", "r4" },
+            new Tile(new TileId("start"), purple, purple, purple, purple),
+            new Tile(new TileId("next"), purple, purple, purple, purple),
+            BlankTile("pad"));
+    }
 
     protected static Tile BlankTile(string id)
     {

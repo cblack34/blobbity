@@ -21,6 +21,9 @@ public sealed class SfxPlayer : MonoBehaviour
     // Every sound this plays, by file name under Resources/Sfx.
     internal static readonly string[] Names = { "place", "rotate", "stack", "bounce", "rotate-power", "claim", "win", "power-reveal" };
 
+    internal const string ClaimSound = "claim";
+    internal const string WinSound = "win";
+
     // The powers that have a voice, by file name under Resources/Voice/en.
     internal static readonly string[] VoiceNames = { "rotate", "stack", "bounce" };
 
@@ -45,9 +48,9 @@ public sealed class SfxPlayer : MonoBehaviour
             case RecapBounced:
                 return "bounce";
             case RecapClaimed:
-                return StartsAClaimingRun(items, index) && !RunEndsInWin(items, index) ? "claim" : null;
+                return StartsAClaimingRun(items, index) && !RunEndsInWin(items, index) ? ClaimSound : null;
             case RecapWon:
-                return "win";
+                return WinSound;
             default:
                 return null;
         }
