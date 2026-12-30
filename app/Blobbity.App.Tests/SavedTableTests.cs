@@ -119,6 +119,23 @@ public class SavedTableTests
     }
 
     [Test]
+    public void ASaveOfALoneHumanFromBeforeTheCoverWasSkipped_StillLoadsToTheSameTable()
+    {
+        var table = new Table(new LocalSession(), TableStart.HumanThenAi(), null);
+        table.Start();
+        Assert.That(table.Place(table.Snapshot.LegalPlacements[0].TileX, table.Snapshot.LegalPlacements[0].TileY).IsAccepted, Is.True);
+        var saved = SavedTable.Write(table)!;
+        var lines = saved.Split('\n').ToList();
+        lines.Insert(2, "C");
+
+        var restored = SavedTable.Read(string.Join("\n", lines));
+
+        Assert.That(restored, Is.Not.Null);
+        Assert.That(Describe(restored!), Is.EqualTo(Describe(table)));
+        Assert.That(SavedTable.Write(restored!), Is.EqualTo(saved), "the old Confirm is not recorded again");
+    }
+
+    [Test]
     public void ASaveMissingItsLastConfirm_ReadsAsNothing()
     {
         var table = new Table(new LocalSession(), new TableStart(2, new[] { false, false }, 0, true), 5);

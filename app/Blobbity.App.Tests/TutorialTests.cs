@@ -81,7 +81,6 @@ public class TutorialTests
     {
         var table = new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup());
         table.Start();
-        table.Confirm();
         var snapshot = table.Snapshot;
         Assert.That(Tutorial.StepOf(snapshot), Is.EqualTo(TutorialStep.Place));
 
@@ -94,7 +93,6 @@ public class TutorialTests
     {
         var table = new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup());
         table.Start();
-        table.Confirm();
         var live = table.Snapshot;
         var nothingOffered = new TableSnapshot(live.View, live.SecretsVisible, live.ConcealVisible, true, [], [], live.QuarterTurns, live.Status, live.Notice);
 
@@ -120,7 +118,6 @@ public class TutorialTests
     {
         var table = new Table(new LocalSession(), Tutorial.Start, Tutorial.Setup());
         table.Start();
-        table.Confirm();
         PlaceTaught(table, TutorialStep.Place, PlacementKind.Beside, turns);
         Assert.That(Tutorial.StepOf(table.Snapshot), Is.EqualTo(TutorialStep.Rotate));
         return table;

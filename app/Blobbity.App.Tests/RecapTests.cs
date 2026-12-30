@@ -25,13 +25,12 @@ public class RecapTests
     }
 
     [Test]
-    public void AnAiFirstSeat_IsRecappedToTheHumanOnceTheyConfirm()
+    public void AnAiFirstSeat_IsRecappedToTheOnlyHumanAtOnce()
     {
         var table = Started(new TableStart(2, [true, false], 0, false));
 
-        Assert.That(table.Snapshot.ConcealVisible, Is.True);
+        Assert.That(table.Snapshot.ConcealVisible, Is.False);
         Assert.That(table.Snapshot.Status.Seat, Is.EqualTo(Second));
-        table.Confirm();
 
         Assert.That(table.Snapshot.RecapSeat, Is.EqualTo(Second));
         Assert.That(table.Snapshot.Recap.Select(item => item.Seat), Is.EqualTo(new[] { First }));
@@ -279,17 +278,13 @@ public class RecapTests
     public void ARestartedTable_StartsItsRecapOverForAFreshFirstTurn()
     {
         var table = Started(new TableStart(2, [true, false], 0, false));
-        table.Confirm();
         table.Submit(new Place(1, 0, 0));
-        table.Confirm();
         Assert.That(table.Snapshot.Recap, Has.Count.GreaterThan(1), "nothing was acknowledged, so the old turns are still pending");
 
         table.Start();
 
-        Assert.That(table.Snapshot.Recap, Is.Empty);
-        Assert.That(table.Snapshot.RecapSeat, Is.Null);
-        Assert.That(table.Snapshot.ConcealVisible, Is.True, "the human is handed the device afresh");
-        table.Confirm();
+        Assert.That(table.Snapshot.RecapSeat, Is.EqualTo(Second));
+        Assert.That(table.Snapshot.ConcealVisible, Is.False);
         Assert.That(table.Snapshot.Recap.Select(item => item.Seat), Is.EqualTo(new[] { First }), "only the new opening move");
     }
 

@@ -21,14 +21,8 @@ public class TableTests
 
         table.Start();
 
-        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.ToConfirm));
+        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.ToAct), "the only human is never asked to confirm");
         Assert.That(table.Snapshot.Status.Seat, Is.EqualTo(First));
-        var refused = table.Submit(new Place(1, 0, 0));
-        Assert.That(refused.IsAccepted, Is.False, "a concealed hand takes no action");
-        Assert.That(table.Snapshot.View.Board.Tiles, Has.Count.EqualTo(1));
-
-        table.Confirm();
-        Assert.That(table.Snapshot.Status.Kind, Is.EqualTo(TableStatusKind.ToAct));
         Assert.That(table.Snapshot.SecretsVisible, Is.True);
         var placed = table.Submit(new Place(1, 0, 0));
 
@@ -77,6 +71,23 @@ public class TableTests
     }
 
     [Test]
+    public void AnOnlyHumanSeat_IsNeverConcealed_WhicheverSeatMovesFirst()
+    {
+        foreach (var first in new[] { 0, 1, 2 })
+        {
+            var table = new Table(new LocalSession(), new TableStart(3, [true, false, true], first, true), 7);
+            table.Start();
+            Assert.That(table.Snapshot.ConcealVisible, Is.False, "first seat " + first);
+            Assert.That(table.Snapshot.CanAct, Is.True);
+
+            table.Confirm();
+            Assert.That(table.Inputs, Is.Empty, "a Confirm nobody asked for records nothing");
+            Assert.That(table.Place(table.Snapshot.LegalPlacements[0].TileX, table.Snapshot.LegalPlacements[0].TileY).IsAccepted, Is.True);
+            Assert.That(table.Snapshot.ConcealVisible, Is.False);
+        }
+    }
+
+    [Test]
     public void AHumanSeatReturnedToByAnAiSeat_IsNotConcealedAgain()
     {
         var table = new Table(
@@ -84,8 +95,7 @@ public class TableTests
             TableStart.HumanThenAi(),
             Setup(2, Cards.BlankTile("start"), Cards.Solid("red", Cards.Red), Cards.Solid("blue", Cards.Blue), Cards.Solid("green", Cards.Green)));
         table.Start();
-        Assert.That(table.Snapshot.ConcealVisible, Is.True);
-        table.Confirm();
+        Assert.That(table.Snapshot.ConcealVisible, Is.False);
 
         Assert.That(table.Submit(new Place(1, 0, 0)).IsAccepted, Is.True);
 

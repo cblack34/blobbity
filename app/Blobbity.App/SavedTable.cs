@@ -140,7 +140,8 @@ public static class SavedTable
     {
         if (line == Confirm)
         {
-            if (!table.Snapshot.ConcealVisible)
+            // A save from before a lone human skipped the hand-off holds a Confirm no cover asks for.
+            if (!table.Snapshot.ConcealVisible && !table.HasOneHuman)
             {
                 return false;
             }

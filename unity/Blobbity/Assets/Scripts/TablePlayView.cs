@@ -232,7 +232,6 @@ internal sealed class TablePlayView
     // The instruction waits for the recap or splash that leads to it, and follows what is being tried.
     private static string HintKeyOf(TutorialStep step) => step switch
     {
-        TutorialStep.Confirm => "tutorial.confirm",
         TutorialStep.Place => "tutorial.place",
         TutorialStep.Rotate => "tutorial.rotate",
         TutorialStep.PlaceAfterRotate => "tutorial.rotate.place",
