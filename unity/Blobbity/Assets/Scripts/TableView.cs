@@ -27,6 +27,7 @@ public sealed class TableView : MonoBehaviour
     private RulesDeck _rules;
     private SoundPanel _sound;
     private AboutPanel _about;
+    private DebugPanel _debug;
     private ResumePanel _resume;
     private TableSnapshot _rendered;
     private string _summary;
@@ -45,6 +46,9 @@ public sealed class TableView : MonoBehaviour
     internal SoundPanel Sound => _sound;
 
     internal AboutPanel About => _about;
+
+    internal DebugPanel DebugMenu => _debug;
+
     internal ResumePanel Resume => _resume;
 
     private void Awake()
@@ -67,7 +71,7 @@ public sealed class TableView : MonoBehaviour
         }
     }
 
-    // Android's Back button arrives as Escape: it closes the rules (whose dim does not), or else the sound panel, or else About.
+    // Android's Back button arrives as Escape: it closes the rules (whose dim does not), or else the sound panel, or else About, or else Debug.
     private void CloseTopModalOnBack()
     {
         if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -86,6 +90,10 @@ public sealed class TableView : MonoBehaviour
         else if (_about.IsOpen)
         {
             _about.Hide();
+        }
+        else if (_debug.IsOpen)
+        {
+            _debug.Hide();
         }
     }
 
@@ -179,6 +187,8 @@ public sealed class TableView : MonoBehaviour
         _sound.QuitRequested += _playView.AskToQuit;
         _about = new AboutPanel(_safe);
         _setupView.AboutRequested += _about.Show;
+        _debug = new DebugPanel(_safe);
+        _setupView.DebugRequested += _debug.Show;
         // Last, over the setup screen it opens on.
         _resume = new ResumePanel(_safe);
     }

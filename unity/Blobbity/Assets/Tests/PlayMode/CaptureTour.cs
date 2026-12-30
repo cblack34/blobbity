@@ -25,6 +25,10 @@ public class CaptureTour : TableSessionFixture
     private TableView _view;
     private System.Random _rng;
 
+    // Store screenshots are of the store build, which has no Debug button.
+    [SetUp]
+    public void HideDebug() => DebugPanel.IsDebugBuild = () => false;
+
     [TearDown]
     public void Cleanup()
     {

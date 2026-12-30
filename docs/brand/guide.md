@@ -304,6 +304,10 @@ A friendly voice says a power's name as its splash pops up, so children who cann
 - A plain paper **About** button sits in the top-right corner of the setup panel, beside the wordmark, 120 units tall. It opens a panel over a dimmed screen: the app name and version (`Application.version`), who made the game, the Baloo 2 font notice (SIL Open Font License 1.1; the full text ships in `Resources/Fonts/OFL.txt`), a **Privacy policy** button and Close, each 120 units tall. Privacy policy opens the published policy in the browser. Close, a tap on the dim, or Escape closes it.
 - There is no music or sound-effect credit line: neither service asks for one on a paid plan. The terms and the plans the assets were made under are recorded in `docs/licences/`.
 
+### Debug
+
+- Development builds only (`Debug.isDebugBuild`, so never a store build): a plain paper **Debug** button in the top-left corner of the setup panel, mirroring About, opens a menu over a dimmed screen listing the debug screens, with Back. For now the one screen is **Haptics**, a button each for Light, Strong and Win that fires that tap on the device at once, whatever the Haptics switch says, with Back to the menu. A tap on the dim or Escape closes it. Store screenshots (`CaptureTour`) hide the button.
+
 ## Originality
 
 Non-negotiable 4 in `AGENTS.md`: nothing from the physical game that inspired the rules ships in the repo or the player. That covers:
