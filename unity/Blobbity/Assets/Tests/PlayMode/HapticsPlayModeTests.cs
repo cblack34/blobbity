@@ -39,7 +39,7 @@ public class HapticsPlayModeTests : TableSessionFixture
         Assert.That(HapticsPlayer.StrengthFor(new RecapItem[] { new RecapRotated(SeatOne, 0, 0, 1, cells) }, 0), Is.EqualTo(HapticStrength.Light));
         Assert.That(HapticsPlayer.StrengthFor(new RecapItem[] { new RecapBounced(SeatOne, 0, 0, cells, cells) }, 0), Is.EqualTo(HapticStrength.Light));
         Assert.That(HapticsPlayer.StrengthFor(new RecapItem[] { new RecapClaimed(SeatOne, card) }, 0), Is.EqualTo(HapticStrength.Strong));
-        Assert.That(HapticsPlayer.StrengthFor(new RecapItem[] { new RecapWon(SeatOne, 4) }, 0), Is.EqualTo(HapticStrength.Strong));
+        Assert.That(HapticsPlayer.StrengthFor(new RecapItem[] { new RecapWon(SeatOne, 4) }, 0), Is.EqualTo(HapticStrength.Win));
         Assert.That(HapticsPlayer.StrengthFor(new RecapItem[] { new RecapReshuffled(SeatOne) }, 0), Is.Null);
 
         var claims = new RecapItem[] { new RecapClaimed(SeatOne, card), new RecapClaimed(SeatOne, card) };
@@ -158,12 +158,12 @@ public class HapticsPlayModeTests : TableSessionFixture
     }
 
     [Test]
-    public void TheWin_TapsStrong_InPlaceOfTheClaim()
+    public void TheWin_DrumRolls_InPlaceOfTheClaim()
     {
         BeginFinishedGame(TableStart.PassAndPlayDraft());
         SkipTheWholeRecap();
 
-        Assert.That(_fired, Is.EqualTo(new[] { HapticStrength.Light, HapticStrength.Strong }));
+        Assert.That(_fired, Is.EqualTo(new[] { HapticStrength.Light, HapticStrength.Win }));
     }
 
     [Test]

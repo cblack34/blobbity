@@ -8,6 +8,7 @@ internal enum HapticStrength
 {
     Light,
     Strong,
+    Win,
 }
 
 // The player's haptics switch, saved across launches and on until turned off, and the one place a tap on the phone is asked for. The settings

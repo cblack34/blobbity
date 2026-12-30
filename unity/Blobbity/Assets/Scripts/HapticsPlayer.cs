@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Blobbity.App;
 using UnityEngine;
 
-// Taps the phone at the moments SfxPlayer sounds a move: a light one for a place, spin, stack or bounce, and a stronger one for a claim and the win.
+// Taps the phone at the moments SfxPlayer sounds a move: a light one for a place, spin, stack or bounce, and a stronger one for a claim, and a three-knock drum-roll for the win.
 // The sound's own mute does not silence it; the haptics switch does.
 [RequireComponent(typeof(TableSession))]
 public sealed class HapticsPlayer : MonoBehaviour
@@ -18,8 +18,9 @@ public sealed class HapticsPlayer : MonoBehaviour
             case null:
                 return null;
             case SfxPlayer.ClaimSound:
-            case SfxPlayer.WinSound:
                 return HapticStrength.Strong;
+            case SfxPlayer.WinSound:
+                return HapticStrength.Win;
             default:
                 return HapticStrength.Light;
         }
