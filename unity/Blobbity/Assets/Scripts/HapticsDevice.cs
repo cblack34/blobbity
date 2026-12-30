@@ -6,7 +6,7 @@ using UnityEngine;
 using System.Runtime.InteropServices;
 #endif
 
-// The phone's own tap. Light is a tick for a move; Strong is a heavier knock for a claim; Win is three of them about 120 ms apart. The editor and desktop have none.
+// The phone's own tap. Light is a tick for a move; Strong is a heavier knock for a claim; Win is three long buzzes of about 0.4 s, 0.6 s apart. The editor and desktop have none.
 internal static class HapticsDevice
 {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -24,7 +24,7 @@ internal static class HapticsDevice
     private const long LightMillis = 15L;
     private const long StrongMillis = 40L;
     private const int NoRepeat = -1;
-    private static readonly long[] WinTimings = { 0L, 40L, 80L, 40L, 80L, 40L };
+    private static readonly long[] WinTimings = { 0L, 400L, 200L, 400L, 200L, 400L };
     private static readonly int[] WinAmplitudes = { 0, 255, 0, 255, 0, 255 };
 
     private static AndroidJavaObject _vibrator;
