@@ -59,6 +59,22 @@ public class HapticsPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void APlacement_TapsAgain_ForTheNextPlayerWhoSeesItReplayed()
+    {
+        var table = BeginHumanTable(SetupWith(BlankTile("lid")));
+        SkipTheWholeRecap();
+        var spot = table.Snapshot.LegalPlacements.First(slot => slot.Kind == PlacementKind.Beside);
+
+        table.Place(spot.TileX, spot.TileY);
+        SkipTheWholeRecap();
+        Assert.That(_fired, Is.EqualTo(new[] { HapticStrength.Light }), "finishing the recap adds nothing");
+
+        table.ConfirmIncomingSeat();
+        SkipTheWholeRecap();
+        Assert.That(_fired, Is.EqualTo(new[] { HapticStrength.Light, HapticStrength.Light }), "the next player is shown the move too, once");
+    }
+
+    [Test]
     public void AStack_TapsLight()
     {
         var table = BeginHumanTable(StackSetup());
