@@ -4,11 +4,12 @@ namespace Blobbity.Player
 using System;
 using UnityEngine;
 
+// The values are what Plugins/iOS/Haptics.mm reads.
 internal enum HapticStrength
 {
-    Light,
-    Strong,
-    Win,
+    Light = 0,
+    Strong = 1,
+    Win = 2,
 }
 
 // The player's haptics switch, saved across launches and on until turned off, and the one place a tap on the phone is asked for. The settings
