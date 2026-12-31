@@ -216,7 +216,7 @@ internal sealed class ScreenReaderTree : MonoBehaviour
         public Entry(RectTransform rect, string label, AccessibilityRole role, AccessibilityState state)
         {
             Rect = rect;
-            Key = rect.name;
+            Key = PathOf(rect);
             Label = label;
             Role = role;
             State = state;
@@ -224,7 +224,7 @@ internal sealed class ScreenReaderTree : MonoBehaviour
 
         public RectTransform Rect { get; }
 
-        // What the element is called in the scene, which a repaint keeps, so focus can follow the element across a rebuild.
+        // Where the element is in the scene by name, which a repaint keeps, so focus can follow the element across a rebuild.
         public string Key { get; }
 
         public string Label { get; }
@@ -232,6 +232,17 @@ internal sealed class ScreenReaderTree : MonoBehaviour
         public AccessibilityRole Role { get; }
 
         public AccessibilityState State { get; }
+
+        private static string PathOf(Transform node)
+        {
+            var path = node.name;
+            for (var parent = node.parent; parent != null; parent = parent.parent)
+            {
+                path = parent.name + "/" + path;
+            }
+
+            return path;
+        }
 
         public bool Same(Entry other) => Rect == other.Rect && Label == other.Label && Role == other.Role && State == other.State;
     }
