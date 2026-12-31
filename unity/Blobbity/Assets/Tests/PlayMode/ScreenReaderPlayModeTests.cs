@@ -82,6 +82,19 @@ public class ScreenReaderPlayModeTests : TableSessionFixture
     }
 
     [Test]
+    public void AReaderTurnedOffAndOn_IsGivenTheHierarchyAgain()
+    {
+        NewTable();
+        Read();
+        var tree = _root.GetComponent<TableView>().ScreenReader;
+
+        AssistiveSupport.activeHierarchy = null;
+        tree.Refresh();
+
+        Assert.That(AssistiveSupport.activeHierarchy, Is.SameAs(tree.Hierarchy));
+    }
+
+    [Test]
     public void WithNoScreenReader_NothingIsBuilt()
     {
         NewTable();

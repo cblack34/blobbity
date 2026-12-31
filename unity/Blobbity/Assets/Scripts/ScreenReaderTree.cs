@@ -16,6 +16,7 @@ internal sealed class ScreenReaderTree : MonoBehaviour
     private readonly List<Entry> _entries = new List<Entry>();
     private readonly List<AccessibilityNode> _nodes = new List<AccessibilityNode>();
     private readonly List<Text> _texts = new List<Text>();
+    private readonly List<RectMask2D> _masks = new List<RectMask2D>();
     private readonly Vector3[] _corners = new Vector3[4];
     private float _nextRefresh;
 
@@ -44,32 +45,43 @@ internal sealed class ScreenReaderTree : MonoBehaviour
 
         _fresh.Clear();
         Crawl(Root);
-        var rebuild = Hierarchy == null || !SameAsLast();
+        // Unity drops the active hierarchy whenever the reader goes off, so one that is no longer active must be given again.
+        var republish = Hierarchy == null || AssistiveSupport.activeHierarchy != Hierarchy;
+        var rebuild = republish || !SameAsLast();
+        AccessibilityNode refocus = null;
         if (rebuild)
         {
+            var focusedKey = _nodes.FindIndex(node => node.isFocused) is var at and >= 0 ? _entries[at].Key : null;
             _entries.Clear();
             _entries.AddRange(_fresh);
             _nodes.Clear();
-            var hierarchy = new AccessibilityHierarchy();
+            Hierarchy ??= new AccessibilityHierarchy();
+            Hierarchy.Clear();
             foreach (var entry in _entries)
             {
-                var node = hierarchy.AddNode(entry.Label);
+                var node = Hierarchy.AddNode(entry.Label);
                 node.role = entry.Role;
                 node.state = entry.State;
                 _nodes.Add(node);
+                if (refocus == null && focusedKey != null && entry.Key == focusedKey)
+                {
+                    refocus = node;
+                }
             }
-
-            Hierarchy = hierarchy;
         }
 
         var moved = PlaceFrames();
-        if (rebuild)
+        if (republish)
         {
             AssistiveSupport.activeHierarchy = Hierarchy;
         }
-        else if (moved)
+        else if (rebuild && refocus == null)
         {
-            AssistiveSupport.notificationDispatcher.SendLayoutChanged(null);
+            AssistiveSupport.notificationDispatcher.SendScreenChanged(null);
+        }
+        else if (rebuild || moved)
+        {
+            AssistiveSupport.notificationDispatcher.SendLayoutChanged(refocus);
         }
     }
 
@@ -152,8 +164,8 @@ internal sealed class ScreenReaderTree : MonoBehaviour
         var changed = false;
         for (var i = 0; i < _entries.Count; i++)
         {
-            var frame = FrameOf(_entries[i].Rect, camera);
-            var visible = frame.Overlaps(screen);
+            var frame = ClippedFrame(_entries[i].Rect, camera);
+            var visible = frame.width > 0f && frame.height > 0f && frame.Overlaps(screen);
             if (_nodes[i].frame != frame || _nodes[i].isActive != visible)
             {
                 _nodes[i].frame = frame;
@@ -163,6 +175,24 @@ internal sealed class ScreenReaderTree : MonoBehaviour
         }
 
         return changed;
+    }
+
+    // The element's frame less whatever a mask above it hides, such as the board's edges: zero-sized when nothing shows.
+    private Rect ClippedFrame(RectTransform rect, Camera camera)
+    {
+        var frame = FrameOf(rect, camera);
+        rect.GetComponentsInParent(false, _masks);
+        foreach (var mask in _masks)
+        {
+            var clip = FrameOf(mask.rectTransform, camera);
+            var left = Mathf.Max(frame.xMin, clip.xMin);
+            var top = Mathf.Max(frame.yMin, clip.yMin);
+            var right = Mathf.Min(frame.xMax, clip.xMax);
+            var bottom = Mathf.Min(frame.yMax, clip.yMax);
+            frame = right > left && bottom > top ? Rect.MinMaxRect(left, top, right, bottom) : Rect.zero;
+        }
+
+        return frame;
     }
 
     // The element's box in screen pixels, measured from the top left as the screen reader wants.
@@ -186,12 +216,16 @@ internal sealed class ScreenReaderTree : MonoBehaviour
         public Entry(RectTransform rect, string label, AccessibilityRole role, AccessibilityState state)
         {
             Rect = rect;
+            Key = rect.name;
             Label = label;
             Role = role;
             State = state;
         }
 
         public RectTransform Rect { get; }
+
+        // What the element is called in the scene, which a repaint keeps, so focus can follow the element across a rebuild.
+        public string Key { get; }
 
         public string Label { get; }
 
