@@ -32,6 +32,7 @@ public sealed class TableView : MonoBehaviour
     private TableSnapshot _rendered;
     private string _summary;
     private TutorialStep? _lesson;
+    private ScreenReaderTree _screenReader;
 
     // The two screens, whose input events the session listens to. They are built in Awake, which runs before TableSession's
     // whether the session adds this component or finds it already there.
@@ -50,6 +51,8 @@ public sealed class TableView : MonoBehaviour
     internal DebugPanel DebugMenu => _debug;
 
     internal ResumePanel Resume => _resume;
+
+    internal ScreenReaderTree ScreenReader => _screenReader;
 
     private void Awake()
     {
@@ -191,6 +194,8 @@ public sealed class TableView : MonoBehaviour
         _setupView.DebugRequested += _debug.Show;
         // Last, over the setup screen it opens on.
         _resume = new ResumePanel(_safe);
+        _screenReader = gameObject.AddComponent<ScreenReaderTree>();
+        _screenReader.Root = _safe;
     }
 
     private bool SafeAreaChanged() =>

@@ -175,7 +175,9 @@ internal sealed class BoardPanel
 
             var block = Ui.Rect("Tile" + tile.Id.Value, lattice);
             Ui.PlaceCell(block, tile.TileX * 2, tile.TileY * 2, 2, 2, minX, minY, cellSize, 0f, 0f);
-            TilePainter.Paint(block, tile.Id.Value, CellsOf(cells, tile.TileX, tile.TileY), 0);
+            var tileCells = CellsOf(cells, tile.TileX, tile.TileY);
+            TilePainter.Paint(block, tile.Id.Value, tileCells, 0);
+            ScreenReaderLabel.Set(block, Lang.Get("speak.tile", ("x", tile.TileX), ("y", tile.TileY), ("cells", SpokenText.Cells(tileCells, 0))));
         }
         _content = content;
         _lattice = lattice;
@@ -205,14 +207,15 @@ internal sealed class BoardPanel
         var targets = TilePreview.PowerTargets(snapshot).ToHashSet();
         foreach (var target in targets.Where(target => preview?.IsAt(target.TileX, target.TileY) != true))
         {
-            var button = AddTileButton(lattice, "Target" + target.TileX + "_" + target.TileY, target.TileX, target.TileY, minX, minY, cellSize, () => Tapped(target.TileX, target.TileY));
+            var button = AddTileButton(lattice, "Target" + target.TileX + "_" + target.TileY, target.TileX, target.TileY, minX, minY, cellSize, () => Tapped(target.TileX, target.TileY), "speak.power");
             PaintPowerRing(button.transform, SplatPalette.TargetRing, cellSize, teaching);
         }
 
         // A power target is already tappable above; a tap there selects the power.
         foreach (var highlight in snapshot.LegalPlacements.Where(spot => preview?.IsAt(spot.TileX, spot.TileY) != true && !targets.Contains(new BoardPosition(spot.TileX, spot.TileY))))
         {
-            var button = AddTileButton(lattice, "Highlight" + highlight.TileX + "_" + highlight.TileY, highlight.TileX, highlight.TileY, minX, minY, cellSize, () => Tapped(highlight.TileX, highlight.TileY));
+            var button = AddTileButton(lattice, "Highlight" + highlight.TileX + "_" + highlight.TileY, highlight.TileX, highlight.TileY, minX, minY, cellSize, () => Tapped(highlight.TileX, highlight.TileY),
+                highlight.Kind == PlacementKind.OnTop ? "speak.stack" : "speak.spot");
             // A stack target is a tile to cover, so it gets a ring around the tile; any other placement is an empty spot to fill.
             if (highlight.Kind == PlacementKind.OnTop)
             {
@@ -370,14 +373,16 @@ internal sealed class BoardPanel
         block.anchoredPosition += new Vector2(cellSize, cellSize + (PreviewLift * cellSize));
         block.localScale = new Vector3(PreviewScale, PreviewScale, 1f);
         TilePainter.Paint(block, tileId, cellAt, quarterTurns);
+        ScreenReaderLabel.Set(block, Lang.Get("speak.selected", ("cells", SpokenText.Cells(cellAt, quarterTurns))));
         // After the tile, so its hard shadow does not hide the ring's lower and right sides.
         PaintRing(block, SplatPalette.Go, cellSize);
     }
 
     // A tap target over a whole tile's 2 x 2 block, which is where the card's gap lets a tap through too; the caller draws into it.
-    private static Button AddTileButton(RectTransform lattice, string name, int tileX, int tileY, int minX, int minY, float cellSize, Action onTap)
+    private static Button AddTileButton(RectTransform lattice, string name, int tileX, int tileY, int minX, int minY, float cellSize, Action onTap, string wordsKey)
     {
         var button = Ui.Tappable(Ui.Image(name, lattice, Color.clear));
+        ScreenReaderLabel.Set(button, Lang.Get(wordsKey, ("x", tileX), ("y", tileY)));
         Ui.PlaceCell(button.GetComponent<RectTransform>(), tileX * 2, tileY * 2, 2, 2, minX, minY, cellSize, 0f, 0f);
         button.onClick.AddListener(() => onTap());
         return button;

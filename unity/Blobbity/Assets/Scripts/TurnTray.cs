@@ -292,6 +292,7 @@ internal sealed class TurnTray
 
         var block = Ui.Centered("Tile", slot, new Vector2(side, side));
         TilePainter.Paint(block, tile.Id.Value, tile.Local, quarterTurns);
+        ScreenReaderLabel.Set(block, Lang.Get("speak.drawn", ("cells", SpokenText.Cells(tile.Local, quarterTurns))));
     }
 }
 }

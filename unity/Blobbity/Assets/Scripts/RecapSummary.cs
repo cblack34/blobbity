@@ -88,7 +88,7 @@ internal static class RecapSummary
         _ => throw new System.ArgumentException("Unknown recap item " + item.GetType().Name + ".", nameof(item)),
     };
 
-    private static string Shape(BlobbityPattern pattern) => pattern switch
+    internal static string Shape(BlobbityPattern pattern) => pattern switch
     {
         BlobbityPattern.Row => Lang.Get("shape.row"),
         BlobbityPattern.Square => Lang.Get("shape.square"),
