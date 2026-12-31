@@ -85,6 +85,7 @@ internal sealed class TablePlayView
         var rules = Ui.Button("RulesHelp", play, Lang.Get("rules.button"), SplatPalette.Paper, fontSize: 48);
         Ui.Anchored(rules.GetComponent<RectTransform>(), new Vector2(0.02f, 1f), new Vector2(0.20f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
         rules.onClick.AddListener(() => RulesRequested?.Invoke());
+        ScreenReaderLabel.Set(rules, Lang.Get("setup.rules"));
         _menu = Ui.Button("Menu", play, Lang.Get("menu.button"), SplatPalette.Paper);
         Ui.Anchored(_menu.GetComponent<RectTransform>(), new Vector2(0.80f, 1f), new Vector2(0.98f, 1f), new Vector2(0f, -(HeadingTopUnits + HeadingUnits)), new Vector2(0f, -HeadingTopUnits));
         _status = Ui.Label("Status", play, StatusFontSize, SplatPalette.Ink, TextAnchor.UpperCenter);

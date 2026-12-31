@@ -61,6 +61,7 @@ internal sealed class PreviewStrip
                 AddCancel(RotateCancelRight);
                 var turn = AddButton("Turn", string.Empty, SplatPalette.RotateBadge, TurnLeft, TurnRight, 0, () => Turned?.Invoke());
                 PowerBadge.PaintMark(Ui.ToyFace(turn), OrdinaryCatalog.Rotate);
+                ScreenReaderLabel.Set(turn, Lang.Get("speak.turn"));
                 Ui.SetEnabled(AddButton("RotateConfirm", Lang.Get("preview.confirm"), SplatPalette.Go, RotateConfirmLeft, 1f, 52, () => PowerConfirmed?.Invoke()), preview.CanConfirm);
                 break;
             case PreviewKind.Bounce:

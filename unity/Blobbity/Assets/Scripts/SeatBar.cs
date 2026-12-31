@@ -75,6 +75,7 @@ internal sealed class SeatBar
         var centre = (index + 0.5f) / seats;
         Ui.Anchored(box.rectTransform, new Vector2(centre, 0f), new Vector2(centre, 1f), new Vector2(-entryWidth / 2f, EntryInsetUnits), new Vector2(entryWidth / 2f, -EntryInsetUnits));
         button.onClick.AddListener(() => SeatTapped?.Invoke(index, claims, claimsToWin));
+        ScreenReaderLabel.Set(button, Lang.Get("speak.seat", ("seat", Seats.NameOf(claims.Seat)), ("claims", claims.Blobbities.Count), ("win", claimsToWin))).Selected = isCurrent;
 
         var critter = Ui.Rect("Critter", box.transform);
         critter.anchorMin = new Vector2(0f, 0.5f);

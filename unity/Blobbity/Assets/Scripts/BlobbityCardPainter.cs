@@ -32,6 +32,7 @@ internal static class BlobbityCardPainter
     public static void Paint(RectTransform slot, BlobbityCard blobbity)
     {
         var card = Ui.Rect("Card", slot);
+        ScreenReaderLabel.Set(card, SpokenText.Card(blobbity));
         // The fitter resizes the card at layout time; stretching first gives it a sane rect before then.
         Ui.Stretch(card);
         var fit = card.gameObject.AddComponent<AspectRatioFitter>();

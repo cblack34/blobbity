@@ -26,6 +26,12 @@ internal static class Lang
         return line;
     }
 
+    public static bool Has(string key)
+    {
+        _lines ??= Load("en");
+        return _lines.ContainsKey(key);
+    }
+
     // The line for count as {count}: key.one for 1, key.other for any other number. That is English's plural rule; a language with more forms needs its own here.
     public static string Count(string key, int count) => Get(key + (count == 1 ? ".one" : ".other"), ("count", count));
 

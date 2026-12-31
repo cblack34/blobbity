@@ -166,6 +166,7 @@ internal static class Ui
     public static (Button Dim, Image Panel) ModalPanel(Transform parent, float marginX, float heightUnits)
     {
         var dim = Tappable(Image("Dim", parent, SplatPalette.Overlay));
+        dim.gameObject.AddComponent<ScreenReaderModal>();
         Stretch(dim.GetComponent<RectTransform>());
         var panel = Toy("Panel", parent, SplatPalette.Paper, Rounded, ModalOutlineUnits, ModalDropUnits);
         Anchored(panel.rectTransform, new Vector2(marginX, 0.5f), new Vector2(1f - marginX, 0.5f), new Vector2(0f, -heightUnits / 2f), new Vector2(0f, heightUnits / 2f));
@@ -202,6 +203,7 @@ internal static class Ui
     {
         ToyFace(button).GetComponent<Image>().color = chosen ? SplatPalette.Ink : SplatPalette.Paper;
         CaptionOf(button).color = chosen ? SplatPalette.Paper : SplatPalette.Ink;
+        ScreenReaderLabel.Of(button).Selected = chosen;
     }
 
     // The caption of a button made by Button, to change its words or colour.

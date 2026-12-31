@@ -28,6 +28,7 @@ internal sealed class ClaimsPanel
         _root.gameObject.SetActive(true);
         var (dim, panel) = Ui.ModalPanel(_root, 0.03f, PanelHeightUnits);
         dim.onClick.AddListener(Hide);
+        ScreenReaderLabel.Set(dim, Lang.Get("rules.close"));
         var face = Ui.ToyFace(panel);
 
         var critterSlot = Ui.Rect("CritterSlot", face);
